@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {initial,baseline,clone,valid,setValue,snapshot,migrate,tendency,delta,stock} from './model.js';
+let count=0;function test(name,fn){fn();console.log('OK '+name);count++}
+let d=initial();test('A absent sans confirmation ni poids',()=>assert.deepEqual(baseline(d).front,{}));d.profile.weight=75;
+test('Poids seul insuffisant',()=>assert.deepEqual(baseline(d).rear,{}));d.garage.forkConfirmed=d.garage.shockConfirmed=true;
+test('Fourche 75 kg : ligne SC 170 lb / FOX tranche 160–170',()=>assert.deepEqual(baseline(d).front,{pressure:100,sag:'15–20',lsr:7,hsr:6,lsc:10,hsc:5}));
+test('Amortisseur 75 kg : ligne SC 160 lb',()=>assert.deepEqual(baseline(d).rear,{pressure:180,sag:30,lsr:6,lsc:'5–10*'}));
+test('Hors domaine sans extrapolation',()=>{let x=clone(d);x.profile.weight=130;assert.deepEqual(baseline(x).front,{});assert.deepEqual(baseline(x).rear,{})});
+test('Aucune pression pneus fictive',()=>assert.deepEqual(baseline(d).tyres,{}));
+test('Pressions maximales',()=>{assert(valid('front','pressure',140));assert(!valid('front','pressure',141));assert(valid('rear','pressure',350));assert(!valid('rear','pressure',351));assert(!valid('tyres','front',0))});
+test('SAG et spacers limites',()=>{assert(!valid('front','sag',101));assert(!valid('front','spacers',7));assert(!valid('front','lsr',1.5))});
+test('Zéro clic valide',()=>assert(valid('front','lsr',0)));
+setValue(d,'B','front','pressure',94);setValue(d,'B','front','sag',18);setValue(d,'B','tyres','front',1.5);d.C=clone(d.B);let a=clone(baseline(d));
+test('C indépendant de B et A',()=>{setValue(d,'C','front','pressure',95);assert.equal(d.B.front.pressure,94);assert.deepEqual(baseline(d),a)});
+test('SAG C invalidé lors de pression modifiée',()=>{assert.equal(d.C.front.sag,'');assert.equal(d.B.front.sag,18)});
+test('SAG conservé si pression identique',()=>{setValue(d,'B','front','pressure',94);assert.equal(d.B.front.sag,18)});
+test('Historique immuable',()=>{d.versions.push(snapshot(d,'Rocaille','La Ciotat','Rocheux','Bon','Test'));setValue(d,'B','front','pressure',90);assert.equal(d.versions[0].B.front.pressure,94);assert.equal(d.versions[0].B.tyres.front,1.5)});
+test('Rechargement C depuis historique',()=>{d.C=clone(d.versions[0].B);setValue(d,'C','front','pressure',92);assert.equal(d.versions[0].B.front.pressure,94);assert.equal(d.B.front.pressure,90)});
+test('Migration ancienne compatible',()=>{let old={schema:1,garage:{...stock,forkYear:'2025',forkConfirmed:true},profile:{weight:75},B:{front:{pressure:94,sag:18},tyres:{front:1.5}},C:{front:{pressure:95}}};let m=migrate(old);assert.equal(m.B.front.pressure,94);assert.equal(m.C.front.pressure,95);assert.deepEqual(m.legacy,old)});
+test('Migration autre vélo ne transfère pas ses réglages',()=>{let old={garage:{bike:'Autre'},profile:{weight:75},B:{front:{pressure:94}}};assert.deepEqual(migrate(old).B.front,{})});
+test('Restauration JSON v2 avec historique',()=>{let m=migrate(JSON.parse(JSON.stringify(d)));assert.equal(m.versions.length,1);assert.equal(m.versions[0].B.front.pressure,94);assert.equal(m.B.front.pressure,90)});
+test('Valeurs manquantes distinctes de zéro',()=>{assert.equal(delta('',0),'—');assert.equal(delta(0,1),'+1');assert.equal(tendency('rebound','',1),'Renseigne B et C pour comparer.')});
+console.log(`${count}/${count} contrôles réussis`);

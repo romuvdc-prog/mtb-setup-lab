@@ -1,0 +1,19 @@
+OK A absent sans confirmation ni poids
+OK Poids seul insuffisant
+OK Fourche 75 kg : ligne SC 170 lb / FOX tranche 160–170
+OK Amortisseur 75 kg : ligne SC 160 lb
+OK Hors domaine sans extrapolation
+OK Aucune pression pneus fictive
+OK Pressions maximales
+OK SAG et spacers limites
+OK Zéro clic valide
+OK C indépendant de B et A
+OK SAG C invalidé lors de pression modifiée
+OK SAG conservé si pression identique
+OK Historique immuable
+OK Rechargement C depuis historique
+OK Migration ancienne compatible
+OK Migration autre vélo ne transfère pas ses réglages
+OK Restauration JSON v2 avec historique
+OK Valeurs manquantes distinctes de zéro
+18/18 contrôles réussis
