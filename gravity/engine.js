@@ -115,6 +115,9 @@ export function models(set,g){
 export function syncModels(d){
  const g=d.garage
  if(g.fork!==d.B.front.model)g.forkConfirmed=false
+ for(const [s,k] of [['tf','frontTire'],['tr','rearTire']])if((g[k]||'')!==(d.B[s].model||'')){
+   delete g[s+'Source'];delete g[s+'Bar']
+ }
  g.fork=d.B.front.model||'';g.shock=d.B.rear.model||''
  g.frontTire=d.B.tf.model||'';g.rearTire=d.B.tr.model||''
 }
@@ -142,8 +145,9 @@ export function begin(d,t,id,value,session={}){
  const {context=null,points=presets.Enduro,current=neutral(),rated=false}=session
  if(!budget(points)||!six(current,10))throw Error('Profil invalide')
  if(!d.versions.length||changes(d.B,a.before).length)version(d,a.before,'Relevé avant essai')
- const proposed=forecast(current,id,a)
- d.pending=copy({...a,t,id,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
+ const origin=session.origin
+ const proposed=projection(current,id,a,origin)
+ d.pending=copy({...a,t,id,origin:id===11?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
  d.C=copy(a.after)
 }
 export function finish(d,outcome,keep,note,tags,actual=null){
@@ -155,5 +159,61 @@ export function finish(d,outcome,keep,note,tags,actual=null){
  d.rides.unshift(copy({...p,to,outcome,keep,note,tags,actual,end:Date.now()}))
  d.pending=null
  d.C=null
+}
+
+
+// A is a snapshot of starting references, independent of B and C.
+export function references(g,p,set){
+ const a=blank()
+ const fork=baseline(g,p)
+ if(fork && g.fork===set.front.model){
+   const {pressure,lsr,hsr,lsc,hsc}=fork
+   a.front={pressure,lsr,hsr,lsc,hsc,sag:[15,20]}
+ }
+ if(g.shock==='FOX Float X Factory'&&g.shock===set.rear.model&&String(g.shockYear)==='2025'){
+   a.rear.sag=[25,30]
+   const psi=Math.round(+p.weight*2.2046226218)
+   if(psi>0&&psi<=350)a.rear.pressure=psi
+ }
+ for(const s of ['tf','tr']){
+   const tire=g[s==='tf'?'frontTire':'rearTire']
+   if(tire&&tire===set[s].model&&typeof g[s+'Source']==='string'&&g[s+'Source'].trim()&&valid(s,'bar',g[s+'Bar'])){
+    a[s].bar=+g[s+'Bar'];a[s].source=g[s+'Source']
+   }
+ }
+ return a
+}
+export function priorities(type,p){
+ const weights=presets[type]||presets.Enduro
+ const prefs=p.preferences||{}
+ const raw=weights.map((x,i)=>x*Math.min(5,Math.max(1,Number(prefs[axes[i]]??(i===3?prefs.Grip:3))||3)))
+ const sum=raw.reduce((a,b)=>a+b,0)
+ const real=raw.map(x=>100*x/sum),out=real.map(Math.floor)
+ const order=real.map((x,i)=>i).sort((a,b)=>(real[b]%1)-(real[a]%1))
+ for(const i of order.slice(0,100-out.reduce((a,b)=>a+b,0)))out[i]++
+ return out
+}
+export function impact(points,current,proposed){
+ return axes.map((name,i)=>({name,points:points[i],diff:proposed[i]-current[i],value:points[i]*(proposed[i]-current[i])/100})).filter(x=>x.diff).sort((a,b)=>b.points-a.points)
+}
+export function saveSetup(d,type,set,points){
+ if(!Object.hasOwn(presets,type)||!budget(points))throw Error('Profil de sortie invalide')
+ d.setups??={}
+ d.setups[type]=copy({set,points})
+}
+export function compatibleSetup(d,type,set){
+ const preset=d.setups?.[type]
+ return preset&&Object.keys(parts).every(s=>(preset.set[s].model||'')===(set[s].model||''))?preset:null
+}
+
+
+export function lastMatchingRide(d,t,context,change){
+ return d.rides.find(r=>r.t===t&&r.context?.place===context.place&&r.context?.ground===context.ground&&
+   r.context?.type===context.type&&r.outcome!=='Interrompu'&&r.s===change.s&&r.k===change.k&&
+   !changes(r.before,change.before).length&&!changes(r.after,change.after).length)
+}
+export function projection(current,id,a,origin){
+ const guided=id===11&&cases[origin]?.[1]===a.s&&cases[origin][2]===a.k&&cases[origin][3]===a.delta
+ return forecast(current,guided?origin:id,a)
 }
 

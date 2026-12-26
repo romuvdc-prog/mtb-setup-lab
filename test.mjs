@@ -126,3 +126,77 @@ finish(migrated,'Pareil',false,'',[])
 assert.deepEqual(convert(copy(migrated)),migrated)
 console.log(combinations,'répartitions vérifiées, référence, pneus, fiches, radar et import 0.6 validés')
 
+
+import {fleet,switchBike} from './gravity/store.js'
+import {references,priorities,saveSetup,compatibleSetup,impact,lastMatchingRide,projection} from './gravity/engine.js'
+const multi=initial()
+multi.garage={...g,frontTire:'Essai',tfSource:'Guide du modèle',tfBar:1.6}
+multi.B.tf.model='Essai'
+multi.B.tf.bar=1.7
+multi.B.front.lsc=5
+multi.profile.height=173
+const refA=references(multi.garage,multi.profile,multi.B)
+assert.equal(refA.front.pressure,89)
+assert.equal(refA.rear.pressure,165)
+assert.deepEqual(refA.rear.sag,[25,30])
+assert.equal(refA.tf.bar,1.6)
+assert.equal(references({...multi.garage,tfSource:''},multi.profile,multi.B).tf.bar,undefined)
+assert.equal(references({...multi.garage,shockYear:'2024'},multi.profile,multi.B).rear.pressure,undefined)
+assert.equal(references({...multi.garage,forkConfirmed:false},multi.profile,multi.B).front.pressure,undefined)
+for(const type of Object.keys(presets)){
+ assert.deepEqual(priorities(type,multi.profile),presets[type])
+ const up=priorities(type,{preferences:{Confort:5}})
+ assert.ok(budget(up)&&up[0]>presets[type][0])
+ saveSetup(multi,type,multi.B,up)
+ assert.equal(compatibleSetup(multi,type,multi.B).set.front.lsc,5)
+ assert.equal(compatibleSetup(multi,type,blank()),null)
+}
+const a=manual(multi.B,'front','lsc',4)
+assert.deepEqual(projection(neutral(),11,a,3),forecast(neutral(),3))
+const after=projection(neutral(),11,a,3)
+const contributions=impact(presets.Enduro,neutral(),after)
+assert.ok(Math.abs(contributions.reduce((sum,e)=>sum+e.value,0)-(weighted(presets.Enduro,after)-5))<1e-8)
+begin(multi,2,3,5,{context})
+assert.throws(()=>switchBike(multi,0,'Nouveau'))
+finish(multi,'Moins bien',false,'test',[])
+assert.equal(lastMatchingRide(multi,2,context,a).outcome,'Moins bien')
+assert.equal(lastMatchingRide(multi,2,{...context,place:'ailleurs'},a),undefined)
+assert.deepEqual(multi.rides[0].A,refA)
+switchBike(multi,0,'Trail')
+assert.deepEqual(multi.B,blank())
+assert.equal(multi.profile.height,173)
+assert.equal(multi.rides.length,0)
+assert.equal(multi.setups,undefined)
+assert.throws(()=>switchBike(multi,0,'Trail'))
+multi.profile.height=175
+multi.B.tr.bar=1.92
+switchBike(multi,0,'DH')
+const loaded=convert(copy(multi))
+assert.equal(fleet(loaded).length,3)
+switchBike(loaded,1)
+assert.equal(loaded.rides.length,1)
+assert.equal(loaded.rides[0].rider.height,173)
+assert.equal(loaded.profile.height,175)
+assert.equal(loaded.B.front.lsc,5)
+assert.equal(loaded.setups.Jump.set.tf.bar,1.7)
+switchBike(loaded,2)
+assert.equal(loaded.B.tr.bar,1.92)
+assert.deepEqual(convert(copy(loaded)),loaded)
+console.log('Garage à trois vélos, sauvegarde, profil, références A, relevés B, variante C, pondération et historique validés')
+
+
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+const listeners={}
+const scope='https://example.test/mtb-setup-lab/'
+const self={registration:{scope},addEventListener:(type,fn)=>listeners[type]=fn}
+const caches={open:async()=>({match:async url=>url})}
+runInNewContext(readFileSync(new URL('./sw.js',import.meta.url),'utf8'),{self,URL,caches})
+for(const path of ['gravity/','gravity/index.html','gravity/t0.webp','vala/','v05/','gravity/?v=8']){
+ listeners.fetch({request:{method:'GET',mode:'navigate',url:scope+path},respondWith:()=>assert.fail('Mauvais cache pour '+path)})
+}
+let response
+listeners.fetch({request:{method:'GET',url:scope+'index.html'},respondWith:r=>response=r})
+assert.equal(await response,scope+'index.html')
+console.log('Le cache historique laisse passer toutes les autres versions')
+

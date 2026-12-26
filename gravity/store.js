@@ -1,5 +1,5 @@
 import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js'
-const name='mtb-gravity-07'
+const name='mtb-gravity-08'
 const oldName='mtb-lab-v05'
 const defaults=()=>{const d={
  schema:3,rev:0,garage:{bike:'Santa Cruz Vala XX AXS RSV',fork:'FOX 38 Factory GRIP X2',forkYear:'2025',forkTravel:160,shock:'FOX Float X Factory',shockYear:'2025',rearTravel:163,motor:'Bosch CX Gen 5',torque:120},
@@ -31,6 +31,18 @@ export function convert(raw){
       ((r.legacy06===true&&r.id<=10&&r.points==null&&r.current==null&&r.proposed==null&&r!==raw.pending)||budget(r.points)&&six(r.current,10)&&six(r.proposed,10))&&(!r.actual||six(r.actual,10))&&
       (!r.context||typeof r.context.place==='string'&&typeof r.context.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.context.date)&&Object.hasOwn(presets,r.context.type))
    if(!check(raw.B)||!Array.isArray(raw.versions)||!Array.isArray(raw.rides)||!raw.versions.every((v,i)=>v.n===i+1&&check(v.set))||!raw.rides.every(r=>ride(r)&&Array.isArray(r.tags))||(raw.pending&&!ride(raw.pending)))throw Error('Données de réglage invalides')
+   if(raw.parked){
+     const x=raw.parked
+     if(!x.w||!check(x.w.set)||!budget(x.w.points)||!six(x.w.current,10)||!x.w.context||!Object.hasOwn(presets,x.w.context.type)||![0,1,2,3].includes(x.stage)||(x.t!==null&&!terrains[x.t])||(x.id!==null&&!cases[x.id]))throw Error('Brouillon invalide')
+   }
+   if(raw.setups)for(const [type,setup] of Object.entries(raw.setups)){
+    if(!Object.hasOwn(presets,type)||!check(setup.set)||!budget(setup.points))throw Error('Préréglage invalide')
+   }
+   if(raw.others){
+     if(!Array.isArray(raw.others)||raw.others.some(x=>x.others||x.schema!==3||!Number.isSafeInteger(x.bikeId)||x.bikeId<1))throw Error('Garage invalide')
+     if(new Set(fleet(raw).map(b=>b.id)).size!==raw.others.length+1)throw Error('Vélo en double')
+     for(const b of raw.others)convert({...b,profile:raw.profile})
+   }
    return copy(raw)
  }
  d.garage={...d.garage,...raw.garage}
@@ -65,7 +77,7 @@ export async function load(){
  db=await open(name)
  const current=await get(db)
  if(current)return current
- for(const previous of ['mtb-gravity-06',oldName]){
+ for(const previous of ['mtb-gravity-07','mtb-gravity-06',oldName]){
  const old=await open(previous,true)
  if(old){
    try{const x=await get(old);if(x){const migrated=convert(x);migrated.rev=0;return migrated}}
@@ -92,3 +104,26 @@ export function save(data){
 export function legacyRead(){
  return Object.fromEntries(['mtb-setup-lab-v1','mtb-setup-lab-work-v1'].map(k=>[k,localStorage.getItem(k)]))
 }
+
+export function fleet(d){
+ return [d,...(d.others||[])].map(b=>({id:b.bikeId||1,name:b.garage.bike}))
+}
+export function switchBike(d,target,name=''){
+ if(d.pending)throw Error('Termine d’abord l’essai sur le vélo actif.')
+ const {others=[],profile,rev,...active}=d
+ active.bikeId??=1
+ let next
+ if(target===0){
+   if(!name.trim()||fleet(d).some(x=>x.name.trim().toLowerCase()===name.trim().toLowerCase()))throw Error('Choisis un nom de vélo distinct.')
+   next=defaults()
+   next.garage={bike:name.trim(),fork:'',shock:'',motor:''}
+   next.B=blank()
+   next.bikeId=Math.max(...fleet(d).map(x=>x.id))+1
+ }else next=others.find(x=>x.bikeId===target)
+ if(!next)throw Error('Vélo introuvable')
+ const remaining=others.filter(x=>x!==next)
+ remaining.push(active)
+ for(const k of Object.keys(d))delete d[k]
+ Object.assign(d,copy(next),{profile,rev,others:remaining})
+}
+

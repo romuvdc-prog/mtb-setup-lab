@@ -1,4 +1,4 @@
-const CACHE='mtb-gravity-070-shell-v3'
+const CACHE='mtb-gravity-080-shell-v3'
 const files=['./','./index.html','./style.css','./ride.css','./app.js','./radar.js','./engine.js','./store.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./vala.webp',...Array.from({length:6},(_,i)=>'./t'+i+'.webp')]
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files))))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
