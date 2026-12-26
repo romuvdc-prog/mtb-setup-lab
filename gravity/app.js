@@ -1,13 +1,640 @@
-import {initial,openDB,load,save,legacyRead} from './store.js';
-const main=document.querySelector('main'),nav=document.querySelector('nav'),status=document.querySelector('#status');let db,data=initial(),page=0;const tabs=['Garage','Profil','Réglages','Lab','Historique'];
-const source='https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm';
-const rows=[[120,130,72,81,9,8],[130,140,76,85,8,7],[140,150,80,89,7,7],[150,160,84,93,7,6],[160,170,89,98,7,6],[170,180,93,102,7,5],[180,190,97,106,6,4],[190,200,102,111,5,4],[200,210,106,115,4,3],[210,220,110,119,3,2],[220,230,114,123,3,1],[230,240,119,128,2,0],[240,250,123,132,1,0]];
-export function baseline(g,p){const w=Number(p.weight)*2.2046226218;const r=rows.find((r,i)=>w>=r[0]&&(w<r[1]||(i===12&&w<=r[1])));if(!g.forkConfirmed||g.fork!=='FOX 38 Factory GRIP X2'||g.forkYear!=='2025'||!['FLOAT','FLOAT E-Bike+'].includes(g.variant)||!r)return null;return {pressure:r[g.variant==='FLOAT'?2:3],lsr:r[4],hsr:r[5],lsc:10,hsc:5,sag:'15–20 %',source,weight:p.weight,variant:g.variant};}
-function el(t,v,p=main){let e=document.createElement(t);e.textContent=v;p.append(e);return e}function section(t,d,p=main){let s=el('section','',p);el('h2',t,s);if(d)el('p',d,s);return s}function button(p,t,fn){let b=el('button',t,p);b.onclick=fn;return b}function link(p,t,url){let a=el('a',t,p);a.href=url;a.target='_blank';a.rel='noopener'}async function persist(){try{if(!db)throw Error();await save(db,data);status.textContent='Enregistré sur cet appareil.'}catch{status.textContent='Sauvegarde impossible : exporte tes données.'}}function field(p,o,k,t,opts={}){let l=el('label',t,p),i=el(opts.choices?'select':'input','',l);if(opts.choices){for(let v of ['',...opts.choices]){let x=el('option',v||'À renseigner',i);x.value=v}if(o[k]&&!opts.choices.includes(o[k])){let x=el('option',o[k],i);x.value=o[k]}}else{ i.type=opts.type||'text';if(opts.min!==undefined)i.min=opts.min;if(opts.max!==undefined)i.max=opts.max;if(opts.step)i.step=opts.step}i.value=o[k]??'';i.onchange=()=>{if(!i.checkValidity()){i.reportValidity();return}o[k]=i.value;if(o===data.garage&&['fork','forkYear','variant','forkId'].includes(k)){o.forkConfirmed=false;const c=main.querySelector('input[type=checkbox]');if(c)c.checked=false}persist()};return i}function check(p,o,k,t){let l=el('label','',p),i=el('input','',l);i.type='checkbox';i.checked=!!o[k];l.append(t);i.onchange=()=>{o[k]=i.checked;persist()}}function detail(t){let d=el('details','');el('summary',t,d);return d}function go(n){page=n;render();scrollTo(0,0)}function exportData(){let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='mtb-gravity-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-function render(){main.replaceChildren();nav.replaceChildren();el('div',['01 / WORKSHOP','02 / RIDER DNA','03 / SETUP CENTER','04 / EXPERIMENT','05 / RIDE LOG'][page]).className='eyebrow';el('h1',['Mon garage','Ton pilotage','Mes réglages','Le laboratoire','Mon historique'][page]);let g=data.garage,p=data.profile;
-if(page===0){let s=section(g.bike,'Ton atelier · matériel déclaré');s.className='hero';s.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 340 160" role="img" aria-label="Schéma original de vélo enduro"><g fill="none" stroke="#647482" stroke-width="6"><circle cx="70" cy="108" r="44"/><circle cx="270" cy="108" r="44"/></g><path d="M70 108L130 47L173 112L70 108L230 42L173 112L130 47L230 42" fill="none" stroke="#8ba9a5" stroke-width="9" stroke-linejoin="round"/><path d="M230 42L270 108M142 62L184 85" stroke="#c5a063" stroke-width="10" stroke-linecap="round"/><path d="M130 47L119 22M101 22H136M230 42L241 17H265" stroke="#b6c1cc" stroke-width="5" fill="none"/></svg>`);el('small','Illustration originale · non contractuelle',s);let d=detail('Vélo / cadre');field(d,g,'bike','Modèle');d=detail('01 · Fourche / FOX');field(d,g,'fork','Modèle');field(d,g,'forkYear','Millésime',{choices:['2025','2024','2026','Autre']});field(d,g,'variant','Variante ressort',{choices:['FLOAT','FLOAT E-Bike+','Autre']});field(d,g,'forkId','FOX ID');field(d,g,'forkTravel','Débattement mm',{type:'number',min:1});check(d,g,'forkConfirmed','Je confirme modèle, année et variante sur le matériel / documentation.');link(d,'Guide FOX 2025',source);d=detail('02 · Amortisseur');field(d,g,'shock','Modèle');field(d,g,'shockId','FOX ID');field(d,g,'shockTravel','Course mm',{type:'number',min:1});d=detail('03 · Moteur');field(d,g,'motor','Modèle');field(d,g,'firmware','Firmware');d=detail('04 · Pneumatiques');field(d,g,'frontTire','Avant');field(d,g,'rearTire','Arrière');button(main,'Configurer mon profil →',()=>go(1))}
-if(page===1){let s=section('Rider DNA','Ton physique et ton terrain, indépendants du vélo.');s.className='hero';field(s,p,'weight','Poids équipé (kg)',{type:'number',min:1,step:0.1});field(s,p,'height','Taille (cm)',{type:'number',min:1});field(s,p,'level','Niveau',{choices:['Débutant','Intermédiaire','Confirmé','Expert']});field(s,p,'practice','Discipline',{choices:['Trail','Enduro','Bike Park','DH / Gravity']});s=section('Terrain de jeu','Sélectionne tes terrains habituels.');p.terrains??={};for(let t of ['Rocheux','Racines','Terre meuble','Flow','Sauts','Fortes pentes'])check(s,p.terrains,t,t);s=section('Feeling recherché','1 = secondaire · 5 = prioritaire.');p.preferences??={};for(let t of ['Confort','Grip','Maintien','Stabilité','Dynamisme']){let l=el('label',t+' · ',s),v=el('strong',p.preferences[t]??'3',l),i=el('input','',l);i.type='range';i.min=1;i.max=5;i.value=p.preferences[t]??3;i.oninput=()=>v.textContent=i.value;i.onchange=()=>{p.preferences[t]=Number(i.value);persist()}}field(s,p,'expectations','Notes personnelles');button(main,'Voir ma proposition →',()=>go(2))}
-if(page===2){let a=baseline(g,p);let s=section('A · Référence constructeur',a?'Point de départ FOX, à vérifier par mesure du SAG.':'Confirme la FOX 38 GRIP X2 2025, sa variante et ton poids équipé (plage du tableau FOX).');s.querySelector('h2').className='a';if(a){let table=el('table','',s);for(let [k,v] of [['Pression',a.pressure+' psi'],['SAG',a.sag],['LSR',a.lsr],['HSR',a.hsr],['LSC',a.lsc],['HSC',a.hsc]]){let r=el('tr','',table);el('td',k,r);el('td',String(v),r)}el('p','Clics depuis fermé, sans forcer. Maximum 140 psi pour la variante confirmée. Rebond à revoir si pression modifiée.',s)}link(s,'Source FOX · guide 2025',source);el('p','Arrière : référence chiffrée non disponible pour la variante exacte. Vérifier le FOX ID et le guide du cadre.',s);let coach=section('Setup coach','Commence par mesurer le SAG équipé. Les préférences orientent les essais, pas les chiffres constructeur.');let pref=p.preferences||{};if(pref.Grip>=4||pref.Confort>=4)el('p','Priorité grip/confort : observe la sensibilité et les pertes de contact. Compromis possible : maintien réduit.',coach);if(pref.Maintien>=4||pref.Stabilité>=4)el('p','Priorité maintien/stabilité : observe la plongée au freinage et les appuis. Compromis possible : confort réduit.',coach);el('p','Un changement à la fois, même passage, note le ressenti et reviens au réglage initial si nécessaire.',coach);s=section('B · Mon réglage réel','Valeurs déclarées, pas des recommandations.');s.querySelector('h2').className='b';data.B??={};for(let [k,t] of [['front','Fourche'],['rear','Amortisseur']]){let d=el('details','',s);el('summary',t,d);data.B[k]??={};for(let [key,label] of [['pressure','Pression psi'],['sag','SAG mesuré %'],['lsr','Rebond / LSR clics'],...(k==='front'?[['hsr','HSR clics'],['hsc','HSC clics']]:[]),['lsc','LSC clics'],['spacers','Spacers (si connus)']])field(d,data.B[k],key,label,{type:'number',min:0,max:key==='sag'?100:undefined,step:['pressure','sag'].includes(key)?0.1:1})}button(s,'Copier B dans C pour explorer',()=>{data.C=JSON.parse(JSON.stringify(data.B));persist();go(3)})}
-if(page===3){let s=section('C · Expérimentation','B reste intact. Pas de simulation physique dans ce lot.');s.querySelector('h2').className='c';if(!data.C)el('p','Copie B depuis Réglages pour commencer.',s);else for(let k of ['front','rear']){let d=el('details','',s);el('summary',k==='front'?'Fourche':'Amortisseur',d);data.C[k]??={};for(let [key,label] of [['pressure','Pression psi'],['lsr','Rebond clics'],['lsc','Compression clics']])field(d,data.C[k],key,label,{type:'number',min:0,step:1})}button(s,'Retour aux réglages',()=>go(2))}
-if(page===4){section('Versions et sorties','Historisation métier au prochain lot.');let s=section('Sauvegarde','Export JSON et copie brute v0.4.');button(s,'Exporter JSON',exportData);button(s,'Copier données v0.4',async()=>{try{let raw=legacyRead();if(data.legacy){status.textContent='Copie existante conservée.';return}if(!Object.values(raw).some(v=>v!==null)){status.textContent='Aucune donnée accessible.';return}data.legacy=raw;await persist()}catch{status.textContent='Lecture impossible.'}})}tabs.forEach((t,i)=>{let b=button(nav,'',()=>go(i));el('span',['⌂','♙','☷','∿','◷'][i],b);b.append(t);if(i===page)b.setAttribute('aria-current','page')})}
-try{db=await openDB();data=await load(db);status.textContent='Stockage local disponible.'}catch{status.textContent='Mode temporaire : stockage indisponible.'}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>status.textContent+=' Hors ligne indisponible.');
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js'
+import {load,save,convert,legacyRead,initial} from './store.js'
+const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
+const paths={
+ trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
+ tune:'M3 7h6m4 0h8M3 17h10m4 0h4M9 4v6h4V4zM13 14v6h4v-6z',
+ history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v5l4 2',
+ bike:'M9 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0M23 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 16l4-8h7l-4 8H5m7 0L8 5H6m13 11L15 4h3',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',check:'m4 12 5 5L20 6',
+ back:'m15 6-6 6 6 6',next:'m9 6 6 6-6 6',down:'m6 9 6 6 6-6',x:'M6 6l12 12M6 18 18 6',
+ book:'M5 4h14v16H5zM3 8h4m-4 4h4m-4 4h4M10 8h6m-6 4h6',
+ save:'M5 3h12l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01',
+ fork:'M12 2v4M5 6h14M6 6v7m12-7v7M5 22v-9h2v9m10 0v-9h2v9M6 14q6-7 12 0',
+ shock:'M12 1v3m0 14v5M7 5h10M7 9l10-2M7 13l10-2M7 17l10-2M7 19h10M9 4v15m6-15v15',
+ bolt:'M14 2 4 14h7l-1 8 10-13h-7z',
+ edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+ gauge:'M3 18a10 10 0 1 1 18 0H3m9-4 5-6M6 12l1 1m5-7v2',
+ user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-6 8-6t8 6',
+ downfile:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+ undo:'M3 9h12a6 6 0 0 1 0 12h-2M9 3 3 9l6 6',
+ ok:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l4 4 6-7',
+ equal:'M5 9h14M5 15h14',pin:'M19 10q0 5-7 12-7-7-7-12a7 7 0 1 1 14 0M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ compare:'M5 5v14m14 0V5M2 8l3-3 3 3m8 8 3 3 3-3M12 3v18'
+}
+paths.wheel='M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0'
+paths.radar='M12 2l9 5v10l-9 5-9-5V7zM12 6l5 4-2 6-7-1-2-5z'
+paths.calendar='M4 5h16v16H4zM8 3v4m8-4v4M4 10h16'
+paths.cloud='M6 19a5 5 0 0 1 0-10 7 7 0 0 1 13 3 3.5 3.5 0 0 1 0 7z'
+paths.sun='M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2m0-16-2 2M6 18l-2 2'
+paths.rain=paths.cloud+'M8 21l-1 2m6-2-1 2m6-2-1 2'
+const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const btn=(a,t,c='soft',i='',attr='')=>`<button type="button" class="${c}" data-a="${a}" ${attr}>${i?icon(i):''}${t}</button>`
+const dt=x=>new Date(x).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})
+const num=n=>'V'+String(+n).padStart(2,'0')
+const badge=n=>`<span class="badge">${n?num(n):'À relever'}</span>`
+const part=s=>icon(s==='front'?'fork':s==='rear'?'shock':'wheel')
+const refName=(s,k)=>parts[s]+' · '+fieldName(s,k)+(['lsr','hsr','hsc','lsc'].includes(k)&&!(s==='rear'&&k==='lsr')?' ('+k.toUpperCase()+')':'')
+const foxShock='https://tech.ridefox.com/bike/owners-manuals/2983/shock--2025-float-sl-and-float-x'
+const foxLink=(s='front')=>`<a href="${s==='front'?source:foxShock}" target="_blank" rel="noopener">Notice FOX 2025</a>`
+let d=initial(),page='ride',t=null,id=null,reading=null,editor,side='front',filter='all',terrainFilter='all',pair=[],busy=false,tmp=false,timer,selected=[],outcome='',memo='',restore
+function toast(text){
+ const e=$('.toast');e.textContent=text;e.hidden=false
+ clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,3200)
+}
+function modal(title,content){
+ dialog.innerHTML=`<div class="row spread"><h2>${title}</h2>${btn('close','','plain','x','aria-label="Fermer"')}</div>${content}`
+ if(!dialog.open)dialog.showModal()
+}
+async function commit(fn,message,after){
+ if(busy)return
+ busy=true
+ try{
+  const fresh=copy(d);fn(fresh)
+  if(!tmp)await save(fresh)
+  d=fresh;dialog.close();after?.();render();window.scrollTo(0,0)
+  toast(tmp?'Mode temporaire. Exporte avant de fermer.':message)
+ }catch(e){modal('Action non enregistrée',`<p>${esc(e.message)}</p>${btn('export','Exporter la dernière sauvegarde')}`)}
+ finally{busy=false}
+}
+function render(){
+ const nav=[['ride','Sortie','trail'],['settings','Réglages','tune'],['log','Historique','history'],['bike','Mon vélo','bike']]
+ $('header .shell').innerHTML=`<div class="brand"><svg viewBox="0 0 43 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 29 13 4l8 13L30 1l13 28H32L28 18l-7 11-8-12-5 12z"/></svg>MTB<span>LAB</span><small>Gravity</small></div>
+ <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
+ ${btn('go:bike',esc(d.profile.weight?d.profile.weight+' kg':'Profil'),'avatar','user')}`
+ main.innerHTML=({ride:home,settings:settings,log:history,bike:garage,sheet:sheet}[page])()
+ $('footer').innerHTML=`<small>Gravity 0.7 · ${tmp?'Mode temporaire':'Données sur cet appareil'}</small>${btn('backup','Sauvegarde','link','downfile')}`
+}
+const steps=['Sortie','Vélo','Objectif','Essai','Bilan']
+function progress(n){
+ return `<ol class="progress">${steps.map((x,j)=>`<li class="${j===n?'here':j<n?'done':''}" ${j===n?'aria-current="step"':''}><span>${j<n?icon('check'):j+1}</span>${x}</li>`).join('')}</ol>`
+}
+function hero(){
+ const g=d.garage
+ return `<div class="hero"><div><div class="eyebrow">${icon('bike')} MON VÉLO</div>
+ <h1>${esc(g.bike)}</h1>
+ <div class="spec"><span>${icon('bolt')}${esc(g.motor)} · ${esc(g.torque)} Nm</span><span>${icon('fork')}${esc(g.forkTravel)} mm AV</span><span>${icon('shock')}${esc(g.rearTravel)} mm AR</span></div></div></div>`
+}
+function select(k,label,v,opts){
+ return `<label>${label}<select name="${k}">${opts.map(([key,x])=>`<option value="${esc(key)}" ${String(key)===String(v)?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
+}
+function garage(){
+ const g=d.garage,p=d.profile
+ const text=(obj,key,name,type='text')=>`<label>${name}<input name="${obj===g?'g':'p'}.${key}" type="${type}" value="${esc(obj[key])}" ${type==='number'?'min="0.1" max="2000" step="0.1"':'maxlength="120"'}></label>`
+ const choices=(o,key,label,opts)=>select((o===g?'g':'p')+'.'+key,label,o[key],[...new Set(['',...opts,o[key]||''])].map(x=>[x,x||'À confirmer']))
+ return `<div class="head"><h1>Mon vélo et moi</h1></div><form id="garage"><div class="layout">
+ <section class="panel"><h3>${icon('user')} Mon profil</h3>
+ <div class="setting"><b>Poids équipé</b>${counter('weight',p.weight,1,250,'kg','Poids équipé')}</div>
+ <p>Ces valeurs sont modifiables. Tu peux commencer une sortie sans compléter tout le profil.</p>
+ <div class="filters">${choices(p,'level','Niveau',['Débutant','Intermédiaire','Confirmé','Expert'])}${choices(p,'practice','Pratique',['Trail','Enduro','Bike Park','DH / Gravity'])}</div>
+ <details><summary>Terrain et préférences</summary>${text(p,'height','Taille (cm)','number')}
+ <h4>Terrains habituels</h4><div class="chips">${['Rocheux','Racines','Terre meuble','Flow','Sauts','Fortes pentes'].map(x=>`<label class="tick"><input name="terrain.${x}" type="checkbox" ${p.terrains?.[x]?'checked':''}>${x}</label>`).join('')}</div>
+ <p>Priorités personnelles de 1 à 5. Elles ne changent pas les valeurs FOX.</p>
+ ${['Confort','Grip','Maintien','Stabilité','Dynamisme'].map(x=>`<label>${x}<input name="pref.${x}" type="range" min="1" max="5" value="${esc(p.preferences?.[x]??3)}"></label>`).join('')}
+ ${text(p,'expectations','Notes personnelles')}</details>
+ <details open><summary>Vélo et fourche</summary>${text(g,'bike','Vélo')+text(g,'fork','Modèle de fourche')}
+ <div class="filters">${choices(g,'forkYear','Année',['2024','2025','2026','Autre'])+choices(g,'variant','Variante',['FLOAT','FLOAT E-Bike+','Autre'])}</div>
+ <div class="filters">${text(g,'forkId','FOX ID')+text(g,'forkTravel','Débattement (mm)','number')}</div>
+ <label class="tick"><input type="checkbox" name="confirmed" ${g.forkConfirmed?'checked':''}>J’ai vérifié le modèle, l’année et la variante de ma fourche.</label></details>
+ <details><summary>Amortisseur et roue arrière</summary>${text(g,'shock','Amortisseur')+text(g,'shockYear','Année')+text(g,'shockId','FOX ID')+text(g,'shockTravel','Course de la tige (mm)','number')+text(g,'rearTravel','Débattement à la roue (mm)','number')}<p>Le profil arrière est personnalisé. Fais vérifier la compatibilité du montage.</p></details>
+ <details><summary>Assistance et pneus</summary>${text(g,'motor','Moteur')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Firmware')+text(g,'frontTire','Pneu avant')+text(g,'rearTire','Pneu arrière')}</details>
+ <button class="primary" type="submit">${icon('check')}Valider mon profil</button></section>
+ <aside><section class="panel"><h3>${icon('bike')} Matériel déclaré</h3><p>${esc(g.bike)}</p>
+ <p>La référence FOX est calculée à partir du poids et de la variante confirmée. Tes réglages réels restent indépendants.</p>${foxLink()}</section>
+ <div class="tip"><h3>${icon('book')} Carnet personnel</h3><p>Les données restent dans ce navigateur. Exporte une copie pour changer de téléphone.</p>${btn('backup','Gérer la sauvegarde','soft')}</div></aside></div></form>`
+}
+
+
+function backup(){
+ modal('Sauvegarde',`<p>Gravity conserve tes données sur cet appareil, dans ce navigateur. Un changement de site ou de navigateur nécessite un transfert JSON.</p>
+ ${btn('export','Exporter en JSON','primary','downfile')}
+ <label>Importer une sauvegarde Gravity 0.5, 0.6 ou 0.7<input id="import" type="file" accept=".json,application/json"></label>
+ <details><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
+}
+function download(){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='gravity-'+new Date().toISOString().slice(0,10)+'-'+d.rev+'.json'
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
+}
+
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js'
+import {radar} from './radar.js'
+const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
+const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const frDate=x=>x?.split('-').reverse().join('/')
+const row=(x,y)=>`<div class="row spread">${x}${y}</div>`
+const opt=(values,selected,key,icons=[])=>`<div class="chips">${values.map((x,i)=>btn('pick:'+key+':'+i,esc(x),selected===x?'picked':'chip',icons[i],'aria-pressed="'+(x===selected)+'"')).join('')}</div>`
+let w,stage=0,partner=-1,view=0,mode='guide',actual=null,spot='',surface='',kind='all',targetInput
+const storeKey='gravity07-form'
+function init(){
+ const last=d.rides.find(r=>r.context)
+ const type=last?.context.type||({['DH / Gravity']:'DH'}[d.profile.practice]||d.profile.practice)
+ const discipline=types.includes(type)?type:'Enduro'
+ const previous=d.rides.find(r=>r.to===d.versions.length&&(r.keep||r.id===12)&&r.actual)
+ w={context:{place:'',altitude:'',date:dateNow(),type:discipline,weather:'',ground:'',temp:''},
+    points:copy(last?.points||presets[discipline]),current:copy(previous?.actual||neutral()),rated:!!previous,
+    set:copy(d.B),s:'front',k:'lsr',next:null}
+ stage=0;t=null;id=null;mode='guide';partner=-1;side='front';clearBilan()
+ try{localStorage.removeItem(storeKey)}catch{}
+}
+function clearBilan(){actual=null;outcome='';selected=[];memo=''}
+function stash(){
+ try{localStorage.setItem(storeKey,JSON.stringify({w,stage,t,id,mode,rev:d.rev,actual,outcome,selected,memo}))}catch{}
+}
+function recover(){
+ let x
+ try{x=JSON.parse(localStorage.getItem(storeKey))}catch{}
+ init()
+ if(x?.rev===d.rev&&x.w?.set?.tf&&budget(x.w.points)&&six(x.w.current,10)){
+   ;({w,stage,t,id,mode,actual,outcome,selected,memo}=x)
+   stash()
+ }
+}
+function refresh(top=false){stash();render();if(top)window.scrollTo(0,0)}
+function move(dest){dialog.close();page=dest;if(dest==='settings'){editor=copy(d.B);side='front'}refresh(true)}
+function navigate(dest){
+ if(page==='settings'&&changes(d.B,editor).length)return modal('Garder les modifications ?',`<p>Tu as modifié ton relevé.</p>${btn('save-edit','Enregistrer une version','primary','save')}${btn('discard:'+dest,'Quitter sans enregistrer')}`)
+ move(dest)
+}
+function home(){
+ if(d.pending)return live()
+ return [start,hardware,goals,experiment][stage]()
+}
+const next=(name,n)=>`<div class="actions">${n>1?btn('stage:'+(n-2),'Retour','plain back','back'):''}${btn('stage:'+n,name,'primary','check')}</div>`
+function info(c){
+ return `<div class="summary"><b>${esc(c.type)} · ${esc(frDate(c.date))}</b>
+ <span>${icon('pin')}${esc(c.place||'Lieu non renseigné')} · ${known(c.altitude)?esc(c.altitude)+' m':'Altitude inconnue'}</span>
+ <span>${icon('cloud')}${esc(c.weather||'Météo inconnue')} · ${esc(c.ground||'Sol non précisé')}${known(c.temp)?' · '+esc(c.temp)+' °C':''}</span></div>`
+}
+function start(){
+ const c=w.context
+ const previous=d.rides.find(x=>x.context?.place)?.context
+ return `${hero()}<div class="layout"><section class="panel journey">${progress(0)}
+ ${row('<h2>Ta sortie</h2>',btn('restart','Effacer le brouillon','link','undo'))}
+ <p>Choisis ta pratique et les conditions du jour.</p>
+ ${opt(types,c.type,'type')}
+ <div class="placegrid"><label>Lieu<input id="place" data-ctx="place" maxlength="100" placeholder="Spot ou commune" value="${esc(c.place)}" required></label>
+ <label>Date<input type="date" data-ctx="date" value="${esc(c.date)}" max="${dateNow()}" required></label>
+ <label>Altitude (m)<input type="number" step="1" min="-500" max="9000" data-ctx="altitude" inputmode="numeric" placeholder="Inconnue" value="${esc(c.altitude)}"></label></div>
+ ${previous?btn('lastplace','Reprendre '+esc(previous.place),'link','pin'):''}
+ <h4>Météo</h4>${opt(weather,c.weather,'weather',['sun','cloud','rain','cloud','cloud'])}
+ <h4>État du sol</h4>${opt(ground,c.ground,'ground')}
+ <details><summary>Température facultative</summary><label>Température en °C<input type="number" min="-70" max="65" step="0.5" data-ctx="temp" value="${esc(c.temp)}"></label></details>
+ ${next('Vérifier mon vélo',1)}</section>
+ <aside>${active(w.set)}<section class="panel"><h3>${icon('radar')} Priorités · ${esc(c.type)}</h3>
+ ${radar(w.points)}<p class="fine">Tu pourras répartir tes 100 points à l’étape Objectif.</p></section></aside></div>`
+}
+function active(set){
+ return `<section class="panel">${row('<h3>'+icon('tune')+' Mon montage</h3>',changes(d.B,set).length?'<span class="badge">Brouillon</span>':badge(d.versions.length))}
+ ${Object.keys(parts).map(s=>`<div class="equipt"><span class="glyph">${part(s)}</span><div class="grow"><small>${parts[s]}</small><b>${esc(set[s].model||'À préciser')}</b></div><b class="measure">${unit(s.startsWith('t')?'bar':'pressure',set[s][s.startsWith('t')?'bar':'pressure'])}</b></div>`).join('')}</section>`
+}
+function counter(key,v,lo,hi,u,title){
+ const b=dir=>btn('step:'+dir,'','square',dir<0?'minus':'plus','aria-label="'+(dir<0?'Diminuer ':'Augmenter ')+esc(title)+'"')
+ const step=u==='bar'||u==='″'?0.01:u==='clics'||u==='cales'?1:0.1
+ return `<div class="counter">${b(-1)}<label><input type="number" inputmode="${step===1?'numeric':'decimal'}" aria-label="${esc(title)}" data-key="${key}" min="${lo}" max="${hi}" step="${step}" placeholder="—" value="${known(v)?+v:''}"><small>${u}</small></label>${b(1)}</div>`
+}
+const labels={front:'FOX 38 Factory GRIP X2',rear:'FOX Float X Factory',tf:'Modèle du pneu avant',tr:'Modèle du pneu arrière'}
+function equipment(set,s){
+ const v=set[s]
+ const field=k=>{
+  if(k==='lever'||k==='mounting')return select('set-'+s+'-'+k,fields[k][0],v[k]||'',[['','Non précisé'],...(k==='lever'?['Ouvert','Ferme']:['Tubeless','Tubeless + insert','Chambre à air']).map(x=>[x,x])])
+  if(textKey(k))return `<label>${fields[k][0]} · ${parts[s].toLowerCase()}<input maxlength="120" data-field="${s}-${k}" placeholder="${k==='model'?labels[s]:'Carcasse et gomme'}" value="${esc(v[k])}"></label>`
+  const [lo,hi]=bounds(s,k)
+  return `<div class="setting"><div><b>${fieldName(s,k)}</b> ${btn('help:'+k+':'+s,'','mini','help','aria-label="Aide '+fieldName(s,k)+'"')}<small>${fields[k][1]==='clics'?k.toUpperCase()+' · depuis fermé':k==='bar'?'À froid':k==='sag'?'Équipé':k==='pressure'?'À la pompe':''}</small></div>
+  ${counter(s+'-'+k,v[k],lo,hi,fields[k][1],parts[s]+' '+fieldName(s,k))}</div>`
+ }
+ return `<details class="component" data-component="${s}" ${s===side?'open':''}><summary><span>${part(s)}${parts[s]}</span><b data-summary="${s}">${unit(s.startsWith('t')?'bar':'pressure',v[s.startsWith('t')?'bar':'pressure'])}</b>${icon('down')}</summary>
+ ${keys(s).map(field).join('')}</details>`
+}
+function hardware(){
+ return `<div class="layout"><section class="panel">${progress(1)}<h2>Ton vélo aujourd’hui</h2><p>Vérifie les quatre éléments. Les valeurs du dernier relevé sont reprises. Laisse vide ce que tu ne connais pas.</p>
+ ${Object.keys(parts).map(s=>equipment(w.set,s)).join('')}
+ <p class="fine">Les clics se comptent depuis la butée fermée, sans forcer. Les limites de saisie ne remplacent pas la notice.</p>
+ ${next('Définir mes priorités',2)}</section>
+ <aside><div id="bike-now">${active(w.set)}</div><section class="tip">${info(w.context)}</section></aside></div>`
+}
+function settings(){
+ const a=baseline(d.garage,d.profile)
+ return `<div class="head"><h1>Mes réglages</h1>${badge(d.versions.length)}</div><div class="layout"><section class="panel">
+ ${d.pending?`<h3>Un essai est en cours</h3><p>Termine-le avant de modifier ton relevé.</p>${btn('go:ride','Reprendre l’essai','primary')}${summaryTable(d.B)}`:`<h2>Relevé actuel</h2><p>Note les valeurs lues sur ton vélo. Chaque enregistrement crée une version.</p>
+ ${Object.keys(parts).map(s=>equipment(editor,s)).join('')}
+ <div class="savebar">${btn('save-edit','Enregistrer une version','primary','save')}</div>`}</section><aside>${active(d.B)}<section class="panel"><h3>${icon('book')} Repères FOX</h3>
+ ${a?`<p>FOX 38 · ${esc(a.variant)} · ${esc(a.weight)} kg. Base indicative, à vérifier par mesure du SAG.</p>${summaryTable({front:{...a,sag:undefined}})}<p>SAG de 15 à 20 %. Sur 160 mm, cela correspond à 24 à 32 mm.</p>`:`<p>Confirme ton poids et la variante 2025 de la FOX 38 GRIP X2 pour obtenir une référence avant.</p>${btn('go:bike','Vérifier mon vélo','soft','bike')}`}
+ ${foxLink()}<p>À l’arrière, le SAG se mesure sur la course de la tige. Les ${esc(d.garage.rearTravel)} mm déclarés à la roue ne donnent pas cette course.</p>${foxLink('rear')}</section></aside></div>`
+}
+function controls(group,values,max){
+ return `<div class="axes">${axes.map((name,i)=>`<div class="axis"><div><b>${name}</b><small>${hints[i]}</small></div>
+ <div class="points">${btn('adjust:'+group+':'+i+':-1','','square','minus','aria-label="Diminuer '+name+'"')}<output data-value="${group}${i}">${values[i]}</output>${btn('adjust:'+group+':'+i+':1','','square','plus','aria-label="Augmenter '+name+'"')}</div>
+ <input type="range" min="0" max="${max}" data-axis="${group}" data-n="${i}" aria-label="${name} · ${max===100?'points':'note'}" value="${values[i]}"></div>`).join('')}</div>`
+}
+function goals(){
+ return `<div class="layout"><section class="panel">${progress(2)}
+ ${row('<h2>Tes priorités</h2>','<b class="badge green">100 / 100 pts</b>')}
+ <p>Déplace les curseurs ou touche + et −. Les autres axes compensent pour garder 100 points.</p>
+ ${controls('points',w.points,100)}
+ ${select('partner','Compenser sur',partner,[[-1,'Tous les autres axes'],...axes.map((x,i)=>[i,x])])}
+ ${btn('preset','Reprendre le profil '+esc(w.context.type),'link','undo')}
+ <details><summary>Noter mon ressenti actuel sur 10</summary><p>0 correspond à un ressenti très faible, 10 à un ressenti excellent. Sans évaluation, la base neutre est 5 partout.</p>${controls('current',w.current,10)}${btn('rated','Valider ces six notes','soft','check')}</details>
+ ${next('Choisir mon passage',3)}</section>
+ <aside class="sticky"><section class="panel"><h3>${icon('radar')} Mon objectif</h3><div id="goals-radar">${radar(w.points)}</div></section><div class="tip">Ces points déterminent l’ordre des pistes proposées et le poids de chaque note dans le bilan.</div></aside></div>`
+}
+
+
+function delta(p,reverse=false){
+ if(p.id===12)return '<p>Relevé sans changement</p>'
+ const {s,k}=p
+ const a=p.before[s][k],b=p.after[s][k]
+ return `<div class="delta"><small>${refName(s,k)}</small><b>${unit(k,reverse?b:a)} <em>à</em> ${unit(k,reverse?a:b)}</b></div>`
+}
+const summaryTable=(a,b=null,only=false,full=false)=>`<div class="table"><div><b>Réglage</b><b>${b?'Départ':'Valeur'}</b>${b?'<b>Essai</b>':''}</div>
+ ${Object.keys(parts).map(s=>{
+ const rows=keys(s).map(k=>{
+ const v=a[s]?.[k],v2=b?.[s]?.[k],diff=b&&unit(k,v)!==unit(k,v2)
+ if(only&&!diff||!full&&unit(k,v)==='—'&&unit(k,v2)==='—')return ''
+ return `<div class="${diff?'diff':''}"><span>${fieldName(s,k)}</span><b>${esc(unit(k,v))}</b>${b?`<b>${esc(unit(k,v2))}</b>`:''}</div>`
+ }).join('')
+ return rows?`<div class="parttitle">${part(s)}${parts[s]}</div>${rows}`:''
+ }).join('')}</div>`
+function suggestion(){
+ if(id===null)return null
+ if(id===11)return manual(w.set,w.s,w.k,w.next)
+ if(id===12)return {id:12,before:w.set,after:w.set}
+ const [,s,k]=cases[id]
+ return trial(w.set,id,w.set[s][k])
+}
+function preview(){
+ const a=suggestion()
+ const projected=a&&id!==12?forecast(w.current,id,a):null
+ return `<h3>${icon('radar')} ${id===12?'Profil actuel':'Actuel et proposé'}</h3>${radar(w.points,w.current,projected,null,w.rated)}
+ <details><summary>Comprendre le radar</summary><p>Les sommets indiquent tes priorités sur 100. Les surfaces représentent les sensations sur 10. Les effets proposés sont des hypothèses de ±1 ou 0 selon le cas. Le score pondéré est la somme des notes multipliées par leurs points, divisée par 100. Ce modèle ne simule ni la mécanique ni la sécurité.</p></details>`
+}
+function proposal(){
+ const a=suggestion()
+ const [,s,k,dir,why,watch]=cases[id]
+ if(id===12)return `<p>${why}</p>`
+ if(id===11){
+ const manualKeys=keys(w.s).filter(k=>['pressure','bar','lsr','hsr','lsc','hsc'].includes(k))
+ const v=w.set[w.s][w.k]
+ const b=bounds(w.s,w.k)
+ return `<p>Fais varier un seul paramètre. Vérifie les limites physiques du matériel et de ton montage.</p>
+ <div class="filters">${select('ms','Composant',w.s,Object.entries(parts))}${select('mk','Paramètre',w.k,manualKeys.map(k=>[k,fieldName(w.s,k)]))}</div>
+ <div class="setting"><b>Actuel</b>${counter(w.s+'-'+w.k,v,...b,fields[w.k][1],'Valeur actuelle')}</div>
+ <div class="setting"><b>À tester</b>${counter('next',w.next,...b,fields[w.k][1],'Valeur à tester')}</div>
+ <p class="fine">Pour une molette, limite l’écart à un clic. Les pressions sont tes propres valeurs d’essai. Respecte les limites des pneus, des jantes et des suspensions.</p>`
+ }
+ const val=w.set[s][k]
+ const last=d.rides.find(r=>r.id===id&&r.t===t&&r.before[s].model===w.set[s].model&&r.outcome!=='Interrompu'&&r.context?.place===w.context.place&&r.context?.ground===w.context.ground)
+ if(!dir)return `<p>${why}</p><p>${watch}</p>${btn('case:12','Enregistrer un relevé sans modification','soft')}`
+ if((s==='front'&&w.set.front.model!=='FOX 38 Factory GRIP X2')||(s==='rear'&&w.set.rear.model!=='FOX Float X Factory')||(s==='rear'&&k==='lsc'&&w.set.rear.lever==='Ferme'))return `<p>Ce conseil concerne le montage FOX d’origine avec le levier arrière ouvert. Vérifie le composant ou fais un essai libre.</p>${btn('case:11','Essai libre')}`
+ return `<p>${why}</p><div class="keyline"><h3>${part(s)} ${refName(s,k)}</h3>
+ <div class="setting"><b>Clics actuels</b>${counter(s+'-'+k,val,0,32,'clics','Clics actuels')}</div>
+ ${known(val)?'':`<div class="pads">${Array.from({length:11},(_,j)=>btn('read:'+j,j,'pad')).join('')}</div>`}
+ <details><summary>Comment compter les clics ?</summary><p>À l’arrêt, compte les clics en fermant doucement dans le sens horaire. Arrête-toi à la butée sans forcer. Rouvre d’autant pour retrouver ton réglage. Fermé correspond à 0.</p>${foxLink(s)}</details></div>
+ ${last?`<p class="past">Même lieu, sol et symptôme · ${esc(last.outcome)} avec ${unit(k,last.after[s][k])}</p>`:''}`
+}
+function eligible(){
+ if(id===null||id===9)return false
+ if(id===11||id===12)return true
+ const [,s,k]=cases[id]
+ return s==='front'?w.set.front.model==='FOX 38 Factory GRIP X2':w.set.rear.model==='FOX Float X Factory'&&!(k==='lsc'&&w.set.rear.lever==='Ferme')
+}
+function actionPlan(){
+ if(!eligible())return ''
+ const a=suggestion()
+ const [,s,k,dir,,watch]=cases[id]
+ if(!a)return `<p class="fine">${id===11?'Renseigne deux valeurs valides et différentes.':'Vérifie le nombre de clics disponible. Ne force pas la butée.'}</p>`
+ return `${id!==12?`<section class="tip">${id===11?'':`<h3>${dir>0?'Ouvre':'Ferme'} d’un clic</h3><p>Tourne la molette dans le sens ${dir>0?'inverse des aiguilles d’une montre':'des aiguilles d’une montre'}.</p>`}${delta(a)}<p>${watch}</p></section>`:''}
+ <div class="mobileRadar">${preview()}</div>
+ <details><summary>Vérifier toute la fiche de départ</summary>${info(w.context)}${summaryTable(a.before,a.after,false,true)}</details>
+ <p class="fine">À l’arrêt, vérifie les pressions, le SAG et les butées. Reste sur un passage facile et connu, sans saut engagé.</p>
+ ${btn('begin',id===12?'Relever mes sensations':'J’ai fait le réglage','primary','check')}`
+}
+function experiment(){
+ let body=''
+ if(t===null)body=`<h2>Choisis ton passage</h2><p>Privilégie une section que tu connais et peux répéter.</p><div class="tiles">${terrains.map((x,i)=>btn('terrain:'+i,`<img src="./t${i}.webp" alt=""><b>${x}</b>`,'tile')).join('')}</div>`
+ else if(id===null)body=`<h2>${terrains[t]} · Ton ressenti</h2><p>Choisis ce que tu ressens. Les pistes sont triées selon tes priorités.</p>
+ <div class="stack">${[...symptoms[t]].sort((a,b)=>relevance(w.points,b)-relevance(w.points,a)).map(i=>btn('case:'+i,`<span>${cases[i][0]}<small>${i===9?'Contrôle':parts[cases[i][1]]}</small></span>${icon('next')}`,'choice',i===9?'gauge':cases[i][1]==='front'?'fork':'shock')).join('')}
+ ${btn('case:11','Essai libre · pneus ou suspensions','soft','tune')}
+ ${btn('case:12','Fiche sans modification','soft','book')}</div>`
+ else body=`<h2>${cases[id][0]}</h2>${proposal()}<div id="action-plan">${actionPlan()}</div>`
+ return `<div class="layout"><section class="panel journey">${progress(3)}
+ ${row(btn('prev','Retour','link','back'),'<span class="badge">'+(terrains[t]||esc(w.context.type))+'</span>')}
+ ${body}</section><aside class="sticky"><section class="panel" id="preview">${eligible()?preview():`<h3>${icon('radar')} Tes priorités</h3>${radar(w.points)}`}</section><div class="tip">${info(w.context)}</div></aside></div>`
+}
+function live(){
+ const p=d.pending,ref=p.id===12
+ return `<div class="layout"><section class="panel journey">${progress(4)}
+ ${row('<span class="badge">Fiche en cours</span>','<b>'+terrains[p.t]+'</b>')}
+ <h2>${ref?'Ton relevé de référence':'C’est mieux sur le terrain ?'}</h2><p>${cases[p.id][0]} · ${cases[p.id][5]}</p>${delta(p)}
+ ${p.context?info(p.context):''}
+ ${ref?'':`<div class="vote">${['Mieux','Pareil','Moins bien'].map((x,i)=>btn('rate:'+i,x,outcome===x?'picked':'soft',['ok','equal','undo'][i])).join('')}</div>`}
+ ${outcome||ref?`<h3>${ref?'Points à surveiller':'Qu’est-ce qui a changé ?'}</h3><p class="fine">Facultatif · plusieurs choix possibles</p>
+ <div class="chips">${[...axes,'Talonnage'].map((x,i)=>btn('tag:'+i,x,selected.includes(x)?'picked':'chip','','aria-pressed="'+selected.includes(x)+'"')).join('')}</div>
+ ${actual?`<h4>Mes notes après essai</h4>${controls('actual',actual,10)}${btn('notes','Retirer les notes','link')}`:btn('notes','Noter les six axes sur 10','soft','radar')}
+ <label>Note facultative<input id="memo" maxlength="500" placeholder="Ma sensation sur ce passage…" value="${esc(memo)}"></label>
+ <div id="mobile-after" class="mobileRadar">${finalRadar(p,actual)}</div>
+ <details><summary>Matériel et réglages</summary>${summaryTable(p.before,p.after,false,true)}</details>
+ ${ref?btn('end:0:2','Enregistrer la fiche','primary','save'):btn('decision:'+(outcome==='Mieux'?1:0),outcome==='Mieux'?'Garder ce réglage':'Revenir à '+num(p.from),'primary','check')+
+ btn('decision:'+(outcome==='Mieux'?0:1),outcome==='Mieux'?'Revenir à '+num(p.from):'Garder malgré le bilan','soft')}`:
+ `<p>Refais le passage à allure maîtrisée. Tu peux quitter l’écran et revenir pour donner ton avis.</p>${btn('stop','Interrompre l’essai','link','undo')}`}
+ </section><aside><section class="panel" id="after">${finalRadar(p,actual)}</section>
+ ${ref?'':`<section class="panel"><h3>${icon('undo')} Pour revenir au départ</h3>${delta(p,true)}<p>Le réglage de départ ${num(p.from)} est conservé.</p></section>`}</aside></div>`
+}
+function finalRadar(p,post){
+ return p.legacy06||!p.points?'<p>Ancien essai sans radar</p>':`<h3>${icon('radar')} Profil de conduite</h3>${radar(p.points,p.current,p.id===12?null:p.proposed,post,p.rated)}`
+}
+function sheet(){
+ const r=d.rides[view],g=r.garage||{}
+ return `<div class="head"><h1>Fiche d’essai</h1><div class="row">${btn('go:log','Historique','soft','history')}${btn('print','Imprimer','soft','book')}</div></div>
+ <div class="layout report"><section class="panel">
+ ${row('<h2>'+esc(r.context?.place||terrains[r.t])+'</h2>','<span class="badge">'+esc(r.outcome)+'</span>')}
+ ${r.context?info(r.context):`<p>${dt(r.date)} · Fiche antérieure à la 0.7</p>`}
+ <h3>${esc(r.bike)} · ${esc(r.weight||'—')} kg équipé</h3>
+ <p class="fine">Avant ${esc(g.forkTravel||'—')} mm · Arrière ${esc(g.rearTravel||'—')} mm à la roue · Tige ${esc(g.shockTravel||'—')} mm<br>${esc(g.motor)} · ${esc(g.torque||'—')} Nm · Millésimes AV / AR ${esc(g.forkYear||'—')} / ${esc(g.shockYear||'—')} · FOX ID avant ${esc(g.forkId||'—')} / arrière ${esc(g.shockId||'—')}</p>
+ <h3>${terrains[r.t]} · ${cases[r.id][0]}</h3>
+ ${delta(r)}
+ <p>Départ ${num(r.from)} · ${r.keep?'Conservé en '+num(r.to):r.id===12?'Référence':'Retour à '+num(r.from)}</p>
+ <p>${esc(r.tags.join(' · '))}</p><p class="note">${esc(r.note)}</p>
+ ${summaryTable(r.before,r.after,false,true)}
+ <small>— Valeur non relevée · Enregistré le ${dt(r.end)}</small>
+ </section><aside><section class="panel">${finalRadar(r,r.actual)}</section>
+ <div class="panel noPrint">${btn('reuse:'+view,'Réutiliser le réglage testé','primary','undo')+btn('repeat:'+view,'Refaire cette sortie','soft','trail')}</div></aside></div>`
+}
+
+function history(){
+ const versions=[...d.versions].reverse()
+ const places=[...new Set(d.rides.map(r=>r.context?.place).filter(Boolean))]
+ const rows=d.rides.map((r,i)=>({r,i})).filter(({r})=>(!spot||r.context?.place===spot)&&(!surface||r.context?.ground===surface)&&(kind==='all'||r.context?.type===kind)&&(terrainFilter==='all'||r.t===+terrainFilter)&&(filter==='all'||r.outcome===filter))
+ return `<div class="head"><h1>Historique</h1>${btn('backup','Sauvegarde','soft','downfile')}</div>
+ <div class="layout"><section class="panel"><h2>Mes essais</h2>
+ ${d.rides.length?`<div class="filters logfilter">${select('spot','Lieu',spot,[['','Tous les lieux'],...places.map(x=>[x,esc(x)])])}${select('surface','Sol',surface,[['','Tous les sols'],...ground.map(x=>[x,x])])}${select('kind','Pratique',kind,[['all','Toutes'],...types.map(x=>[x,x])])}${select('terrainFilter','Terrain',terrainFilter,[['all','Tous les terrains'],...terrains.map((x,i)=>[i,x])])}${select('filter','Résultat',filter,[['all','Tous les résultats'],...['Mieux','Pareil','Moins bien','Interrompu','Référence'].map(x=>[x,x])])}</div>
+ ${rows.map(({r,i})=>`<article>
+ <div class="row"><img alt="" src="./t${r.t}.webp"><div class="grow"><h3>${esc(r.context?.place||terrains[r.t])}</h3><small>${r.context?esc(frDate(r.context.date)+' · '+r.context.type+' · '+terrains[r.t]):dt(r.end)}</small></div><b class="badge ${r.outcome==='Mieux'?'green':''}">${esc(r.outcome)}</b></div>
+ <h4>${cases[r.id][0]}</h4>${delta(r)}<p>${r.keep?num(r.to)+' conservée':r.id===12?'Référence':'Retour à '+num(r.from)} ${r.tags.length?'· '+esc(r.tags.join(' · ')):''}</p>
+ ${r.note?`<p class="note">${esc(r.note)}</p>`:''}
+ <div class="row flex">${btn('inspect:'+i,'Voir la fiche','link','compare')}${btn('reuse:'+i,'Réutiliser','soft','undo')}</div></article>`).join('')||'<p>Aucun essai pour cette sélection.</p>'}`:
+ `<div class="empty">${icon('history')}<h3>Ton premier essai</h3><p>Indique les conditions puis note le résultat de ton passage. Les essais écartés restent aussi accessibles ici.</p>${btn('go:ride','Commencer','primary')}</div>`}</section>
+ <aside><section class="panel"><h3>${icon('book')} Versions du réglage</h3>
+ ${versions.length?`<p>Ouvre une version pour la consulter ou la réutiliser.</p>
+ ${versions.length>1?btn('compare','Comparer deux versions','soft','compare'):''}
+ ${versions.map(v=>btn('version:'+v.n,`${badge(v.n)}<span class="grow">${esc(v.reason)}<small>${dt(v.date)}${v.n===d.versions.length?' · Actif':''}</small></span>${icon('next')}`,'version')).join('')}`:`<p>Relève les valeurs de ton vélo ou lance un essai pour créer la première version.</p>${btn('go:settings','Relever mes réglages','soft')}`}
+ </section></aside></div>`
+}
+function compare(){
+ const [a,b]=pair.map(n=>d.versions[n-1])
+ modal('Comparer les versions',`<div class="filters">${pair.map((v,j)=>select('v'+j,j?'Après':'Départ',v,d.versions.map(a=>[a.n,num(a.n)]))).join('')}</div>
+ <p>${esc(a.bike)} · ${esc(a.weight)} kg / ${esc(b.bike)} · ${esc(b.weight)} kg</p>
+ ${changes(a.set,b.set).length?summaryTable(a.set,b.set,true):'<p>Les valeurs relevées sont identiques.</p>'}
+ <p>Seules les différences sont affichées. Un tiret indique une valeur inconnue.</p>`)
+}
+function block(){
+ if(!d.pending)return false
+ modal('Essai en cours',`<p>Donne ton avis ou interromps cet essai avant de changer de réglage.</p>${btn('go:ride','Reprendre','primary')}`)
+ return true
+}
+function propose(set,reason){
+ if(block())return
+ if(!changes(d.B,set).length){modal('Réglage déjà actif','<p>Ces valeurs sont déjà celles de ton vélo.</p>');return}
+ restore={set,reason}
+ modal('Réutiliser ce réglage',`<p>Vérifie les différences sur le vélo et reproduis les valeurs connues. Un tiret signifie « non relevé ». Une nouvelle version sera créée.</p>${summaryTable(d.B,set,true)}${btn('restore','J’ai vérifié ces valeurs','primary','check')}`)
+}
+
+function updateAxes(group,i,val){
+ if(group==='points')w.points=allocate(w.points,i,val,partner)
+ else if(group==='actual')actual[i]=Math.max(0,Math.min(10,val))
+ else{w.current[i]=Math.max(0,Math.min(10,val));w.rated=true}
+ const values=group==='actual'?actual:w[group]
+ values.forEach((v,j)=>{
+   $('[data-value="'+group+j+'"]').textContent=v
+   $('[data-axis="'+group+'"][data-n="'+j+'"]').value=v
+ })
+ if(group==='points')$('#goals-radar').innerHTML=radar(w.points)
+ if(group==='actual')for(const el of document.querySelectorAll('#after,#mobile-after'))el.innerHTML=finalRadar(d.pending,actual)
+ stash()
+}
+function editValue(input){
+ const key=input.dataset.key
+ if(key==='weight')return
+ const [s,k]=key.split('-')
+ const set=page==='settings'?editor:w.set
+ const value=input.value
+ if(key==='next')w.next=known(value)?+value:null
+ else if(value!==''&&input.validity.valid){
+    if(page==='ride'&&id===11&&w.next==null&&$('[data-key="next"]')){
+      w.next=+value
+      $('[data-key="next"]').value=w.next
+    }
+    set[s][k]=+value
+ }
+ else delete set[s][k]
+ refreshValues(s)
+}
+function refreshValues(s){
+ const set=page==='settings'?editor:w.set
+ const summary=$('[data-summary="'+s+'"]')
+ const key=s.startsWith('t')?'bar':'pressure'
+ if(summary)summary.textContent=unit(key,set[s][key])
+ if($('#bike-now'))$('#bike-now').innerHTML=active(set)
+ if($('#action-plan'))$('#action-plan').innerHTML=actionPlan()
+ if($('#preview')&&eligible())$('#preview').innerHTML=preview()
+ stash()
+}
+function step(input,dir){
+ const val=input.value
+ if(!val&&(+input.max>=140||input.step==='0.01')&&input.dataset.key!=='weight'){
+   targetInput=input
+   modal('Valeur relevée',`<p>${esc(input.getAttribute('aria-label'))} · ${esc(input.nextElementSibling.textContent)}</p><div id="psi" class="delta"><b>—</b></div><div class="digits">${['1','2','3','4','5','6','7','8','9','effacer','0','.'].map(x=>btn('digit:'+x,x==='effacer'?'Effacer':x==='.'?',':x,'pad')).join('')}</div>${btn('psi','Valider','primary','check','disabled')}`)
+   return
+ }
+ const inc=input.step==='0.01'?0.05:1
+ input.value=Math.max(+input.min,Math.min(+input.max,Math.round((+val+inc*dir)*100)/100))
+ editValue(input)
+}
+function checkInputs(){
+ for(const x of main.querySelectorAll('input')){
+   if(x.validity.valid)continue
+   const detail=x.closest('details')
+   if(detail)detail.open=true
+   x.reportValidity();return false
+ }
+ return true
+}
+function resetEditor(){
+ w.set=copy(d.B);w.next=null;stage=0;id=null;t=null;stash()
+}
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('button[data-a]')
+ if(!button||busy)return
+ const [action,arg,dir,amount]=button.dataset.a.split(':')
+ const n=+arg
+ if(action==='close')dialog.close()
+ if(action==='go')navigate(arg)
+ if(action==='discard')move(arg)
+ if(action==='restart')modal('Effacer le brouillon ?',`<p>Les versions et les fiches enregistrées restent dans le carnet.</p>${btn('clear','Nouvelle sortie','primary')}`)
+ if(action==='clear'){dialog.close();init();refresh(true)}
+ if(action==='pick'){
+  const value=({type:types,weather,ground})[arg][+dir]
+  if(arg==='type'&&w.context.type!==value)w.points=copy(presets[value])
+  w.context[arg]=value;refresh()
+ }
+ if(action==='lastplace'){
+  const c=d.rides.find(r=>r.context?.place).context
+  w.context.place=c.place;w.context.altitude=c.altitude;refresh()
+ }
+ if(action==='stage'){
+  if(n>stage){
+   if(!checkInputs())return
+   if(!stage){
+    if(!w.context.place.trim())return $('#place').focus()
+    w.context.place=w.context.place.trim()
+    if(!w.context.weather||!w.context.ground)return toast('Choisis la météo et l’état du sol.')
+   }
+  }
+  stage=n;t=null;id=null;refresh(true)
+ }
+ if(action==='adjust'){
+  const values=arg==='actual'?actual:w[arg]
+  updateAxes(arg,+dir,values[+dir]+Number(amount))
+ }
+ if(action==='rated'){w.rated=true;stash();toast('Ressenti de départ confirmé')}
+ if(action==='preset'){w.points=copy(presets[w.context.type]);refresh()}
+ if(action==='prev'){if(id!==null)id=null;else if(t!==null)t=null;else stage=2;refresh(true)}
+ if(action==='terrain'){t=n;refresh(true)}
+ if(action==='case'){id=n;w.next=w.set[w.s][w.k]??null;refresh(true)}
+ if(action==='read'){const [,s,k]=cases[id];w.set[s][k]=n;refresh()}
+ if(action==='digit'){
+    const el=$('#psi');let value=el.dataset.val||''
+    if(arg==='effacer')value=value.slice(0,-1)
+    else if(/^[0-9]{0,3}([.][0-9]{0,2})?$/.test(value+arg))value+=arg
+    el.dataset.val=value
+    const good=known(value)&&+value>=+targetInput.min&&+value<=+targetInput.max&&(targetInput.step==='0.01'||Number.isInteger(+value*10))
+    el.querySelector('b').textContent=(value.replace('.',',')||'—')+(value&&!good?' · à vérifier':'')
+    $('[data-a="psi"]').disabled=!good
+ }
+ if(action==='psi'){targetInput.value=String(Number($('#psi').dataset.val));dialog.close();editValue(targetInput)}
+ if(action==='step')step(button.parentElement.querySelector('input'),n)
+ if(action==='help')modal(fieldName(dir,arg),`<p>${fields[arg][2]}</p><p>${arg==='sag'?(dir==='front'?'Repère FOX de 15 à 20 %. Sur 160 mm, cela correspond à 24 à 32 mm.':'Repère FOX de 25 à 30 % de la course de la tige.'):'Les limites de saisie sont indicatives. Respecte les limites de ton équipement.'}</p>${dir.startsWith('t')?'':foxLink(dir)}`)
+ if(action==='begin'&&eligible()&&checkInputs()){
+   const a=suggestion();if(!a)return
+   const value=id===12?null:id===11?w.next:a.before[a.s][a.k]
+   await commit(f=>begin(f,t,id,value,w),'Fiche en cours',()=>{clearBilan();stash()})
+ }
+ if(action==='rate'){outcome=['Mieux','Pareil','Moins bien'][n];refresh()}
+ if(action==='tag'){const tag=[...axes,'Talonnage'][n];selected=selected.includes(tag)?selected.filter(x=>x!==tag):[...selected,tag];refresh()}
+ if(action==='notes'){actual=actual?null:copy(d.pending.current||neutral());refresh()}
+ if(action==='decision'||action==='stop'){
+   const keep=!!n
+   modal(keep?'Conserver cette version ?':'Retour au réglage initial',`${delta(d.pending,!keep)}
+   <p>${keep?'Confirme que ce réglage est en place sur ton vélo.':'Remets la valeur initiale avant de confirmer.'} La fiche sera conservée dans ton historique.</p>
+   ${btn('end:'+(keep?1:0)+':'+(action==='stop'?1:0),'Confirmer et enregistrer','primary','check')}`)
+ }
+ if(action==='end')await commit(f=>finish(f,['', 'Interrompu','Référence'][+dir]||outcome,!!n,memo,selected,actual),'Fiche enregistrée',()=>{init();filter=terrainFilter=kind='all';spot=surface='';view=0;page='sheet'})
+ if(action==='save-edit'&&!block()){
+   if(!checkInputs())return
+   if(!changes(d.B,editor).length)return toast('Aucun changement à enregistrer.')
+   modal('Enregistrer '+num(d.versions.length+1),`<p>Les versions précédentes restent disponibles.</p>${summaryTable(d.B,editor,true)}<label>Nom facultatif<input id="reason" placeholder="Relevé manuel" maxlength="64"></label>${btn('manual','Valider le relevé','primary','save')}`)
+ }
+ if(action==='manual')await commit(f=>version(f,editor,$('#reason').value.trim()||'Relevé manuel'),'Version enregistrée',()=>{page='ride';resetEditor()})
+ if(action==='compare'){pair=[d.versions.length-1,d.versions.length];compare()}
+ if(action==='version'){
+   const v=d.versions[n-1]
+   modal(num(n)+' · '+esc(v.reason),`<p>${dt(v.date)} · ${esc(v.bike)} · ${esc(v.weight||'—')} kg</p>${summaryTable(v.set)}
+   ${n===d.versions.length?'':btn('load:'+n,'Réutiliser cette version','primary','undo')}`)
+ }
+ if(action==='load')propose(d.versions[n-1].set,'Reprise de '+num(n))
+ if(action==='inspect'){view=n;move('sheet')}
+ if(action==='print')window.print()
+ if(action==='repeat'&&!block()){
+   const r=d.rides[view]
+   init()
+   if(r.context)w.context={...r.context,date:dateNow()}
+   if(r.points)w.points=copy(r.points)
+   move('ride')
+ }
+ if(action==='reuse')propose(d.rides[n].after,'Reprise d’essai · '+terrains[d.rides[n].t])
+ if(action==='restore')await commit(f=>version(f,restore.set,restore.reason),'Version réutilisée',()=>{page='ride';resetEditor()})
+ if(action==='backup')backup()
+ if(action==='export')download()
+ if(action==='legacy'){
+   if(d.legacy)return modal('Copie déjà présente','<p>La copie initiale est conservée.</p>')
+   try{const raw=legacyRead();if(!Object.values(raw).some(Boolean))return modal('Aucune donnée 0.4','<p>Aucune ancienne sauvegarde dans ce navigateur.</p>')
+   await commit(f=>f.legacy=raw,'Copie conservée')}catch{modal('Lecture impossible','<p>Vérifie les permissions de stockage du navigateur.</p>')}
+ }
+ if(action==='import-ok'){
+   download()
+   await commit(f=>{const rev=f.rev;for(const k of Object.keys(f))delete f[k];Object.assign(f,restore,{rev})},'Import terminé',()=>{page='ride';init()})
+ }
+})
+document.addEventListener('input',e=>{
+ const i=e.target
+ if(i.id==='memo'){memo=i.value;stash()}
+ if(i.dataset.ctx){w.context[i.dataset.ctx]=i.value;stash()}
+ if(i.dataset.axis)updateAxes(i.dataset.axis,+i.dataset.n,+i.value)
+ if(i.dataset.key)editValue(i)
+ if(i.dataset.field){
+  const [s,k]=i.dataset.field.split('-')
+  const set=page==='settings'?editor:w.set
+  set[s][k]=i.value.trim()
+  refreshValues(s)
+ }
+ if(['g.fork','g.forkId','g.variant','g.forkYear'].includes(i.name))$('#garage [name=confirmed]').checked=false
+})
+document.addEventListener('change',async e=>{
+ const i=e.target
+ if(i.name?.startsWith('set-')){
+   const [,s,k]=i.name.split('-')
+   const set=page==='settings'?editor:w.set
+   set[s][k]=i.value;refreshValues(s)
+ }
+ if(i.name==='partner')partner=+i.value
+ if(i.name==='ms'||i.name==='mk'){
+   if(i.name==='ms'){w.s=i.value;w.k=w.s.startsWith('t')?'bar':'pressure'}
+   else w.k=i.value
+   w.next=w.set[w.s][w.k]??null;refresh()
+ }
+ if(i.name==='filter'){filter=i.value;render()}
+ if(i.name==='terrainFilter'){terrainFilter=i.value;render()}
+ if(i.name==='spot'){spot=i.value;render()}
+ if(i.name==='surface'){surface=i.value;render()}
+ if(i.name==='kind'){kind=i.value;render()}
+ if(['v0','v1'].includes(i.name)){pair[+i.name[1]]=+i.value;compare()}
+ if(i.id==='import'&&i.files[0]){
+   if(block())return
+   try{
+    if(i.files[0].size>20000000)throw Error()
+    restore=convert(JSON.parse(await i.files[0].text()))
+    modal('Remplacer le carnet local ?',`<p>${restore.versions.length} version(s) et ${restore.rides.length} essai(s) à importer. Une copie de ton carnet actuel sera proposée avant remplacement. Pour garantir sa conservation, exporte-le d’abord.</p>${btn('export','Exporter le carnet actuel')+btn('import-ok','Confirmer le remplacement','primary')}`)
+   }catch{modal('Import impossible','<p>Fichier invalide ou trop volumineux. Ton carnet reste intact.</p>')}
+ }
+})
+
+document.addEventListener('submit',async e=>{
+ e.preventDefault()
+ if(e.target.id!=='garage'||block())return
+ const form=new FormData(e.target)
+ await commit(f=>{
+   f.profile.weight=$('[data-key="weight"]').value
+   f.garage.forkConfirmed=form.has('confirmed')
+   f.profile.terrains={};f.profile.preferences={}
+   for(const [key,value] of form){
+     const [kind,k]=key.split('.')
+     if(kind==='g')f.garage[k]=value.trim()
+     if(kind==='p')f.profile[k]=value.trim()
+     if(kind==='terrain')f.profile.terrains[k]=true
+     if(kind==='pref')f.profile.preferences[k]=+value
+   }
+
+   if(!f.garage.bike||!f.garage.fork||!f.garage.shock)throw Error('Indique le vélo et les suspensions.')
+   const next=copy(f.B)
+   for(const [s,k] of Object.entries({front:'fork',rear:'shock',tf:'frontTire',tr:'rearTire'})){
+     if((next[s].model||'')!==(f.garage[k]||''))next[s]={model:f.garage[k]||''}
+   }
+   if(changes(f.B,next).length)version(f,next,'Mise à jour du matériel')
+ },'Profil enregistré',()=>{page='ride';resetEditor()})
+})
+try{d=await load()}catch{tmp=true;$('#alert').textContent='Stockage indisponible. Mode temporaire, pense à exporter tes données.'}
+recover();render()
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+

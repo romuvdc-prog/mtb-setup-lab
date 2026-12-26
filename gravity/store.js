@@ -1,5 +1,94 @@
-export const initial=()=>({schema:1,garage:{bike:'Santa Cruz Vala 2025 XX AXS RSV',fork:'FOX 38 Factory GRIP X2',shock:'FOX Float X Factory',motor:'Bosch CX Gen 5'},profile:{weight:'',practice:'',expectations:''},A:null,B:null,C:null,versions:[],legacy:null});
-export function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('mtb-lab-v05',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-export function load(db){return new Promise((resolve,reject)=>{const r=db.transaction('workspace').objectStore('workspace').get('current');r.onsuccess=()=>resolve(r.result||initial());r.onerror=()=>reject(r.error)})}
-export function save(db,data){return new Promise((resolve,reject)=>{const t=db.transaction('workspace','readwrite');t.objectStore('workspace').put(data,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
-export function legacyRead(){return Object.fromEntries(['mtb-setup-lab-v1','mtb-setup-lab-work-v1'].map(k=>[k,localStorage.getItem(k)]))}
+import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js'
+const name='mtb-gravity-07'
+const oldName='mtb-lab-v05'
+const defaults=()=>{const d={
+ schema:3,rev:0,garage:{bike:'Santa Cruz Vala XX AXS RSV',fork:'FOX 38 Factory GRIP X2',forkYear:'2025',forkTravel:160,shock:'FOX Float X Factory',shockYear:'2025',rearTravel:163,motor:'Bosch CX Gen 5',torque:120},
+ profile:{weight:75,practice:'Enduro',level:'',expectations:'',terrains:{},preferences:{}},
+ A:null,B:blank(),C:null,versions:[],rides:[],pending:null,legacy:null
+};d.B=models(d.B,d.garage);return d}
+let db
+export const initial=defaults
+export function convert(raw){
+ const d=defaults()
+ if(JSON.stringify(raw).includes('"__proto__":'))throw Error('Données invalides')
+ if(!raw?.garage||!raw.profile||![1,2,3].includes(raw.schema))throw Error('Format non reconnu')
+ if(raw.schema>=2){
+   raw=copy(raw)
+   if(raw.schema===2){
+     raw.schema=3
+     raw.B=models(raw.B,raw.garage)
+     for(const v of raw.versions)v.set=models(v.set,v.garage)
+     for(const r of [...raw.rides,...(raw.pending?[raw.pending]:[])]){
+       const g=raw.versions[r.from-1]?.garage||{}
+       r.before=models(r.before,g);r.after=models(r.after,g);r.garage=g
+       r.legacy06=true
+       if(r===raw.pending){r.points=presets.Enduro.slice();r.current=neutral();r.proposed=neutral();r.rated=false;raw.C=copy(r.after)}
+     }
+   }
+   const check=set=>set&&Object.keys(parts).every(s=>set[s]&&typeof set[s]==='object'&&keys(s).every(k=>set[s][k]==null||valid(s,k,set[s][k])))
+   const ride=r=>r&&Number.isInteger(r.id)&&cases[r.id]&&Number.isInteger(r.t)&&terrains[r.t]&&check(r.before)&&check(r.after)&&
+      Object.hasOwn(parts,r.s)&&keys(r.s).includes(r.k)&& (r.id===12||changes(r.before,r.after).some(c=>c.s===r.s&&c.k===r.k))&&changes(r.before,r.after).length===(r.id===12?0:1)&&
+      ((r.legacy06===true&&r.id<=10&&r.points==null&&r.current==null&&r.proposed==null&&r!==raw.pending)||budget(r.points)&&six(r.current,10)&&six(r.proposed,10))&&(!r.actual||six(r.actual,10))&&
+      (!r.context||typeof r.context.place==='string'&&typeof r.context.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.context.date)&&Object.hasOwn(presets,r.context.type))
+   if(!check(raw.B)||!Array.isArray(raw.versions)||!Array.isArray(raw.rides)||!raw.versions.every((v,i)=>v.n===i+1&&check(v.set))||!raw.rides.every(r=>ride(r)&&Array.isArray(r.tags))||(raw.pending&&!ride(raw.pending)))throw Error('Données de réglage invalides')
+   return copy(raw)
+ }
+ d.garage={...d.garage,...raw.garage}
+ d.profile={...d.profile,...raw.profile}
+ d.legacy=raw.legacy
+ d.original05=copy(raw)
+ d.B=models(blank(),d.garage)
+ for(const side of ['front','rear'])for(const k of keys(side)){
+   const v=raw.B?.[side]?.[k]
+   if(valid(side,k,v))d.B[side][k]=['lever','model'].includes(k)?v:+v
+ }
+ if(changes(blank(),d.B).length)version(d,d.B,'Import Gravity 0.5')
+ return d
+}
+function open(name,readOld=false){
+ return new Promise((ok,fail)=>{
+   const req=indexedDB.open(name)
+   req.onupgradeneeded=()=>{if(readOld)req.transaction.abort();else req.result.createObjectStore('workspace')}
+   req.onsuccess=()=>ok(req.result)
+   req.onerror=()=>readOld?ok(null):fail(req.error)
+   req.onblocked=()=>fail(Error('Ferme les autres onglets Gravity.'))
+ })
+}
+function get(conn){
+ return new Promise((ok,fail)=>{
+  const req=conn.transaction('workspace').objectStore('workspace').get('current')
+  req.onsuccess=()=>ok(req.result)
+  req.onerror=()=>fail(req.error)
+ })
+}
+export async function load(){
+ db=await open(name)
+ const current=await get(db)
+ if(current)return current
+ for(const previous of ['mtb-gravity-06',oldName]){
+ const old=await open(previous,true)
+ if(old){
+   try{const x=await get(old);if(x){const migrated=convert(x);migrated.rev=0;return migrated}}
+   finally{old.close()}
+ }
+ }
+ return defaults()
+}
+export function save(data){
+ if(!db)throw Error('Stockage indisponible')
+ return new Promise((ok,fail)=>{
+  const t=db.transaction('workspace','readwrite')
+  const s=t.objectStore('workspace')
+  const last=s.get('current')
+  let conflict=false
+  last.onsuccess=()=>{
+    if((last.result?.rev||0)!==data.rev){conflict=true;t.abort();return}
+    s.put({...data,rev:data.rev+1},'current')
+  }
+  t.oncomplete=()=>{data.rev++;ok()}
+  t.onabort=()=>fail(Error(conflict?'Données modifiées dans un autre onglet. Recharge cette page.':'Stockage indisponible. Exporte ta sauvegarde.'))
+ })
+}
+export function legacyRead(){
+ return Object.fromEntries(['mtb-setup-lab-v1','mtb-setup-lab-work-v1'].map(k=>[k,localStorage.getItem(k)]))
+}

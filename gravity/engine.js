@@ -1,0 +1,159 @@
+export const source='https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm';
+const rows=[[120,130,72,81,9,8],[130,140,76,85,8,7],[140,150,80,89,7,7],[150,160,84,93,7,6],[160,170,89,98,7,6],[170,180,93,102,7,5],[180,190,97,106,6,4],[190,200,102,111,5,4],[200,210,106,115,4,3],[210,220,110,119,3,2],[220,230,114,123,3,1],[230,240,119,128,2,0],[240,250,123,132,1,0]];
+export function baseline(g,p){const w=Number(p.weight)*2.2046226218;const r=rows.find((r,i)=>w>=r[0]&&(w<r[1]||(i===12&&w<=r[1])));if(!g.forkConfirmed||g.fork!=='FOX 38 Factory GRIP X2'||g.forkYear!=='2025'||!['FLOAT','FLOAT E-Bike+'].includes(g.variant)||!r)return null;return {pressure:r[g.variant==='FLOAT'?2:3],lsr:r[4],hsr:r[5],lsc:10,hsc:5,sag:'15–20 %',source,weight:p.weight,variant:g.variant};}
+
+export const terrains=['Cailloux','Racines','Freinage','Compressions','Sauts','Gaps']
+export const parts={front:'Fourche',rear:'Amortisseur',tf:'Pneu avant',tr:'Pneu arrière'}
+export const fields={
+ model:['Modèle','','Référence précise du composant.'],
+ bar:['Pression','bar','Relève la pression à froid. Vérifie les limites du pneu, de la jante et du montage.'],
+ width:['Section','″','Largeur nominale du pneu en pouces.'],
+ casing:['Carcasse','','Carcasse et gomme indiquées sur le flanc.'],
+ mounting:['Montage','','Tubeless, chambre ou insert.'],
+ lever:['Levier','','Position du levier de l’amortisseur.'],
+ 
+ pressure:['Pression','psi','L’air porte ton poids. Après tout changement, mesure de nouveau le SAG avec ton équipement.'],
+ sag:['SAG mesuré','%','Part de la course utilisée à l’arrêt, en position sur le vélo. À l’arrière, mesure sur la tige et divise par sa course réelle.'],
+ lsr:['Rebond basse vitesse','clics','Règle la vitesse à laquelle la suspension revient après un choc. Ouvrir accélère le retour.'],
+ lsc:['Compression basse vitesse','clics','Freine les mouvements lents de la suspension, par exemple quand tu freines ou que tu prends un appui.'],
+ hsr:['Rebond haute vitesse','clics','Freine le retour rapide après un gros enfoncement. Trop rapide, il peut te projeter.'],
+ hsc:['Compression haute vitesse','clics','Freine les enfoncements rapides sur les impacts secs. La vitesse désigne le mouvement de la fourche.'],
+ spacers:['Cales de volume','cales','À relever si tu les connais. Les interventions internes demandent la notice précise du matériel.']
+}
+export const textKey=k=>['model','casing','mounting','lever'].includes(k)
+export const keys=s=>s==='front'?['model','pressure','sag','lsr','hsr','lsc','hsc','spacers']:s==='rear'?['model','pressure','sag','lsr','lsc','lever','spacers']:['model','bar','width','casing','mounting']
+export const fieldName=(side,k)=>side==='rear'&&k==='lsr'?'Rebond':fields[k][0]
+export const known=v=>['number','string'].includes(typeof v)&&v!=null&&v!==''&&Number.isFinite(+v)
+export const unit=(k,v)=>textKey(k)?String(v||'—'):known(v)?String(+v).replace('.',',')+' '+fields[k][1].replace(/s$/,Math.abs(+v)<=1?'':'s'):'—'
+export const bounds=(s,k)=>k==='bar'?[0.01,8]:k==='width'?[0.1,6]:k==='pressure'?[1,s==='front'?140:350]:k==='sag'?[0,100]:k==='spacers'?[0,6]:[0,32]
+export function valid(s,k,v){
+ if(textKey(k))return typeof v==='string'&&v.length<=200
+ const [a,b]=bounds(s,k)
+ return known(v)&&+v>=a&&+v<=b&&(['pressure','sag','bar','width'].includes(k)||Number.isInteger(+v))
+}
+export function changes(a,b){
+ return Object.keys(parts).flatMap(s=>keys(s).filter(k=>unit(k,a[s]?.[k])!==unit(k,b[s]?.[k])).map(k=>({s,k,from:a[s]?.[k],to:b[s]?.[k]})))
+}
+export const copy=x=>JSON.parse(JSON.stringify(x))
+export const blank=()=>({front:{},rear:{},tf:{},tr:{}})
+export const cases=[
+ ['Ça tape dans les mains','front','hsc',1,'Un impact sec peut être trop freiné. Ouvrir un peu la compression rapide laisse la fourche mieux absorber la pierre.','Vérifie si les coups dans les mains diminuent, sans utiliser trop de course.'],
+ ['La fourche reste enfoncée','front','lsr',1,'Si les chocs se suivent, la fourche peut manquer de temps pour remonter. Ouvrir accélère son retour.','Passe sur la même série. La fourche doit retrouver de la course sans rebondir.'],
+ ['L’arrière saute de bosse en bosse','rear','lsr',-1,'Si la selle remonte brusquement après chaque bosse, un retour plus lent peut calmer le vélo.','Regarde si la roue reste mieux en contact sans que le vélo se tasse.'],
+ ['La fourche plonge trop','front','lsc',-1,'Freiner charge l’avant. Fermer légèrement la compression lente aide la fourche à rester plus haute.','Au même repère de freinage, vérifie le maintien du guidon et le grip.'],
+ ['L’avant glisse sur les petites bosses','front','lsc',1,'Une fourche trop freinée peut mal suivre les petites irrégularités. Vérifie aussi la pression du pneu.','Observe le contact de la roue et surveille une plongée excessive.'],
+ ['L’arrière s’écrase en appui','rear','lsc',-1,'Un peu plus de frein en compression lente peut aider le vélo à garder son assiette dans le creux.','Observe le soutien dans le creux sans perdre de motricité à la sortie.'],
+ ['La selle me pousse vers l’avant','rear','lsr',-1,'Un retour arrière trop rapide peut te pousser vers le guidon. Fermer ralentit la détente.','Teste sur une petite bosse roulable. La selle doit remonter plus calmement.'],
+ ['Le guidon remonte trop fort','front','hsr',-1,'Si la fourche te renvoie après un gros enfoncement, ralentir la détente rapide peut calmer le guidon.','Vérifie la remontée sur une compression douce et connue.'],
+ ['L’arrière se tasse au fil des chocs','rear','lsr',1,'Un retour trop lent laisse de moins en moins de course disponible. Ouvrir accélère la remontée.','Vérifie si l’arrière reprend sa hauteur entre deux racines sans te renvoyer.'],
+ ['Je talonne franchement','front','sag',0,'Un choc dur en fin de course nécessite un contrôle du SAG, des pressions et du matériel. Un clic au hasard pourrait masquer le problème.','Évite de refaire le saut. En cas de chocs répétés, de bruit ou de fuite, fais contrôler les suspensions.'],
+ ['Je manque de grip à l’arrière','rear','lsc',1,'Si la roue peine à suivre le sol, une compression plus ouverte peut l’aider à épouser le relief. Vérifie aussi les pneus.','À assistance et cadence identiques, surveille le patinage et le maintien en appui.']
+]
+export const symptoms=[[0,1,2,8,9],[4,8,10,1,2],[3,4,2],[5,3,7,9],[6,7,9],[9,6,7]]
+export function trial(set,id,v){
+ const [,s,k,delta]=cases[id]
+ if(!delta||!valid(s,k,v)||!valid(s,k,+v+delta))return null
+ const before=copy(set);before[s][k]=+v
+ const after=copy(before);after[s][k]+=delta
+ return {before,after,s,k,delta}
+}
+
+export const axes=['Confort','Dynamisme','Maintien','Traction','Stabilité','Précision']
+export const hints=['Filtrer les petites secousses','Relancer et prendre de l’impulsion','Rester haut dans les appuis','Transmettre le couple au sol','Garder la ligne à vitesse élevée','Placer la roue avant en virage']
+export const presets={
+ 'Enduro':[18,14,18,18,17,15],
+ 'DH':[14,10,19,14,26,17],
+ 'Bike Park':[14,20,22,10,19,15],
+ 'Trail':[23,18,12,22,11,14],
+ 'Jump':[10,25,25,8,17,15]
+}
+export const neutral=()=>Array(6).fill(5)
+export const six=(a,max)=>Array.isArray(a)&&a.length===6&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=max)
+export const budget=a=>six(a,100)&&a.reduce((x,y)=>x+y,0)===100
+// Change the selected share. Distribute whole points by largest remainder.
+export function allocate(points,index,value,partner=-1){
+ if(!budget(points)||!Number.isInteger(index)||index<0||index>5||!Number.isFinite(value))throw Error('Répartition invalide')
+ const a=points.slice()
+ const others=a.map((_,i)=>i).filter(i=>i!==index&&(partner<0||partner===index||partner===i))
+ const available=others.reduce((sum,i)=>sum+a[i],0)
+ a[index]=Math.max(0,Math.min(points[index]+available,Math.round(value)))
+ const rest=points[index]+available-a[index]
+ const shares=others.map(i=>({i,n:available?points[i]*rest/available:rest/others.length}))
+ for(const {i,n} of shares)a[i]=Math.floor(n)
+ const missing=100-a.reduce((x,y)=>x+y,0)
+ shares.sort((x,y)=>(y.n%1)-(x.n%1)||x.i-y.i).slice(0,missing).forEach(({i})=>a[i]++)
+ return a
+}
+// Qualitative hypotheses only. Order matches axes. Never convert psi directly into performance.
+const effects=[
+ [1,0,-1,0,0,1],[1,1,0,0,-1,0],[0,-1,0,1,1,0],[-1,0,1,0,1,1],
+ [1,0,-1,0,0,1],[-1,0,1,-1,1,0],[0,-1,0,0,1,0],[0,-1,0,0,1,1],
+ [1,1,0,1,-1,0],[0,0,0,0,0,0],[1,0,-1,1,0,0]
+]
+export function forecast(current,id,change){
+ if(id===12)return current.slice()
+ let effect=effects[id]
+ if(id===11){
+  const {s,k,delta}=change
+  const sign=Math.sign(delta)
+  effect=(k==='bar'?(s==='tf'?[-1,1,0,0,0,1]:[-1,1,0,-1,0,0]):k==='pressure'?[-1,0,1,0,1,0]:k==='lsr'||k==='hsr'?[0,1,0,0,-1,0]:[1,0,-1,0,0,0]).map(x=>x*sign)
+ }
+ return current.map((x,i)=>Math.min(10,Math.max(0,x+effect[i])))
+}
+export const weighted=(points,scores)=>scores.reduce((sum,v,i)=>sum+v*points[i],0)/100
+export const relevance=(weights,id)=>weighted(weights,effects[id])
+cases.push(['Essai libre','front','pressure',1,'Tu choisis la seule valeur à tester.','Refais le même passage sans changer les autres paramètres.'])
+cases.push(['Relevé de référence','front','sag',0,'Conserve un état de départ sans intervention sur le vélo.','Évalue ton vélo sur une section connue.'])
+export function models(set,g){
+ const out=copy(set)
+ for(const [s,k] of Object.entries({front:'fork',rear:'shock',tf:'frontTire',tr:'rearTire'})){
+  out[s]??={}
+  if(!out[s].model&&g?.[k])out[s].model=String(g[k])
+ }
+ return out
+}
+export function syncModels(d){
+ const g=d.garage
+ if(g.fork!==d.B.front.model)g.forkConfirmed=false
+ g.fork=d.B.front.model||'';g.shock=d.B.rear.model||''
+ g.frontTire=d.B.tf.model||'';g.rearTire=d.B.tr.model||''
+}
+export function version(d,set,reason){
+ const n=d.versions.length+1
+ d.B=copy(set)
+ syncModels(d)
+ d.versions.push({n,date:Date.now(),set:copy(set),reason,bike:d.garage.bike,weight:d.profile.weight,garage:copy(d.garage)})
+ return n
+}
+export function manual(set,s,k,value){
+ if(!parts[s]||!keys(s).includes(k)||!['pressure','bar','lsr','lsc','hsr','hsc'].includes(k))return null
+ const before=copy(set),after=copy(set)
+ if(!valid(s,k,before[s][k])||!valid(s,k,value)||+before[s][k]===+value)return null
+ after[s][k]=+value
+ const delta=+(value-before[s][k]).toFixed(3)
+ if(fields[k][1]==='clics'&&Math.abs(delta)!==1)return null
+ return {before,after,s,k,delta}
+}
+export function begin(d,t,id,value,session={}){
+ if(d.pending||!terrains[t]||(!symptoms[t].includes(id)&&![11,12].includes(id)))throw Error('Essai impossible')
+ const set=session.set||d.B
+ const a=id===12?{before:copy(set),after:copy(set),s:'front',k:'sag',delta:0}:id===11?manual(set,session.s,session.k,value):trial(set,id,value)
+ if(!a)throw Error('Valeur hors plage')
+ const {context=null,points=presets.Enduro,current=neutral(),rated=false}=session
+ if(!budget(points)||!six(current,10))throw Error('Profil invalide')
+ if(!d.versions.length||changes(d.B,a.before).length)version(d,a.before,'Relevé avant essai')
+ const proposed=forecast(current,id,a)
+ d.pending=copy({...a,t,id,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
+ d.C=copy(a.after)
+}
+export function finish(d,outcome,keep,note,tags,actual=null){
+ if(actual!==null&&!six(actual,10))throw Error('Notes invalides')
+ if(!d.pending||!['Mieux','Pareil','Moins bien','Interrompu','Référence'].includes(outcome))throw Error('Essai introuvable')
+ const p=d.pending
+ if(p.id===12)keep=false
+ const to=keep?version(d,p.after,terrains[p.t]+' · '+cases[p.id][0]):p.from
+ d.rides.unshift(copy({...p,to,outcome,keep,note,tags,actual,end:Date.now()}))
+ d.pending=null
+ d.C=null
+}
+

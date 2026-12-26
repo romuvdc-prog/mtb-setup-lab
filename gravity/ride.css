@@ -1,0 +1,91 @@
+
+.progress{gap:7px}.progress li{font-size:.875rem;gap:6px}
+.placegrid{display:grid;grid-template-columns:1.55fr 1fr .85fr;gap:12px}
+.placegrid label{min-width:0}.placegrid input{width:100%;min-width:0;padding:10px;height:48px}
+.equipt+.equipt{border-bottom:1px solid #e6ebf2}.equipt:last-child{border:0;padding-bottom:0}
+.equipt{gap:9px;padding:14px 0}.equipt .measure{color:var(--blue);white-space:nowrap;font-size:.87rem}
+.equipt .glyph{width:36px;height:36px}.equipt .glyph svg{width:22px}
+.actions{display:flex;align-items:center;gap:24px;margin-top:18px}.actions .primary{margin:0}.actions .back{min-width:80px;color:var(--blue)}
+.chips .chip,.chips .picked{padding:9px 16px}
+.summary{display:grid;gap:6px;margin:12px 0 20px;overflow-wrap:anywhere;font-size:.93rem;color:#425675}
+.summary b{color:var(--ink)}.summary span{display:flex;gap:8px;align-items:center}.summary svg{width:17px}
+.component{padding:0;border-bottom:1px solid var(--line);border-top:0;margin:0}
+.component[open]{padding-bottom:12px}.component summary{display:flex;align-items:center;gap:8px;min-height:60px}
+.component summary::-webkit-details-marker{display:none}.component summary span{flex:1;display:flex;align-items:center;gap:10px;font-size:1.04rem}
+.component summary b{color:var(--blue);font-size:.93rem}.component summary span svg{color:#245bc7}
+.component[open] summary>svg{transform:rotate(180deg)}.component label{margin:0 0 13px}.component .counter label{margin:0}
+.axis{display:grid;align-items:center;gap:8px 14px;grid-template-columns:1fr auto;border-bottom:1px solid #e7eff8;padding:11px 0}
+.axis small{font-size:.84rem;margin-top:1px}.axis input{grid-column:1/-1;margin:0;padding:0;cursor:pointer;height:22px}
+.points{display:flex;align-items:center;gap:2px;border-radius:10px;overflow:hidden;border:1px solid #d5e0ed}.points button{width:44px;min-height:43px;background:#f4f7fc}
+.points output{text-align:center;font-size:1.05rem;font-weight:700;width:41px;font-variant-numeric:tabular-nums}
+.radar{width:100%;max-width:455px;margin:10px auto 0}
+.radar svg{width:100%;height:auto;stroke:none;fill:#22334c;display:block;font:600 13px Arial,sans-serif;overflow:visible}
+.radar .amount{font:500 13px Arial,sans-serif;fill:#5e6f84}
+.radar>small{text-align:center;margin-top:10px}
+.legend{display:flex;gap:7px 15px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.legend span{font-size:.83rem;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.legend span:before{content:'';height:0;width:17px;border-top:3px solid var(--key)}.legend span:first-child:before{border-top-style:dashed}
+.matrix>div{display:flex;justify-content:space-between;font-size:.81rem;padding:6px 0;border-bottom:1px solid #e4e9f1;gap:4px}
+.matrix>div>:first-child{flex:1}.matrix>div>b:not(:first-child){width:21%;text-align:right}
+.sticky{position:sticky;top:15px}.mobileRadar{display:none}
+.table>div>b:not(:first-child){width:28%;overflow-wrap:anywhere}.table .parttitle{color:#245ac0;background:#f1f5fb;padding:8px;font-weight:650}
+.table>div.parttitle svg:first-child{width:18px;flex:none}
+.table>div>:first-child{min-width:0;overflow-wrap:anywhere}
+article .row{flex-wrap:wrap}.report p{margin:11px 0}.report h3{margin-top:14px}.report .panel h3:first-child{margin:0}
+.noPrint .primary{margin:0}.journey h2{margin-top:7px}.journey .row.spread>h2{margin:0}
+.picked{background:#e8f1ff}.chip svg,.picked svg{width:17px}.progress span{flex-shrink:0}.tip{margin-top:5px}
+#action-plan .primary{margin-bottom:5px}
+#action-plan>details{margin-top:15px}
+.chips{gap:8px}
+@media(min-width:821px) and (max-width:1110px){
+ .progress li{flex-direction:column;flex:1}.progress li:not(:last-child):after{display:none}
+ .placegrid{grid-template-columns:1fr 1fr}.placegrid label:first-child{grid-column:1/-1}
+ .equipt .glyph{display:none}.panel{padding:17px}
+}
+@media(max-width:820px){
+ .sticky{position:static}.mobileRadar{display:block;margin:16px 0;padding-top:15px;border-top:1px solid var(--line)}
+ #after,.layout:has(#action-plan .mobileRadar) #preview{display:none}
+ .radar{max-width:370px}.matrix>div{font-size:.86rem}
+ .progress{justify-content:space-between}.progress li{flex-direction:column;flex:1}.progress li:not(:last-child):after{display:none}
+ .placegrid{grid-template-columns:1fr 1fr}.placegrid label:first-child{grid-column:1/-1}
+ .hero{margin-bottom:14px}.axes .axis input{height:28px}
+ .points button{width:44px;min-height:44px}
+}
+@media(max-width:600px){
+ .progress li{font-size:.77rem;gap:5px}.progress{gap:1px}
+ .placegrid{gap:0 10px}.placegrid label{font-size:.86rem}
+ input[type=date]{-webkit-appearance:none;padding:10px 6px}
+ .journey .chips .chip,.journey .chips .picked{font-size:.88rem;padding:8px 12px;min-height:44px}
+ .journey h4{margin-top:19px}.journey .link{font-size:.84rem}
+ .axes small{font-size:.8rem}.axes b{font-size:.95rem}.points output{width:32px}
+ .axes .axis{column-gap:8px}.logfilter{display:grid;grid-template-columns:1fr 1fr}.logfilter label:first-child{grid-column:1/-1}
+ .logfilter label{margin-top:8px}.logfilter select{font-size:.88rem}
+ .counter .square{width:44px}.head:has([data-a=print]){display:block}.head .row{margin-top:13px}
+ .table>div>b:not(:first-child){font-size:.81rem;width:26%}
+ .table>div{gap:6px}.component summary span{font-size:1rem}
+ .actions{gap:12px}.report .panel{padding:14px}
+ .hero h1{max-width:75%}.hero .spec{font-size:.78rem}
+ .hero{padding:13px 15px}.head button.soft{margin-top:0}
+ .matrix>div{font-size:.78rem}
+}
+@media print{
+ @page{size:A4;margin:11mm}
+ :root{background:white;--pad:8px;--gap:12px}
+ header,footer.shell,.noPrint,.toast,.head .row,#alert{display:none!important}
+ main.shell{width:100%;max-width:none;padding:0}.layout.report{display:grid;grid-template-columns:58% 42%;gap:8px}
+ .report .panel{padding:8px}.report .table>div,.report .matrix>div{padding:3px 1px;font-size:10px}
+ .report .panel h3,.report .delta b{font-size:13px}.report p,.report .summary,.report small{font-size:11px}
+ .report .table,.report .summary,.report p{margin:4px 0}
+ .report .parttitle svg{width:12px;height:12px}.report .delta{padding:4px}.report .matrix,.report .table>div{break-inside:avoid}
+ body{padding:0}*{print-color-adjust:exact}
+}
+
+.keyline .setting .counter{width:min(64%,300px);min-width:145px}
+.keyline .setting .counter input{font-size:1.15rem;min-width:0;width:58px}
+.keyline .setting .counter label{gap:1px}
+.keyline .setting>.counter .square{width:46px;flex-shrink:0}
+@media(max-width:480px){
+ .keyline .setting{flex-wrap:wrap}
+ .keyline .setting .counter{width:100%}
+ .keyline .setting .counter input{width:75px}
+}
