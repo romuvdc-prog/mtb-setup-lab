@@ -1,0 +1,5 @@
+export const initial=()=>({schema:1,garage:{bike:'Santa Cruz Vala 2025 XX AXS RSV',fork:'FOX 38 Factory GRIP X2',shock:'FOX Float X Factory',motor:'Bosch CX Gen 5'},profile:{weight:'',practice:'',expectations:''},A:null,B:null,C:null,versions:[],legacy:null});
+export function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('mtb-lab-v05',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+export function load(db){return new Promise((resolve,reject)=>{const r=db.transaction('workspace').objectStore('workspace').get('current');r.onsuccess=()=>resolve(r.result||initial());r.onerror=()=>reject(r.error)})}
+export function save(db,data){return new Promise((resolve,reject)=>{const t=db.transaction('workspace','readwrite');t.objectStore('workspace').put(data,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+export function legacyRead(){return Object.fromEntries(['mtb-setup-lab-v1','mtb-setup-lab-work-v1'].map(k=>[k,localStorage.getItem(k)]))}
