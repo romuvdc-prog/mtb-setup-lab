@@ -1,4 +1,4 @@
-import {axes,weighted} from './engine.js'
+import {axes,weighted} from './engine.js?build=0804'
 const color=['#215ede','#db641b','#068369']
 const fmt=n=>n.toFixed(2).replace('.',',')
 const labels=[[188,16],[296,81],[296,211],[188,276],[80,211],[80,81]]

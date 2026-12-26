@@ -1,8 +1,8 @@
 # MTB Setup Lab · Gravity 0.8.0
 
-[Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/)
+[Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
 
-[![Santa Cruz Vala sur sentier](gravity/vala.webp)](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/)
+[![Santa Cruz Vala sur sentier](gravity/vala.webp)](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
 
 | Cailloux | Racines | Freinage |
 | --- | --- | --- |

@@ -1,10 +1,25 @@
-const CACHE='mtb-gravity-080-shell-v3'
-const files=['./','./index.html','./style.css','./ride.css','./app.js','./radar.js','./engine.js','./store.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./vala.webp',...Array.from({length:6},(_,i)=>'./t'+i+'.webp')]
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files))))
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
-self.addEventListener('fetch',e=>{
- const req=e.request
- if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return
- e.respondWith(caches.open(CACHE).then(async c=>(await c.match(req,{ignoreSearch:true}))||fetch(req)))
+const BUILD='0804'
+const CACHE='mtb-gravity-shell-'+BUILD
+const files=['index.html','style.css','ride.css','app.js','radar.js','engine.js','store.js','manifest.webmanifest','icon-192.png','icon-512.png','vala.webp',...Array.from({length:6},(_,i)=>'t'+i+'.webp')]
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE)
+ await Promise.all(files.map(async file=>{
+   const url=new URL(file,self.registration.scope)
+   const response=await fetch(url.href+'?build='+BUILD,{cache:'reload'})
+   if(!response.ok)throw Error('Mise à jour impossible · '+file)
+   if(file==='app.js'&&!(await response.clone().text()).includes('Gravity 0.8.0'))throw Error('Ancienne version')
+   await cache.put(url.href,response)
+ }))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
+self.addEventListener('fetch',event=>{
+ const req=event.request,scope=self.registration.scope
+ if(req.method!=='GET'||!req.url.startsWith(scope))return
+ const url=new URL(req.url)
+ url.search=''
+ if(url.href===scope)url.pathname+='index.html'
+ if(!files.includes(url.href.slice(scope.length)))return
+ event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(url.href))||fetch(req)))
 })
-self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()))
+
