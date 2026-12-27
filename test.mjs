@@ -4,7 +4,7 @@ import {convert,initial} from './gravity/store.js'
 const g={...initial().garage,forkConfirmed:true,variant:'FLOAT'}
 assert.equal(baseline(g,{weight:75}).pressure,89)
 assert.equal(baseline({...g,variant:'FLOAT E-Bike+'},{weight:75}).pressure,98)
-assert.equal(baseline({...g,forkConfirmed:false},{weight:75}),null)
+assert.equal(baseline({...g,forkConfirmed:false},{weight:75}).pressure,89)
 assert.equal(baseline(g,{weight:120}),null)
 assert.equal(baseline(g,{weight:40}),null)
 assert.equal(baseline({...g,forkYear:'2024'},{weight:75}),null)
@@ -142,7 +142,7 @@ assert.deepEqual(refA.rear.sag,[25,30])
 assert.equal(refA.tf.bar,1.6)
 assert.equal(references({...multi.garage,tfSource:''},multi.profile,multi.B).tf.bar,undefined)
 assert.equal(references({...multi.garage,shockYear:'2024'},multi.profile,multi.B).rear.pressure,undefined)
-assert.equal(references({...multi.garage,forkConfirmed:false},multi.profile,multi.B).front.pressure,undefined)
+assert.equal(references({...multi.garage,variant:""},multi.profile,multi.B).front.pressure,undefined)
 for(const type of Object.keys(presets)){
  assert.deepEqual(priorities(type,multi.profile),presets[type])
  const up=priorities(type,{preferences:{Confort:5}})
@@ -200,3 +200,36 @@ listeners.fetch({request:{method:'GET',url:scope+'index.html'},respondWith:r=>re
 assert.equal(await response,scope+'index.html')
 console.log('Le cache historique laisse passer toutes les autres versions')
 
+
+import {diagnose,sagRange} from './gravity/engine.js'
+{
+ const bike=initial()
+ const {garage,B}=bike
+ assert.deepEqual(sagRange(garage,B,'front'),[15,20])
+ assert.deepEqual(sagRange(garage,B,'rear'),[25,30])
+ assert.equal(diagnose(garage,B,'rear').state,'missing')
+ for(const [side,pressure,sag,state,next] of [
+  ['front',86,14,'low'],['front',87,15,'ok'],['front',86,20,'ok'],
+  ['front',87,23,'high',89],['front',139,23,'high',140],['front',140,24,'limit'],
+  ['rear',170,23,'low'],['rear',170,30,'ok'],['rear',350,36,'limit'],['rear',175,34,'high',180]
+ ]){
+  Object.assign(B[side],{pressure,sag})
+  const result=diagnose(garage,B,side)
+  assert.equal(result.state,state)
+  assert.equal(result.next,next)
+ }
+ assert.equal(diagnose({...garage,shockYear:'2024'},B,'rear').state,'unknown')
+ begin(bike,1,11,180,{s:'rear',k:'pressure',origin:9})
+ assert.equal(bike.pending.after.rear.sag,undefined)
+ assert.throws(()=>finish(bike,'Mieux',true,'',[]))
+ bike.pending.after.rear.sag=29
+ finish(bike,'Mieux',true,'',['Talonnage'])
+ const saved=convert(copy(bike))
+ assert.equal(saved.B.rear.sag,29)
+ assert.equal(saved.rides[0].before.rear.sag,34)
+ assert.equal(saved.rides[0].impactSide,'rear')
+ assert.equal(saved.rides[0].origin,9)
+ saved.rides[0].after.rear.lsc=1
+ assert.throws(()=>convert(saved))
+ console.log('SAG, plafonds, talonnage, nouvelle mesure et historique validés')
+}

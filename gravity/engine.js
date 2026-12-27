@@ -1,6 +1,6 @@
 export const source='https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm';
 const rows=[[120,130,72,81,9,8],[130,140,76,85,8,7],[140,150,80,89,7,7],[150,160,84,93,7,6],[160,170,89,98,7,6],[170,180,93,102,7,5],[180,190,97,106,6,4],[190,200,102,111,5,4],[200,210,106,115,4,3],[210,220,110,119,3,2],[220,230,114,123,3,1],[230,240,119,128,2,0],[240,250,123,132,1,0]];
-export function baseline(g,p){const w=Number(p.weight)*2.2046226218;const r=rows.find((r,i)=>w>=r[0]&&(w<r[1]||(i===12&&w<=r[1])));if(!g.forkConfirmed||g.fork!=='FOX 38 Factory GRIP X2'||g.forkYear!=='2025'||!['FLOAT','FLOAT E-Bike+'].includes(g.variant)||!r)return null;return {pressure:r[g.variant==='FLOAT'?2:3],lsr:r[4],hsr:r[5],lsc:10,hsc:5,sag:'15–20 %',source,weight:p.weight,variant:g.variant};}
+export function baseline(g,p){const w=Number(p.weight)*2.2046226218;const r=rows.find((r,i)=>w>=r[0]&&(w<r[1]||(i===12&&w<=r[1])));if(g.fork!=='FOX 38 Factory GRIP X2'||g.forkYear!=='2025'||!['FLOAT','FLOAT E-Bike+'].includes(g.variant)||!r)return null;return {pressure:r[g.variant==='FLOAT'?2:3],lsr:r[4],hsr:r[5],lsc:10,hsc:5,sag:'15–20 %',source,weight:p.weight,variant:g.variant};}
 
 export const terrains=['Cailloux','Racines','Freinage','Compressions','Sauts','Gaps']
 export const parts={front:'Fourche',rear:'Amortisseur',tf:'Pneu avant',tr:'Pneu arrière'}
@@ -49,7 +49,7 @@ export const cases=[
  ['Je talonne franchement','front','sag',0,'Un choc dur en fin de course nécessite un contrôle du SAG, des pressions et du matériel. Un clic au hasard pourrait masquer le problème.','Évite de refaire le saut. En cas de chocs répétés, de bruit ou de fuite, fais contrôler les suspensions.'],
  ['Je manque de grip à l’arrière','rear','lsc',1,'Si la roue peine à suivre le sol, une compression plus ouverte peut l’aider à épouser le relief. Vérifie aussi les pneus.','À assistance et cadence identiques, surveille le patinage et le maintien en appui.']
 ]
-export const symptoms=[[0,1,2,8,9],[4,8,10,1,2],[3,4,2],[5,3,7,9],[6,7,9],[9,6,7]]
+export const symptoms=[[0,1,2,8,9],[4,8,10,1,2,9],[3,4,2,9],[5,3,7,9],[6,7,9],[9,6,7]]
 export function trial(set,id,v){
  const [,s,k,delta]=cases[id]
  if(!delta||!valid(s,k,v)||!valid(s,k,+v+delta))return null
@@ -114,7 +114,6 @@ export function models(set,g){
 }
 export function syncModels(d){
  const g=d.garage
- if(g.fork!==d.B.front.model)g.forkConfirmed=false
  for(const [s,k] of [['tf','frontTire'],['tr','rearTire']])if((g[k]||'')!==(d.B[s].model||'')){
    delete g[s+'Source'];delete g[s+'Bar']
  }
@@ -133,6 +132,7 @@ export function manual(set,s,k,value){
  const before=copy(set),after=copy(set)
  if(!valid(s,k,before[s][k])||!valid(s,k,value)||+before[s][k]===+value)return null
  after[s][k]=+value
+ if(k==='pressure')delete after[s].sag
  const delta=+(value-before[s][k]).toFixed(3)
  if(fields[k][1]==='clics'&&Math.abs(delta)!==1)return null
  return {before,after,s,k,delta}
@@ -147,7 +147,7 @@ export function begin(d,t,id,value,session={}){
  if(!d.versions.length||changes(d.B,a.before).length)version(d,a.before,'Relevé avant essai')
  const origin=session.origin
  const proposed=projection(current,id,a,origin)
- d.pending=copy({...a,t,id,origin:id===11?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
+ d.pending=copy({...a,t,id,impactSide:origin===9?session.s:null,origin:id===11||origin===9?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
  d.C=copy(a.after)
 }
 export function finish(d,outcome,keep,note,tags,actual=null){
@@ -155,6 +155,7 @@ export function finish(d,outcome,keep,note,tags,actual=null){
  if(!d.pending||!['Mieux','Pareil','Moins bien','Interrompu','Référence'].includes(outcome))throw Error('Essai introuvable')
  const p=d.pending
  if(p.id===12)keep=false
+ if(p.k==='pressure'&&keep&&!known(p.after[p.s].sag))throw Error('Mesure le nouveau SAG')
  const to=keep?version(d,p.after,terrains[p.t]+' · '+cases[p.id][0]):p.from
  d.rides.unshift(copy({...p,to,outcome,keep,note,tags,actual,end:Date.now()}))
  d.pending=null
@@ -166,6 +167,7 @@ export function finish(d,outcome,keep,note,tags,actual=null){
 export function references(g,p,set){
  const a=blank()
  const fork=baseline(g,p)
+ if(sagRange(g,set,'front'))a.front.sag=sagRange(g,set,'front')
  if(fork && g.fork===set.front.model){
    const {pressure,lsr,hsr,lsc,hsc}=fork
    a.front={pressure,lsr,hsr,lsc,hsc,sag:[15,20]}
@@ -215,5 +217,24 @@ export function lastMatchingRide(d,t,context,change){
 export function projection(current,id,a,origin){
  const guided=id===11&&cases[origin]?.[1]===a.s&&cases[origin][2]===a.k&&cases[origin][3]===a.delta
  return forecast(current,guided?origin:id,a)
+}
+
+
+export function sagRange(g,set,s){
+ if(s==='front'&&g.fork===set.front.model&&g.fork==='FOX 38 Factory GRIP X2'&&String(g.forkYear)==='2025')return [15,20]
+ if(s==='rear'&&g.shock===set.rear.model&&g.shock==='FOX Float X Factory'&&String(g.shockYear)==='2025')return [25,30]
+ return null
+}
+export function diagnose(g,set,s){
+ const range=sagRange(g,set,s)
+ if(!range)return {state:'unknown'}
+ const {sag,pressure}=set[s]
+ if(!valid(s,'sag',sag)||!valid(s,'pressure',pressure))return {state:'missing'}
+ if(+sag===0||+sag===100)return {state:'check'}
+ if(+sag<range[0])return {state:'low'}
+ if(+sag<=range[1])return {state:'ok'}
+ const limit=bounds(s,'pressure')[1]
+ const next=Math.min(limit,+(+pressure+(s==='front'?2:5)).toFixed(1))
+ return next>pressure?{state:'high',next}:{state:'limit'}
 }
 

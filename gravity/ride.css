@@ -140,3 +140,15 @@ details,#garage{scroll-margin-top:85px}
 #goal-example p{margin:7px 0}
 @media print{.abc tr{break-inside:avoid}.abc table{font-size:10px}.abc table th,.abc table td{padding:3px}}
 
+
+.readings{border:1px solid #dae3ef;border-radius:16px;margin:12px 0;padding:14px;background:#f8faff}
+.readings h3{margin:0 0 10px;color:#183059}
+.readings .setting{padding:7px 0;gap:6px;flex-wrap:wrap}
+.readings .setting>b{font-size:.92rem}
+.readings .counter{background:white}
+.readings>small{display:block;color:#385176;margin-top:8px}
+.readings>small b{color:#174fbe}
+.journey .actions+h2{margin-top:24px}
+@media(max-width:430px){.readings .counter{width:160px}.readings .square{width:42px}.readings .setting>b{font-size:.85rem}.readings .counter input{width:45px}.readings .counter label{gap:0}}
+@media(max-width:355px){.readings .counter{width:100%}}
+
