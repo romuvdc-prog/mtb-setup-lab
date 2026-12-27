@@ -1,4 +1,4 @@
-# MTB Setup Lab · Gravity 0.10.0
+# MTB Setup Lab · Gravity 0.11.0
 
 [Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
 
@@ -10,9 +10,11 @@
 | **Compressions** | **Sauts** | **Gaps** |
 | ![Compression](t3.webp) | ![Saut](t4.webp) | ![Gap](t5.webp) |
 
+[Référentiel des fonctionnalités et scénarios de test](FONCTIONNALITES.md)
+
 ## Mon garage
 
-Le bouton supérieur droit ouvre ou ferme ton profil. Indique ton poids équipé et ta taille. Les préférences du rider multiplient les poids initiaux de la pratique, puis sont ramenées à 100 points. Le logo ramène aux photos. Si un essai est en cours, le bilan reste prioritaire pour éviter de perdre la trace du changement physique.
+Le bouton supérieur droit ouvre ou ferme ton profil. Indique ton poids équipé et ta taille. Les préférences du rider multiplient les poids initiaux de la pratique, puis sont ramenées à 100 points. Le logo ramène au tableau du vélo. Si un essai est en cours, le bilan reste prioritaire pour éviter de perdre la trace du changement physique.
 
 **Mon garage** réunit le profil commun et les vélos. Chaque vélo possède son montage, ses versions, ses essais et ses préréglages par discipline. Un nouveau vélo commence sans composant prérempli. Termine l’essai engagé avant de changer de vélo. La configuration des modes moteur est prévue ultérieurement.
 
@@ -22,7 +24,7 @@ Dans Mon garage, Réglages et Sortie, le même tableau affiche les pressions, le
 
 
 - **A** donne les repères fabricant disponibles. Confirme les variantes dans le garage. Pour le Float X Factory 2025, la masse équipée convertie en livres sert d’approximation initiale en psi, à ajuster en fonction du SAG. Le conseil de pression d’un pneu demande un modèle, une valeur et sa source. Vérifie que le poids et le montage correspondent toujours.
-- **B** est ton relevé sur le vélo actif. À l’étape Base, tu peux mémoriser B et les priorités pour une pratique. Lors d’une autre sortie, reprends ce préréglage à l’étape Base après avoir vérifié la concordance du matériel.
+- **B** est ton relevé sur le vélo actif. À l’étape Sortie, tu peux mémoriser B et les priorités pour une pratique. Lors d’une autre sortie, reprends ce préréglage à l’étape Sortie après avoir vérifié la concordance du matériel.
 - **C** est le changement soumis à essai. Après ton premier passage en B, sélectionne le symptôme. Vérifie le détail du compromis et ouvre le comparatif. Avec **Modifier C**, tu peux passer en essai libre. Un seul paramètre change et les molettes sont limitées à un clic de différence. Les pressions en essai libre sont saisies par le pilote. Une alerte signale la dernière fiche comparable par lieu, discipline, sol, obstacle et valeurs B/C. Elle ne tient pas compte de toutes les conditions ni des valeurs inconnues.
 
 Le fil d’Ariane et les boutons de retour permettent de corriger les étapes. En quittant le bilan pour reprendre la préparation, confirme la remise du vélo en B. La fiche définitive reste enregistrée même si tu écartes C. Les données de l’appareil restent locales, sans synchronisation automatique.
@@ -30,10 +32,10 @@ Le fil d’Ariane et les boutons de retour permettent de corriger les étapes. E
 
 ## Premier essai conseillé
 
-1. **Vélo** — relève pression et SAG avec ton équipement. Les molettes et les pneus sont accessibles sous le relevé. Les clics se comptent depuis la butée fermée, sans forcer.
-2. **Sortie** — choisis le passage, la discipline, le lieu, la météo et le sol. La date est préremplie. Altitude et température restent facultatives.
-3. **Base** — compare les repères A au montage B. Le point de contrôle varie avec la discipline. Tu peux reprendre un préréglage personnel compatible en vérifiant les valeurs sur le vélo.
-4. **Ressenti** — après le premier passage, indique ce que tu as ressenti. Tu peux ensuite personnaliser les 100 points du radar et essayer une seule modification.
+1. **Vélo** — touche une valeur pour la modifier. Confirme seulement les réglages réellement en place. « Repères et limites » détaille les plages et les sources.
+2. **Sortie** — choisis le terrain, la pratique, le lieu, la météo et le sol. La date est préremplie. Altitude et température restent facultatives. Ouvre « Base » pour reprendre un préréglage ou comparer A et B.
+3. **Ressenti** — choisis une sensation pour la fourche, une pour l’amortisseur et une pour les pneus. « Tout est top » remplit les trois choix. « Non évalué » évite de donner un avis sur un composant non testé.
+4. **Conseil** — garde B ou examine un changement C. En cas de plusieurs problèmes, traite un seul point et conserve les trois observations dans la fiche. Le radar reste facultatif.
 5. **Bilan** — après un passage comparable, indique Mieux, Pareil ou Moins bien. Note les sensations et le talonnage si utile. Confirme ce que tu as effectivement remis ou conservé sur le vélo. La fiche est accessible dans **Historique** et peut être imprimée ou enregistrée en PDF via le navigateur.
 
 **Talonnage** — indique quelle suspension est concernée. Pour les deux modèles FOX 2025 pris en charge, le guide confronte pression et SAG. Un SAG trop élevé déclenche une proposition à l’arrêt de 2 psi maximum à l’avant ou 5 psi à l’arrière. Ces pas prudents sont des choix de l’application. Les cibles FOX sont de 15 à 20 % à l’avant et de 25 à 30 % à l’arrière. Remesure le SAG avant de poursuivre. Un SAG en cible ou trop faible ne déclenche aucune hausse automatique.

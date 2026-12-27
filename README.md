@@ -1,4 +1,4 @@
-# MTB Setup Lab · Gravity 0.10.0
+# MTB Setup Lab · Gravity 0.11.0
 
 [Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
 
@@ -13,3 +13,5 @@
 [Guide du garage, des essais et du radar](gravity/README.md)
 
 La version historique à la racine conserve ses données. Utilise le lien Gravity ci-dessus pour accéder aux photos et au garage multivélo.
+
+[Référentiel des fonctionnalités et tests](gravity/FONCTIONNALITES.md)

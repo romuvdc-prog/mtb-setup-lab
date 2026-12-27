@@ -233,3 +233,43 @@ import {diagnose,sagRange} from './gravity/engine.js'
  assert.throws(()=>convert(saved))
  console.log('SAG, plafonds, talonnage, nouvelle mesure et historique validés')
 }
+
+import {preload,clickMax,equipmentBounds,invalidEquipment} from './gravity/engine.js'
+{
+ const x=initial()
+ assert.equal(preload(x).front.pressure,undefined)
+ x.garage.variant='FLOAT'
+ const before=copy(x.B),base=preload(x)
+ assert.deepEqual(x.B,before)
+ assert.deepEqual([base.front.pressure,base.rear.pressure,base.tf.bar,base.tr.bar],[89,165,1.5,1.7])
+ assert.deepEqual([base.front.lsr,base.front.hsr,base.front.lsc,base.front.hsc,base.rear.lsr,base.rear.lsc],[8,4,9,4,8,6])
+ assert.equal(base.rear.sag,undefined)
+ assert.equal(references(x.garage,x.profile,base).rear.lsr,7)
+ assert.equal(references(x.garage,x.profile,base).tf.bar,undefined)
+ x.garage.rearMaxlsr='11'
+ assert.equal(preload(x).rear.lsr,6)
+ x.B.front.lsr=0
+ assert.equal(preload(x).front.lsr,0)
+ x.garage.tfMin='1.8'
+ assert.equal(preload(x).tf.bar,undefined)
+ assert.ok(invalidEquipment(x.garage,base))
+ assert.deepEqual(equipmentBounds(x.garage,base,'rear','lsr'),[0,11])
+ delete x.garage.tfMin
+ x.garage.frontMaxlsc=9
+ assert.throws(()=>begin(x,1,4,9,{set:base}))
+ const feelings={front:'ok',rear:'ok',tires:'ok'}
+ begin(x,2,12,null,{set:base,feelings})
+ finish(x,'Référence',false,'',[])
+ assert.deepEqual(convert(copy(x)).rides[0].feelings,feelings)
+ assert.deepEqual(x.B,base)
+ assert.equal(x.versions.length,1)
+ begin(x,2,3,9,{set:base,feelings:{front:'3',rear:'2',tires:'gripF'}})
+ assert.equal(x.pending.after.front.lsc,8)
+ assert.equal(changes(x.pending.before,x.pending.after).length,1)
+ finish(x,'Mieux',true,'',[])
+ assert.equal(convert(copy(x)).rides[0].feelings.tires,'gripF')
+ assert.equal(x.rides[1].feelings.front,'ok')
+ x.garage.forkYear='2024'
+ assert.equal(clickMax(x.garage,x.B,'front','hsc'),null)
+ console.log('DOC-01/02 · REG-01/02/03/04 · RES-04/05 · CON-01 · BIL-01/03 validés')
+}

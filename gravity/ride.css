@@ -164,3 +164,19 @@ details,#garage{scroll-margin-top:85px}
 .abcKey b:last-of-type{background:#205add;color:white}
 @media(max-width:370px){.quickGrid{font-size:.77rem}.quickGrid .quickValue{font-size:.8rem}.cockpit h3{font-size:.94rem}}
 
+
+.lean{max-width:670px;margin-inline:auto;min-width:0}
+.lean .hero{margin-bottom:14px;min-height:0;padding:16px 21px;background-size:cover;background-position:center}
+.lean .hero h1{font-size:clamp(1.05rem,3vw,1.45rem);margin:0 0 8px;max-width:75%}
+.lean .hero .spec{font-size:.77rem;gap:7px}.lean .hero .eyebrow{display:none}
+.lean .cockpit{margin-bottom:0}.lean .actions{margin-top:5px}.lean .progress{margin-bottom:15px}
+.lean .quickGrid{gap:3px}.lean .quickValue{min-height:42px}
+.lean .cockpit .row:last-child{gap:4px;flex-wrap:wrap}
+.lean .cockpit .link{font-size:.8rem;margin:0;padding:4px}
+.limits{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:8px;font-size:.86rem;padding:10px 0}
+.limits strong{color:var(--blue)}.quickEdit .counter{width:100%;margin:16px auto}
+.recap{margin:12px 0}.recap>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e6ecf5;font-size:.91rem}
+.recap span{text-align:right;color:#305586}
+.lean .actions button{white-space:normal;line-height:1.25}
+@media(max-width:430px){.lean .hero{padding:14px 16px}.lean .hero .spec span:first-child{width:100%}.lean .hero .spec span:nth-child(2){border:0;margin:0;padding:0}.lean .progress li{font-size:.69rem}.lean .progress .crumb{font-size:inherit}.lean .quickGrid{font-size:.81rem}}
+

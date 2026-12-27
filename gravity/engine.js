@@ -141,13 +141,13 @@ export function begin(d,t,id,value,session={}){
  if(d.pending||!terrains[t]||(!symptoms[t].includes(id)&&![11,12].includes(id)))throw Error('Essai impossible')
  const set=session.set||d.B
  const a=id===12?{before:copy(set),after:copy(set),s:'front',k:'sag',delta:0}:id===11?manual(set,session.s,session.k,value):trial(set,id,value)
- if(!a)throw Error('Valeur hors plage')
+ if(!a||invalidEquipment(d.garage,a.before)||invalidEquipment(d.garage,a.after))throw Error('Valeur hors plage · vérifie ton relevé')
  const {context=null,points=presets.Enduro,current=neutral(),rated=false}=session
  if(!budget(points)||!six(current,10))throw Error('Profil invalide')
  if(!d.versions.length||changes(d.B,a.before).length)version(d,a.before,'Relevé avant essai')
  const origin=session.origin
  const proposed=projection(current,id,a,origin)
- d.pending=copy({...a,t,id,impactSide:origin===9?session.s:null,origin:id===11||origin===9?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
+ d.pending=copy({...a,t,id,feelings:session.feelings,impactSide:origin===9?session.s:null,origin:id===11||origin===9?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
  d.C=copy(a.after)
 }
 export function finish(d,outcome,keep,note,tags,actual=null){
@@ -175,7 +175,7 @@ export function references(g,p,set){
  if(g.shock==='FOX Float X Factory'&&g.shock===set.rear.model&&String(g.shockYear)==='2025'){
    a.rear.sag=[25,30]
    const psi=Math.round(+p.weight*2.2046226218)
-   if(psi>0&&psi<=350)a.rear.pressure=psi
+   if(psi>0&&psi<=350){a.rear.pressure=psi;if(psi<=300)a.rear.lsr=Math.max(1,Math.min(10,15-Math.floor(psi/20)))}
  }
  for(const s of ['tf','tr']){
    const tire=g[s==='tf'?'frontTire':'rearTire']
@@ -233,8 +233,50 @@ export function diagnose(g,set,s){
  if(+sag===0||+sag===100)return {state:'check'}
  if(+sag<range[0])return {state:'low'}
  if(+sag<=range[1])return {state:'ok'}
- const limit=bounds(s,'pressure')[1]
+ const limit=equipmentBounds(g,set,s,'pressure')[1]
  const next=Math.min(limit,+(+pressure+(s==='front'?2:5)).toFixed(1))
  return next>pressure?{state:'high',next}:{state:'limit'}
+}
+
+
+// Nominal click counts for these two assemblies. A verified physical stop takes precedence.
+export const nominal={front:{lsr:16,hsr:8,lsc:18,hsc:8},rear:{lsr:16,lsc:11}}
+export function clickMax(g,set,s,k){
+ if(!nominal[s]?.[k]||!sagRange(g,set,s))return null
+ const v=Number(g[s+'Max'+k])
+ return Number.isInteger(v)&&v>0&&v<=32?v:nominal[s][k]
+}
+export function equipmentBounds(g,set,s,k){
+ const max=clickMax(g,set,s,k)
+ if(max)return [0,max]
+ const limits=bounds(s,k)
+ if((k==='pressure'&&sagRange(g,set,s))||k==='bar'&&(set[s].model||'')===(g[s==='tf'?'frontTire':'rearTire']||'')){
+  if(+g[s+'Min']>0)limits[0]=+g[s+'Min']
+  if(+g[s+'Max']>0)limits[1]=Math.min(limits[1],+g[s+'Max'])
+ }
+ return limits
+}
+export function inRange(g,set,s,k,v){
+ const [lo,hi]=equipmentBounds(g,set,s,k)
+ return valid(s,k,v)&&+v>=lo&&+v<=hi
+}
+// Use a draft. Never turn a target SAG into a measurement or replace a stored value.
+export function preload(d){
+ const set=copy(d.B),a=references(d.garage,d.profile,set)
+ for(const s of Object.keys(parts)){
+  for(const k of keys(s)){
+   if(known(set[s][k]))continue
+   const max=clickMax(d.garage,set,s,k)
+   const v=max?Math.round(max/2):k==='bar'?a[s].bar??(s==='tf'?1.5:1.7):k==='pressure'&&!known(set[s].sag)?a[s].pressure:null
+   if(known(v)&&inRange(d.garage,set,s,k,v))set[s][k]=+v
+  }
+ }
+ return set
+}
+export function invalidEquipment(g,set){
+ for(const s of Object.keys(parts))for(const k of keys(s)){
+  if(!textKey(k)&&known(set[s][k])&&!inRange(g,set,s,k,set[s][k]))return parts[s]+' · '+fieldName(s,k)
+ }
+ return ''
 }
 

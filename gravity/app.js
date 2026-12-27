@@ -1,8 +1,8 @@
-import {switchBike,fleet} from './store.js?build=1001'
-import {diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1001'
+import {switchBike,fleet} from './store.js?build=1101'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1101'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1001'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1001'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1101'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1101'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -68,9 +68,9 @@ function render(){
  <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
  ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user')}`
  main.innerHTML=({ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
- $('footer').innerHTML=`<small>Gravity 0.10.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}</small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>Gravity 0.11.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="https://github.com/romuvdc-prog/mtb-setup-lab/blob/main/gravity/FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
 }
-const steps=['Vélo','Sortie','Base','Ressenti','Bilan']
+const steps=['Vélo','Sortie','Ressenti','Conseil','Bilan']
 function progress(n){
  return `<ol class="progress">${steps.map((x,j)=>`<li class="${j===n?'here':j<n?'done':''}" ${j===n?'aria-current="step"':''}>${j<n?btn('jump:'+j,'<span>'+icon('check')+'</span>'+x,'crumb'):'<span>'+(j+1)+'</span>'+x}</li>`).join('')}</ol>`
 }
@@ -106,15 +106,16 @@ function garage(){
  ${axes.map((x,i)=>{const v=p.preferences?.[x]??(i===3?p.preferences?.Grip:null)??3;return `<label>${x} · <output>${esc(v)}</output><input name="pref.${x}" type="range" min="1" max="5" value="${esc(v)}"></label>`}).join('')}
  ${text(p,'expectations','Notes personnelles')}</details>
  <button class="primary" type="submit">${icon('check')}Enregistrer mon profil</button>${btn('go:ride','Retour à la sortie','link','back')}</form>`
+ const pressureLimits=s=>`<div class="filters">${['Min','Max'].map(k=>text(g,s+k,k+' ('+(s.startsWith('t')?'bar':'psi')+')','number',s.startsWith('t')?'min="0.01" max="8" step="0.01"':'min="1" max="'+(s==='front'?140:350)+'" step="0.1"')).join('')}</div>`
  const tire=(s,k,label)=>`<h4>${label}</h4>${text(g,k,'Modèle '+label.toLowerCase())}
  ${text(g,s+'Bar','Pression conseillée (bar)','number','min="0.01" max="8" step="0.01"')}
- ${text(g,s+'Source','Source du conseil (guide, calculateur…)')}`
+ ${text(g,s+'Source','Source du conseil (guide, calculateur…)')}${pressureLimits(s)}`
  return `<div class="head"><h1>Mon garage</h1>${btn('new-bike','Ajouter un vélo','soft','plus')}</div>
  <div class="layout"><div><section class="panel riderCard">${row('<h3>'+icon('user')+' '+esc(p.name||'Profil du rider')+'</h3>',btn('go:rider','Modifier','link','next'))}
  <small>${esc([p.weight&&p.weight+' kg équipé',p.height&&p.height+' cm',p.level,p.practice].filter(Boolean).join(' · ')||'Compléter mon profil')}</small></section>
  <section class="panel bikes"><h3>${icon('bike')} Mes vélos</h3>
  ${fleet(d).map((b,j)=>btn(j?'bike:'+b.id:'active-bike',esc(b.name)+(j?'':' · Actif'),j?'soft':'picked',j?'bike':'check')).join('')}</section>
- <section class="panel">${cockpit(d.B)}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>
+ ${d.versions.length?`<section class="panel">${cockpit(d.B)}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`:''}
  <form id="garage" class="panel">${text(g,'bike','Nom du vélo actif')}
  <h3>${icon('tune')} Partie cycle</h3>
  <details name="tech"><summary>Fourche</summary>${text(g,'fork','Modèle de fourche')}
@@ -123,18 +124,27 @@ function garage(){
  </details>
  <details name="tech"><summary>Amortisseur</summary>${text(g,'shock','Amortisseur')+text(g,'shockYear','Année')+text(g,'shockId','FOX ID')+text(g,'shockTravel','Course de la tige (mm)','number')+text(g,'rearTravel','Débattement à la roue (mm)','number')}<p>Le SAG arrière se mesure sur la course de la tige.</p></details>
  <details name="tech"><summary>Pneus</summary><p>Recopie les conseils pour ton poids et ton montage. Une pression maximale ne constitue pas un conseil de départ.</p>${tire('tf','frontTire','Pneu avant')}${tire('tr','rearTire','Pneu arrière')}</details>
+ <details name="tech"><summary>Limites du matériel</summary><p>Facultatif · recopie les limites du marquage et les clics réellement disponibles depuis fermé. Les nombres grisés sont indicatifs.</p>
+ ${['front','rear'].map(s=>`<h4>${parts[s]}</h4>${pressureLimits(s)}<div class="filters">${Object.entries(nominal[s]).map(([k,v])=>text(g,s+'Max'+k,k.toUpperCase()+' max.','number','min="1" max="32" step="1" placeholder="'+v+'"')).join('')}</div>`).join('')}</details>
  <h3>${icon('bolt')} Assistance</h3><details name="tech"><summary>Moteur et mise à jour</summary>${text(g,'motor','Moteur')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Version du logiciel')}</details>
  <button class="primary" type="submit">${icon('check')}Enregistrer ce vélo</button>
- ${btn('go:ride','Retour à la sortie','link','back')}</form></div>
- <aside>${active(d.B)}<section class="tip"><h3>${icon('book')} Mon carnet</h3><p>Chaque vélo garde ses réglages et ses essais. Une sauvegarde contient tout le garage.</p>${btn('backup','Sauvegarde','soft')}</section></aside></div>`
+ ${btn('go:ride','Retour à la sortie','link','back')}</form>
+ ${d.versions.length?'':`<section class="panel">${cockpit(preload(d))}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`}</div>
+ <aside><section class="tip"><h3>${icon('book')} Mon carnet</h3><p>Chaque vélo garde ses réglages et ses essais. Une sauvegarde contient tout le garage.</p>${btn('backup','Sauvegarde','soft')}</section></aside></div>`
 }
 
 function openBike(target,name=''){
  if(block())return
  if(dirty)return toast('Enregistre tes modifications avant de changer de vélo.')
- return commit(f=>{f.parked=copy({w,stage,t,id});switchBike(f,target,name)},'Vélo actif modifié',()=>{
+ return commit(f=>{f.parked=copy({w,stage,t,id,auto:!changes(w.set,preload(d)).length});switchBike(f,target,name)},'Vélo actif modifié',()=>{
     init();view=0;filter=terrainFilter=kind='all';spot=surface='';page='bike';editor=null
-    if(d.parked){({w,stage,t,id}=d.parked);delete d.parked;stash()}
+    if(d.parked){
+      const parked=d.parked
+      ;({w,stage,t,id}=parked)
+      if(!w.feelings){w.feelings={};stage=0;id=null}
+      if(!changes(d.B,w.set).length||parked.auto)w.set=preload(d)
+      delete d.parked;stash()
+    }
  })
 }
 function abc(set,after=null,a=references(d.garage,d.profile,set),g=d.garage){
@@ -177,7 +187,7 @@ function explanation(a){
 function backup(){
  modal('Sauvegarde',`<p>Gravity conserve tes données sur cet appareil, dans ce navigateur. Un changement de site ou de navigateur nécessite un transfert JSON.</p>
  ${btn('export','Exporter en JSON','primary','downfile')}
- <label>Importer une sauvegarde Gravity 0.5 à 0.10<input id="import" type="file" accept=".json,application/json"></label>
+ <label>Importer une sauvegarde Gravity 0.5 à 0.11<input id="import" type="file" accept=".json,application/json"></label>
  <details><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
 }
 function download(){
@@ -186,8 +196,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1001'
-import {radar} from './radar.js?build=1001'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1101'
+import {radar} from './radar.js?build=1101'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -202,13 +212,13 @@ function init(){
  const previous=d.rides.find(r=>r.to===d.versions.length&&(r.keep||r.id===12)&&r.actual&&!changes(r.after,d.B).length)
  w={context:{place:'',altitude:'',date:dateNow(),type:discipline,weather:'',ground:'',temp:''},
     points:copy(d.setups?.[discipline]?.points||priorities(discipline,d.profile)),current:copy(previous?.actual||neutral()),rated:!!previous,
-    set:copy(d.B),s:'front',k:'lsr',next:null}
+    set:preload(d),feelings:{},s:'front',k:'lsr',next:null}
  stage=0;t=null;id=null;mode='guide';partner=-1;side='front';clearBilan()
  try{localStorage.removeItem(storeKey)}catch{}
 }
 function clearBilan(){actual=null;outcome='';selected=[];memo=''}
 function stash(){
- try{localStorage.setItem(storeKey,JSON.stringify({flow:9,bikeId:d.bikeId||1,w,stage,t,id,mode,rev:d.rev,actual,outcome,selected,memo}))}catch{}
+ try{localStorage.setItem(storeKey,JSON.stringify({flow:11,bikeId:d.bikeId||1,w,stage,t,id,mode,rev:d.rev,actual,outcome,selected,memo}))}catch{}
 }
 function recover(){
  let x
@@ -216,7 +226,11 @@ function recover(){
  init()
  if(x?.rev===d.rev&&x.bikeId===(d.bikeId||1)&&x.w?.set?.tf&&budget(x.w.points)&&six(x.w.current,10)){
    ;({w,stage,t,id,mode,actual,outcome,selected,memo}=x)
-   if(!x.flow&&stage<3)stage=stage===1?0:1
+   if(x.flow!==11&&!d.pending){
+     if(!changes(d.B,w.set).length)w.set=preload(d)
+     if(stage>=2){stage=t===null?1:2;id=null}
+   }
+   w.feelings??={}
    stash()
  }
 }
@@ -224,15 +238,15 @@ function refresh(top=false){stash();render();if(top)window.scrollTo(0,0)}
 function move(dest){
  dialog.close()
  if(dest==='home'){stage=0;t=null;id=null;dest='ride'}
- dirty=false;page=dest;if(dest==='settings'){editor=copy(d.B);side='front'}refresh(true)}
+ dirty=false;page=dest;if(dest==='settings'){editor=preload(d);side='front'}refresh(true)}
 function navigate(dest){
  if(dirty)return modal('Enregistrer les modifications ?',`<p>Tu as modifié le formulaire.</p><button class="primary" type="submit" form="${page==='rider'?'rider':'garage'}">Enregistrer</button>${btn('leave:'+dest,'Quitter sans enregistrer','soft')}`)
- if(page==='settings'&&changes(d.B,editor).length)return modal('Garder les modifications ?',`<p>Tu as modifié ton relevé.</p>${btn('save-edit','Enregistrer une version','primary','save')}${btn('discard:'+dest,'Quitter sans enregistrer')}`)
+ if(page==='settings'&&changes(preload(d),editor).length)return modal('Garder les modifications ?',`<p>Tu as modifié ton relevé.</p>${btn('save-edit','Enregistrer une version','primary','save')}${btn('discard:'+dest,'Quitter sans enregistrer')}`)
  move(dest)
 }
 function home(){
  if(d.pending)return live()
- return [hardware,start,goals,experiment][stage]()
+ return [hardware,start,feedback,experiment][stage]()
 }
 const next=(name,n)=>`<div class="actions">${n>1?btn('stage:'+(n-2),'Retour','plain back','back'):''}${btn('stage:'+n,name,'primary','check')}</div>`
 function info(c){
@@ -242,22 +256,17 @@ function info(c){
 }
 function terrainCards(){
  return `<h2>Sur quel terrain roules-tu ?</h2>
- <p>Choisis le passage où tu veux améliorer ton vélo.</p>
+ <p>Choisis le passage de ton essai.</p>
  <div class="tiles">${terrains.map((x,i)=>btn('terrain:'+i,`<img src="./t${i}.webp" alt=""><b>${x}</b>`,'tile')).join('')}</div>`
 }
 function terrainHome(){
- return `${hero()}<div class="layout"><section class="panel journey">${progress(1)}
- ${terrainCards()}${btn("stage:0","Retour au vélo","plain back","back")}</section>
- <aside><div>${active(w.set)}</div>
- ${btn('go:settings','Relever mes réglages','soft equipmentLink','tune')}
- <section class="tip"><h3>${icon('help')} Un seul changement</h3>
- <p>Refais le même passage à la même allure. Après l’essai, indique si c’est mieux, pareil ou moins bien.</p></section></aside></div>`
+ return `<section class="panel journey lean">${progress(1)}${terrainCards()}${btn('stage:0','Retour au vélo','plain back','back')}</section>`
 }
 function start(){
  if(t===null)return terrainHome()
  const c=w.context
  const previous=d.rides.find(x=>x.context?.place)?.context
- return `${hero()}<div class="layout"><section class="panel journey">${progress(1)}
+ return `<section class="panel journey lean">${progress(1)}
  ${row(btn('terrain-home','Changer de terrain','link','back'),btn('restart','Effacer le brouillon','link','undo'))}
  <h2 class="pickedTerrain"><img src="./t${t}.webp" alt="">${terrains[t]} · Ta sortie</h2>
  <p>Choisis ta pratique et les conditions du jour.</p>
@@ -269,12 +278,17 @@ function start(){
  <h4>Météo</h4>${opt(weather,c.weather,'weather',['sun','cloud','rain','cloud','cloud'])}
  <h4>État du sol</h4>${opt(ground,c.ground,'ground')}
  <label>Température en °C · facultatif<input type="number" min="-70" max="65" step="0.5" data-ctx="temp" value="${esc(c.temp)}"></label>
- ${next('Voir la base '+esc(c.type),2)}</section>
- <aside>${active(w.set)}</aside></div>`
+ <details><summary>Base · ${esc(c.type)}</summary>
+ <p>${focus[c.type][2]}</p>
+ ${compatibleSetup(d,c.type,w.set)?btn('load-setup','Voir ma base '+esc(c.type),'soft','undo'):''}
+ ${btn('save-setup','Mémoriser ce réglage','soft','save')}
+ ${abc(w.set)}</details>
+ ${next('Noter mon ressenti',2)}</section>`
 }
 // The three views use the same keys, units and links to the existing editor.
 function cockpit(set){
  const draft=changes(d.B,set).length>0
+ const defaults=draft&&!changes(preload(d),set).length
  const cell=(s,k)=>{
    if(!keys(s).includes(k))return '<span aria-label="Non applicable">·</span>'
    const v=set[s][k]
@@ -284,12 +298,11 @@ function cockpit(set){
  }
  const lines=[['Suspension','pressure'],['SAG','sag'],['Rebond BV','lsr'],['Rebond HV','hsr'],['Compression BV','lsc'],['Compression HV','hsc'],['Pneus','bar']]
  return `<section class="cockpit">
- ${row('<h3>'+icon('tune')+' '+(draft?'Brouillon':'B · Réglage actuel')+'</h3>',badge(d.versions.length))}
- <b class="bikeName">${esc(d.garage.bike)}</b>
+ ${row('<h3>'+icon('tune')+' '+(defaults?'Base à vérifier':draft?'Brouillon':'B · Réglage actuel')+'</h3>',badge(d.versions.length))}
+ ${page==='ride'?'':`<b class="bikeName">${esc(d.garage.bike)}</b>`}
  <div class="quickGrid"><small>Pressions et clics</small><b>Avant</b><b>Arrière</b>
  ${lines.map(([label,k])=>`<span>${label}</span>${cell(k==='bar'?'tf':'front',k)}${cell(k==='bar'?'tr':'rear',k)}`).join('')}</div>
- <small>Touche une valeur pour la modifier. Clics depuis fermé, sans forcer. BV / HV = basse / haute vitesse. Le rebond arrière est unique.</small>
- ${draft&&page==='ride'?btn('reset-base','Reprendre le réglage actuel','soft','undo'):''}
+ ${row(btn('docs','Repères et limites','link','help'),draft&&page==='ride'?btn('reset-base','Reprendre B','link','undo'):'')}
  </section>`
 }
 function active(set){
@@ -307,8 +320,8 @@ function equipment(set,s){
  const field=k=>{
   if(k==='lever'||k==='mounting')return select('set-'+s+'-'+k,fields[k][0],v[k]||'',[['','Non précisé'],...(k==='lever'?['Ouvert','Ferme']:['Tubeless','Tubeless + insert','Chambre à air']).map(x=>[x,x])])
   if(textKey(k))return `<label>${fields[k][0]} · ${parts[s].toLowerCase()}<input maxlength="120" data-field="${s}-${k}" placeholder="${k==='model'?labels[s]:'Carcasse et gomme'}" value="${esc(v[k])}"></label>`
-  const [lo,hi]=bounds(s,k)
-  return `<div class="setting"><div><b>${fieldName(s,k)}</b> ${btn('help:'+k+':'+s,'','mini','help','aria-label="Aide '+fieldName(s,k)+'"')}<small>${fields[k][1]==='clics'?k.toUpperCase()+' · depuis fermé':k==='bar'?'À froid':k==='sag'?'Équipé':k==='pressure'?'À la pompe':''}</small></div>
+  const [lo,hi]=equipmentBounds(d.garage,set,s,k)
+  return `<div class="setting"><div><b>${fieldName(s,k)}</b> ${btn('help:'+k+':'+s,'','mini','help','aria-label="Aide '+fieldName(s,k)+'"')}<small>${fields[k][1]==='clics'?k.toUpperCase()+' · '+(clickMax(d.garage,set,s,k)?'0–'+hi+' clics':'butée à vérifier'):k==='bar'?'À froid':k==='sag'?'Équipé':k==='pressure'?'À la pompe':''}</small></div>
   ${counter(s+'-'+k,v[k],lo,hi,fields[k][1],parts[s]+' '+fieldName(s,k))}</div>`
  }
  return `<details class="component" name="equipment" data-component="${s}" ${page==='settings'&&s===side?'open':''}><summary><span>${part(s)}${parts[s]}</span><b data-summary="${s}">${unit(s.startsWith('t')?'bar':'pressure',v[s.startsWith('t')?'bar':'pressure'])}</b>${icon('down')}</summary>
@@ -324,7 +337,7 @@ function sagHint(set,s){
 }
 function readings(set,s){
  return `<div class="readings"><h3>${part(s)}${parts[s]}</h3>
- ${['pressure','sag'].map(k=>`<div class="setting"><b>${fields[k][0]}</b>${counter(s+'-'+k,set[s][k],...bounds(s,k),fields[k][1],parts[s]+' '+fields[k][0])}</div>`).join('')}
+ ${['pressure','sag'].map(k=>`<div class="setting"><b>${fields[k][0]}</b>${counter(s+'-'+k,set[s][k],...equipmentBounds(d.garage,set,s,k),fields[k][1],parts[s]+' '+fields[k][0])}</div>`).join('')}
  <small id="hint-${s}">${sagHint(set,s)}</small></div>`
 }
 function essentials(set){
@@ -333,22 +346,42 @@ function essentials(set){
  <details><summary>Comment mesurer le SAG ?</summary><p>Le SAG est l’enfoncement sous ton poids. Place le joint contre le corps, prends ta position avec une aide et descends sans rebondir. Divise la distance parcourue par le débattement de la fourche ou la course de la tige arrière, puis multiplie par 100. À l’arrière, n’utilise jamais le débattement à la roue.</p></details>`
 }
 function hardware(){
- return `${hero()}<div class="layout"><section class="panel journey">${progress(0)}
- <div id="cockpit">${cockpit(w.set)}</div>${next("Choisir ma sortie",1)}<h3>Relevé de départ</h3>${essentials(w.set)}
- <details><summary>Molettes, modèles et pneus</summary>${Object.keys(parts).map(s=>equipment(w.set,s)).join('')}</details>
- 
- ${terrainCards()}</section>
- <aside><div id="bike-now">${active(w.set)}</div><section class="tip"><h3>Un changement à la fois</h3><p>Pars du relevé de ton vélo, essaie une base adaptée à ta sortie et décris tes sensations pour ajuster un seul réglage.</p></section></aside></div>`
+ const needsVariant=sagRange(d.garage,w.set,'front')&&!known(w.set.front.pressure)&&!['FLOAT','FLOAT E-Bike+'].includes(d.garage.variant)
+ return `<div class="lean">${hero()}<section class="panel journey">${progress(0)}
+ <div id="cockpit">${cockpit(w.set)}</div>
+ ${needsVariant?btn('variant','Choisir la variante de ma FOX 38','soft','fork'):''}
+ ${next(changes(d.B,w.set).length?'Valider mon départ':'Choisir ma sortie',1)}
+ </section></div>`
+}
+function documentation(set){
+ const g=d.garage,a=references(g,d.profile,set),base=preload({...d,B:models(blank(),g)})
+ return `<p>${esc(d.profile.weight||'—')} kg équipé · Valide le SAG par mesure sur le vélo.</p>
+ ${['front','rear'].map(s=>{
+ const ref=a[s],range=sagRange(g,set,s)
+ if(!range)return `<h3>${parts[s]}</h3><p>Modèle ou année sans fiche compatible. Consulte la notice de ton montage.</p>`
+ const [lo,hi]=equipmentBounds(g,set,s,'pressure')
+ return `<h3>${part(s)} ${parts[s]}</h3><p>${esc(set[s].model)} · 2025</p>
+ <b>${known(ref.pressure)?unit('pressure',ref.pressure):'Pression à déterminer'} · SAG ${range.join('–')} %</b>
+ <p>Minimum ${+g[s+'Min']?unit('pressure',lo):'non publié'} · Maximum ${unit('pressure',hi)}</p>
+ ${s==='front'&&!ref.pressure?'<p>Vérifie la variante FLOAT ou FLOAT E-Bike+ dans le garage et le poids équipé.</p>':''}
+ <div class="limits"><b>Molette</b><b>Clics</b><b>Milieu</b><b>FOX</b>
+ ${Object.keys(nominal[s]).map(k=>{
+ const max=clickMax(g,set,s,k)
+ return `<span>${s==='rear'?(k==='lsr'?'Rebond':'Comp. BV'):k.toUpperCase()}</span><span>0–${max}</span><strong>${Math.round(max/2)}</strong><span>${ref[k]??'—'}</span>`
+ }).join('')}</div>
+ ${foxLink(s)} · <a target="_blank" rel="noopener" href="${s==='front'?'https://enduro-mtb.com/en/fox-38-grip-x2-best-mtb-fork-test/':'https://ridefox.com/pages/fox-float-x'}">Plages indicatives</a>`
+ }).join('')}
+ <p>0 = fermé sans forcer. LSR / HSR = rebond basse / haute vitesse. LSC / HSC = compression basse / haute vitesse. Le milieu est arrondi au clic supérieur. La colonne FOX donne le repère du fabricant. Les butées réelles peuvent varier, ajuste les plages dans Mon garage.</p>
+ <h3>${part('tf')} Pneus à froid</h3>
+ ${['tf','tr'].map(s=>`<p>${parts[s]} · <b>${unit('bar',base[s].bar)}</b> · ${esc(a[s].source||'base personnelle')}<br>Min. ${unit('bar',g[s+'Min'])} · Max. ${unit('bar',g[s+'Max'])}</p>`).join('')}
+ <small>1,5 / 1,7 bar et les clics à mi-course sont des valeurs initiales de l’application. Vérifie le poids, les pneus, les jantes et le montage. Un tiret indique une valeur inconnue.</small>`
 }
 function settings(){
- const a=baseline(d.garage,d.profile)
  return `<div class="head"><h1>Mes réglages</h1>${badge(d.versions.length)}</div><div class="layout"><section class="panel">
  ${d.pending?`<h3>Un essai est en cours</h3><p>Termine-le avant de modifier ton relevé.</p>${btn('go:ride','Reprendre l’essai','primary')}${summaryTable(d.B)}`:`<div id="cockpit">${cockpit(editor)}</div><p>Note les valeurs lues sur ton vélo. Chaque enregistrement crée une version.</p>
  ${essentials(editor)}${Object.keys(parts).map(s=>equipment(editor,s)).join('')}
  <details><summary>Comparer A et B</summary><div id="ab">${abc(editor)}</div></details>
- <div class="savebar">${btn('save-edit','Enregistrer une version','primary','save')}</div>`}</section><aside><div id="bike-now">${active(editor)}</div><section class="panel"><h3>${icon('book')} Repères FOX</h3>
- ${a?`<p>FOX 38 · ${esc(a.variant)} · ${esc(a.weight)} kg. Base indicative, à vérifier par mesure du SAG.</p>${summaryTable({front:{...a,sag:undefined}})}<p>SAG de 15 à 20 %. Sur 160 mm, cela correspond à 24 à 32 mm.</p>`:`<p>Renseigne ton poids et la variante 2025 de la FOX 38 GRIP X2 pour obtenir une référence avant.</p>${btn('go:bike','Vérifier mon vélo','soft','bike')}`}
- ${foxLink()}<p>À l’arrière, le SAG se mesure sur la course de la tige. Les ${esc(d.garage.rearTravel)} mm déclarés à la roue ne donnent pas cette course.</p>${foxLink('rear')}</section></aside></div>`
+ <div class="savebar">${btn('save-edit','Enregistrer une version','primary','save')}</div>`}</section><aside><section class="panel"><h3>${icon('book')} Documentation</h3>${documentation(editor)}</section></aside></div>`
 }
 function controls(group,values,max){
  return `<div class="axes">${axes.map((name,i)=>`<div class="axis"><div><b>${name}</b><small>${hints[i]}</small></div>
@@ -373,30 +406,48 @@ const focus={
  Trail:['tf','bar','Sur un virage facile, évalue le grip avant et le maintien du pneu à froid.'],
  Jump:['rear','lsr','Sur une bosse roulée sans décoller, vérifie si l’arrière te pousse vers l’avant.']
 }
-function goals(){
- const type=w.context.type, [s,k,tip]=focus[type]
- const preset=compatibleSetup(d,type,w.set)
- const a=references(d.garage,d.profile,w.set)
- const target=preset?.set[s][k]??a[s][k]
- const checks=['front','rear'].map(side=>{
-  const status=diagnose(d.garage,w.set,side).state
-  const hint={high:'SAG trop élevé · vérifie la pression avant de rouler.',low:'SAG trop faible · vérifie la pression avant de rouler.',ok:'SAG dans la cible.',missing:'Pression ou SAG à relever.',unknown:'Vérifie la notice.',limit:'Limite atteinte · fais contrôler le matériel.',check:'Revérifie le SAG.'}
-  return `<p class="fine"><b>${parts[side]}</b> · ${hint[status]}</p>`
- }).join('')
- return `<div class="layout"><section class="panel journey">${progress(2)}
- <h2>Base · ${esc(type)}</h2>
- ${checks}<p>${terrains[t]} · ${tip}</p>
- <div class="tip"><h3>${part(s)}${refName(s,k)}</h3>
- <p>${known(target)?(known(preset?.set[s][k])?'Préréglage personnel':'Repère A')+' · <b>'+unit(k,target)+'</b>':'Pas de référence compatible. Relève ta valeur actuelle.'}</p>
- <small>Valeur sur le vélo · ${k==='bar'?'à froid':'clics depuis fermé'}</small>
- ${counter(s+'-'+k,w.set[s][k],...bounds(s,k),fields[k][1],refName(s,k))}</div>
- <p>La pratique détermine le point à contrôler. Les repères constructeur restent communs aux disciplines. Note uniquement les valeurs réellement en place.</p>
- ${preset?btn('load-setup','Voir ma base '+esc(type),'soft','undo'):''}
- <div id="ab">${abc(w.set)}</div>
- ${btn('save-setup','Mémoriser cette base '+esc(type),'soft','save')}
- <p>Contrôle d’abord la pression et le SAG. Si les valeurs sont adaptées, fais un premier passage facile, sans saut engagé. Si tu as déjà roulé, décris directement ton ressenti.</p>
- ${next('Donner mon ressenti',3)}</section>
- <aside><div id="bike-now">${active(w.set)}</div><section class="tip">${info(w.context)}</section></aside></div>`
+const groups={front:'Fourche',rear:'Amortisseur',tires:'Pneus'}
+const tireFeel={gripF:'L’avant glisse',gripR:'L’arrière patine',rollF:'Le pneu avant se dérobe en appui',rollR:'Le pneu arrière se dérobe en appui',hit:'La jante touche'}
+function feelText(key){
+ return ({ok:'Top',na:'Non évalué',...tireFeel})[key]||cases[key]?.[0]||'Non évalué'
+}
+function feelingRecap(f){
+ return f?`<div class="recap">${Object.entries(groups).map(([s,name])=>`<div><b>${name}</b><span>${esc(feelText(f[s]))}</span></div>`).join('')}</div>`:''
+}
+function concerns(){
+ return Object.keys(groups).filter(s=>!['ok','na',undefined].includes(w.feelings?.[s])).sort((s,b)=>Number(w.feelings[b]==='9'||w.feelings[b]==='hit')-Number(w.feelings[s]==='9'||w.feelings[s]==='hit'))
+}
+function feedback(){
+ w.feelings??={}
+ return `<section class="lean panel journey">${progress(2)}
+ <h2>Comment s’est passé ton essai ?</h2>
+ <p>${terrains[t]} · ${esc(w.context.type)} · ${esc(w.context.place)}</p>
+ ${btn('all-good','Tout est top','soft','check')}
+ ${Object.entries(groups).map(([s,name])=>{
+ const opts=s==='tires'?Object.entries(tireFeel):symptoms[t].filter(i=>i===9||cases[i][1]===s).sort((a,b)=>relevance(w.points,b)-relevance(w.points,a)).map(i=>[i,cases[i][0]])
+ return select('feel-'+s,name,w.feelings[s]||'',[['','Choisir un ressenti'],['ok','Top'],...opts,['na','Non évalué']])
+ }).join('')}
+ <div class="actions">${btn('stage:1','Retour','plain back','back')}${btn('advise','Voir le conseil','primary','check')}</div>
+ </section>`
+}
+function chooseConcern(s){
+ delete w.origin
+ w.focus=s
+ const key=w.feelings?.[s]
+ id=!key||s==='tires'?null:+key
+ if(s==='front'||s==='rear')w.s=s
+ w.next=null
+}
+function tireAdvice(key){
+ const side=key.endsWith('F')?'tf':'tr',bar=w.set[side].bar
+ const ref=references(d.garage,d.profile,w.set)[side].bar
+ if(key==='hit')return '<p>Arrête l’essai. Vérifie la jante, le pneu et les pertes de pression avant de rouler à nouveau.</p>'
+ const grip=key.startsWith('grip')
+ const change=known(bar)&&known(ref)&&Math.abs(bar-ref)>=0.009&&(grip?bar>ref:bar<ref)
+ const target=change?+(grip?Math.max(ref,bar-0.05):Math.min(ref,+bar+0.05)).toFixed(2):null
+ return `<h3>${parts[side]} · ${unit('bar',bar)}</h3><p>${grip?'Vérifie le grip à froid, le profil et l’usure des crampons.':'Vérifie la tenue de la carcasse en appui, le montage et la pression à froid.'}</p>
+ <p>${change?'Essaie un pas vers la référence que tu as renseignée, après vérification des limites du pneu et de la jante.':'Compare avec la recommandation de ton montage dans Mon garage avant de modifier la pression.'}</p>
+ ${btn('tire-test:'+side+':'+(target??''),change?'Examiner '+unit('bar',target):'Essai libre du pneu','soft','wheel')}`
 }
 function prioritiesPanel(){
  return `<details><summary>Affiner mon radar · facultatif</summary><div id="goals-radar">${radar(w.points)}</div>
@@ -427,10 +478,13 @@ const summaryTable=(a,b=null,only=false,full=false)=>`<div class="table"><div><b
  }).join('')}</div>`
 function suggestion(){
  if(id===null)return null
- if(id===11)return manual(w.set,w.s,w.k,w.next)
+ if(id===11){
+   const test=manual(w.set,w.s,w.k,w.next)
+   return test&&!invalidEquipment(d.garage,test.after)?test:null
+ }
  if(id===12)return {id:12,before:w.set,after:w.set}
  const [,s,k]=cases[id]
- return trial(w.set,id,w.set[s][k])
+ const test=trial(w.set,id,w.set[s][k]);return test&&!invalidEquipment(d.garage,test.after)?test:null
 }
 function preview(){
  const a=suggestion()
@@ -452,7 +506,7 @@ function advice(){
  return `<section class="tip" aria-live="polite"><h3>${known(v.pressure)?unit('pressure',v.pressure)+' · ':''}${known(v.sag)?'SAG '+unit('sag',v.sag):'SAG à relever'}</h3>
  <p>${messages[state]}</p>
  ${next?`<div class="delta"><small>C · Premier palier indicatif</small><b>${unit('pressure',v.pressure)} → ${unit('pressure',next)}</b></div>
- <p>Ce pas est proposé par l’application. Respecte la limite la plus basse entre le marquage et la notice (${bounds(s,'pressure')[1]} psi maximum). Équilibre les chambres selon la notice puis remesure le SAG.</p>
+ <p>Ce pas est proposé par l’application. Respecte la limite la plus basse entre le marquage et la notice (${equipmentBounds(d.garage,w.set,s,'pressure')[1]} psi maximum). Équilibre les chambres selon la notice puis remesure le SAG.</p>
  <label>Pression d’essai (psi)<input id="psi-test" type="number" step="0.1" inputmode="decimal" min="${+(+v.pressure+0.1).toFixed(1)}" max="${next}" value="${next}" required></label>
  <small>Tu peux choisir un pas plus petit.</small>
  ${btn('sag-start','Contrôler le nouveau SAG','primary','gauge')}`:''}
@@ -460,7 +514,7 @@ function advice(){
 }
 function proposal(){
  if(id===9)return `<p>Arrête l’essai. Ne refais pas le saut. En cas de fuite, bruit anormal ou choc violent, fais contrôler le vélo avant tout nouvel essai.</p>
- <div class="filters">${['front','rear'].map(s=>btn('sag-side:'+s,parts[s],s===w.s?'picked':'soft')).join('')}</div>
+
  ${readings(w.set,w.s)}<div id="sag-advice">${advice()}</div>
  ${btn('sag-log','Consigner sans modifier','soft','book')}`
  const a=suggestion()
@@ -469,7 +523,7 @@ function proposal(){
  if(id===11){
  const manualKeys=keys(w.s).filter(k=>['pressure','bar','lsr','hsr','lsc','hsc'].includes(k))
  const v=w.set[w.s][w.k]
- const b=bounds(w.s,w.k)
+ const b=equipmentBounds(d.garage,w.set,w.s,w.k)
  return `<p>Fais varier un seul paramètre. Vérifie les limites physiques du matériel et de ton montage.</p>
  <div class="filters">${select('ms','Composant',w.s,Object.entries(parts))}${select('mk','Paramètre',w.k,manualKeys.map(k=>[k,fieldName(w.s,k)]))}</div>
  <div class="setting"><b>B · Actuel</b>${counter(w.s+'-'+w.k,v,...b,fields[w.k][1],'Valeur actuelle')}</div>
@@ -479,10 +533,10 @@ function proposal(){
  const val=w.set[s][k]
  const last=d.rides.find(r=>r.id===id&&r.t===t&&r.before[s].model===w.set[s].model&&r.outcome!=='Interrompu'&&r.context?.place===w.context.place&&r.context?.ground===w.context.ground)
  if(!dir)return `<p>${why}</p><p>${watch}</p>${btn('case:12','Enregistrer un relevé sans modification','soft')}`
- if((s==='front'&&w.set.front.model!=='FOX 38 Factory GRIP X2')||(s==='rear'&&w.set.rear.model!=='FOX Float X Factory')||(s==='rear'&&k==='lsc'&&w.set.rear.lever==='Ferme'))return `<p>Ce conseil concerne le montage FOX d’origine avec le levier arrière ouvert. Vérifie le composant ou fais un essai libre.</p>${btn('case:11','Essai libre')}`
+ if(!eligible())return `<p>Ce conseil concerne le montage FOX d’origine avec le levier arrière ouvert. Vérifie le composant ou fais un essai libre.</p>`
  return `<p>${why}</p><div class="keyline"><h3>${part(s)} ${refName(s,k)}</h3>
- <div class="setting"><b>B · Clics actuels</b>${counter(s+'-'+k,val,0,32,'clics','Clics actuels')}</div>
- ${known(val)?'':`<div class="pads">${Array.from({length:11},(_,j)=>btn('read:'+j,j,'pad')).join('')}</div>`}
+ <div class="setting"><b>B · Clics actuels</b>${counter(s+'-'+k,val,...equipmentBounds(d.garage,w.set,s,k),'clics','Clics actuels')}</div>
+ ${known(val)?'':`<div class="pads">${Array.from({length:1+(clickMax(d.garage,w.set,s,k)??10)},(_,j)=>btn('read:'+j,j,'pad')).join('')}</div>`}
  <details><summary>Comment compter les clics ?</summary><p>À l’arrêt, compte les clics en fermant doucement dans le sens horaire. Arrête-toi à la butée sans forcer. Rouvre d’autant pour retrouver ton réglage. Fermé correspond à 0.</p>${foxLink(s)}</details></div>
  ${last?`<p class="past">Même lieu, sol et symptôme · ${esc(last.outcome)} avec ${unit(k,last.after[s][k])}</p>`:''}`
 }
@@ -490,7 +544,7 @@ function eligible(){
  if(id===null||id===9)return false
  if(id===11||id===12)return true
  const [,s,k]=cases[id]
- return s==='front'?w.set.front.model==='FOX 38 Factory GRIP X2':w.set.rear.model==='FOX Float X Factory'&&!(k==='lsc'&&w.set.rear.lever==='Ferme')
+ return !!sagRange(d.garage,w.set,s)&&!(s==='rear'&&k==='lsc'&&w.set.rear.lever==='Ferme')
 }
 function actionPlan(){
  if(!eligible())return ''
@@ -498,24 +552,30 @@ function actionPlan(){
  const [,s,k,dir,,watch]=cases[id]
  if(!a)return `${id===11&&Number.isInteger(w.origin)?btn('guide','Revenir au conseil','soft','undo'):''}<p class="fine">${id===11?'Renseigne deux valeurs valides et différentes.':'Vérifie le nombre de clics disponible. Ne force pas la butée.'}</p>`
  return `${id!==12?`<section class="tip"><small>C · Réglage à tester</small>${id===11?'':`<h3>${dir>0?'Ouvre':'Ferme'} d’un clic</h3><p>Tourne la molette dans le sens ${dir>0?'inverse des aiguilles d’une montre':'des aiguilles d’une montre'}.</p>`}${delta(a)}<p>${watch}</p></section>`:''}
- ${id===12?'':`${id===11?(Number.isInteger(w.origin)?btn('guide','Revenir au conseil','soft','undo'):''):btn('edit-c','Modifier C','soft','tune')}${explanation(a)}`}
+ ${id===12?'':`${id===11?(Number.isInteger(w.origin)?btn('guide','Revenir au conseil','soft','undo'):''):btn('edit-c','Modifier C','soft','tune')}<details><summary>Pourquoi ce réglage ?</summary>${explanation(a)}</details>`}
  <details><summary>${id===12?'Comparer A et B':'Comparer A, B et C'}</summary>${abc(a.before,id===12?null:a.after)}</details>
- <div class="mobileRadar">${preview()}</div>
+ <details><summary>Voir le radar</summary>${preview()}</details>
  <details><summary>Vérifier toute la fiche de départ</summary>${info(w.context)}${summaryTable(a.before,a.after,false,true)}</details>
  <p class="fine">À l’arrêt, vérifie les pressions, le SAG et les butées. Reste sur un passage facile et connu, sans saut engagé.</p>
  ${btn('begin',id===12?'Relever mes sensations':'J’ai fait le réglage','primary','check')}`
 }
 function experiment(){
+ const list=concerns(), key=w.feelings?.[w.focus]
+ const good=list.length===0
+ const warning=list.some(s=>['9','hit'].includes(w.feelings[s]))
  let body=''
- if(t===null)body=terrainCards()
- else if(id===null)body=`<h2>${terrains[t]} · Ton ressenti</h2><p>Choisis ce que tu ressens. Les pistes sont triées selon tes priorités.</p>
- <div class="stack">${[...symptoms[t]].sort((a,b)=>relevance(w.points,b)-relevance(w.points,a)).map(i=>btn('case:'+i,`<span>${cases[i][0]}<small>${i===9?'Contrôle':parts[cases[i][1]]}</small></span>${icon('next')}`,'choice',i===9?'gauge':cases[i][1]==='front'?'fork':'shock')).join('')}
- ${btn('case:11','Essai libre · pneus ou suspensions','soft','tune')}
- ${btn('case:12','Fiche sans modification','soft','book')}</div>`
- else body=`<h2>${cases[id][0]}</h2>${proposal()}${id===9?'':prioritiesPanel()}<div id="action-plan">${actionPlan()}</div>`
- return `<div class="layout"><section class="panel journey">${progress(3)}
- ${row(btn('prev','Retour','link','back'),t===null?'<span class="badge">'+esc(w.context.type)+'</span>':btn('other-terrain',terrains[t]+' · Changer','link','trail'))}
- ${body}${btn('prev',id===null?'Retour à la base':'Retour au ressenti','plain back','back')}</section><aside class="sticky"><section class="panel" id="preview">${eligible()?preview():`<h3>${icon('radar')} Tes priorités</h3>${radar(w.points)}`}</section><div class="tip">${info(w.context)}</div></aside></div>`
+ if(id!==null)body=`<h2>${cases[id][0]}</h2>${proposal()}<div id="action-plan">${actionPlan()}</div>`
+ else if(w.focus==='tires'&&key)body=`<h2>${esc(feelText(key))}</h2>${tireAdvice(key)}`
+ else body=`<h2>${Object.values(w.feelings||{}).every(v=>v==='ok')?'Tout est top !':'Conserve ton réglage'}</h2>
+ ${feelingRecap(w.feelings)}<p>Aucun changement proposé. Garde cette sortie comme référence.</p>`
+ const choices=list.filter(s=>!warning||['9','hit'].includes(w.feelings[s]))
+ return `<section class="panel journey lean">${progress(3)}
+ ${list.length>1?`<p>${warning?'Contrôle le matériel en priorité.':'Choisis un seul point à travailler. Tous les ressentis seront conservés.'}</p><div class="chips">${choices.map(s=>btn('concern:'+s,groups[s],s===w.focus?'picked':'chip')).join('')}</div>`:''}
+ ${body}
+ ${id===9?'':btn('record',good?'Garder B et passer au bilan':'Continuer sans modifier B',good?'primary':'soft','check')}
+ ${!good&&!warning&&id!==11?btn('free','Essai libre','link','tune'):''}
+ ${id!==9?prioritiesPanel():''}
+ ${btn('prev','Retour au ressenti','plain back','back')}</section>`
 }
 function live(){
  const p=d.pending,ref=p.id===12
@@ -534,7 +594,7 @@ function live(){
  ${row('<span class="badge">Fiche en cours</span>','<b>'+terrains[p.t]+'</b>')}
  ${p.A?`<details><summary>Comparatif A / B / C</summary>${abc(p.before,ref?null:p.after,p.A,p.garage)}</details>`:''}
  <h2>${ref?'Ton relevé de référence':'C’est mieux sur le terrain ?'}</h2><p>${p.origin===9?'Talonnage · '+(ref?'Aucune modification.':'SAG mesuré '+unit('sag',newSag)+'. Évalue sur une section facile, sans saut.'):cases[p.id][0]+' · '+cases[p.id][5]}</p>${delta(p)}
- ${p.context?info(p.context):''}
+ ${feelingRecap(p.feelings)}${p.context?info(p.context):''}
  ${ref?'':`<div class="vote">${['Mieux','Pareil','Moins bien'].map((x,i)=>btn('rate:'+i,x,outcome===x?'picked':'soft',['ok','equal','undo'][i])).join('')}</div>`}
  ${outcome||ref?`<h3>${ref?'Points à surveiller':'Qu’est-ce qui a changé ?'}</h3><p class="fine">Facultatif · plusieurs choix possibles</p>
  <div class="chips">${[...axes,'Talonnage'].map((x,i)=>btn('tag:'+i,x,selected.includes(x)?'picked':'chip','','aria-pressed="'+selected.includes(x)+'"')).join('')}</div>
@@ -557,7 +617,7 @@ function sheet(){
  return `<div class="head"><h1>Fiche d’essai</h1><div class="row">${btn('go:log','Historique','soft','history')}${btn('print','Imprimer','soft','book')}</div></div>
  <div class="layout report"><section class="panel">
  ${row('<h2>'+esc(r.context?.place||terrains[r.t])+'</h2>','<span class="badge">'+esc(r.outcome)+'</span>')}
- ${r.context?info(r.context):`<p>${dt(r.date)} · Fiche antérieure à la 0.7</p>`}
+ ${feelingRecap(r.feelings)}${r.context?info(r.context):`<p>${dt(r.date)} · Fiche antérieure à la 0.7</p>`}
  <h3>${esc(r.bike)} · ${esc(r.weight||'—')} kg équipé</h3>
  <p class="fine">Avant ${esc(g.forkTravel||'—')} mm · Arrière ${esc(g.rearTravel||'—')} mm à la roue · Tige ${esc(g.shockTravel||'—')} mm<br>${esc(g.motor)} · ${esc(g.torque||'—')} Nm · Millésimes AV / AR ${esc(g.forkYear||'—')} / ${esc(g.shockYear||'—')} · FOX ID avant ${esc(g.forkId||'—')} / arrière ${esc(g.shockId||'—')}</p>
  <h3>${terrains[r.t]} · ${cases[r.id][0]}</h3>
@@ -605,6 +665,7 @@ function block(){
 }
 function propose(set,reason){
  if(block())return
+ if(invalidEquipment(d.garage,set))return toast('Cette version dépasse les limites du matériel actuel.')
  if(!changes(d.B,set).length){modal('Réglage déjà actif','<p>Ces valeurs sont déjà celles de ton vélo.</p>');return}
  restore={set,reason}
  modal('Réutiliser ce réglage',`<p>Vérifie les différences sur le vélo et reproduis les valeurs connues. Un tiret signifie « non relevé ». Une nouvelle version sera créée.</p>${summaryTable(d.B,set,true)}${btn('restore','J’ai vérifié ces valeurs','primary','check')}`)
@@ -627,6 +688,7 @@ function updateAxes(group,i,val){
 }
 function editValue(input){
  const key=input.dataset.key
+ if(key==='quick')return
  if(key==='weight'){dirty=true;return}
  const [s,k]=key.split('-')
  const set=page==='settings'?editor:w.set
@@ -664,7 +726,8 @@ function refreshValues(s){
 }
 function step(input,dir){
  const val=input.value
- if(!val&&(input.dataset.key.endsWith('sag')||+input.max>=140||input.step==='0.01')&&input.dataset.key!=='weight'){
+ if(!val&&input.dataset.key==='quick'&&input.step!=='1'){input.focus();return}
+ if(!val&&(input.dataset.key.endsWith('sag')||+input.max>=140||input.step==='0.01')&&!['weight','quick'].includes(input.dataset.key)){
    targetInput=input
    modal('Valeur relevée',`<p>${esc(input.getAttribute('aria-label'))} · ${esc(input.nextElementSibling.textContent)}</p><div id="psi" class="delta"><b>—</b></div><div class="digits">${['1','2','3','4','5','6','7','8','9','effacer','0','.'].map(x=>btn('digit:'+x,x==='effacer'?'Effacer':x==='.'?',':x,'pad')).join('')}</div>${btn('psi','Valider','primary','check','disabled')}`)
    return
@@ -683,7 +746,7 @@ function checkInputs(){
  return true
 }
 function resetEditor(){
- w.set=copy(d.B);w.next=null;stage=0;id=null;t=null;stash()
+ w.set=copy(d.B);w.next=null;w.feelings={};stage=0;id=null;t=null;stash()
 }
 document.addEventListener('click',async e=>{
  const button=e.target.closest('button[data-a]')
@@ -691,12 +754,53 @@ document.addEventListener('click',async e=>{
  const [action,arg,dir,amount]=button.dataset.a.split(':')
  const n=+arg
  if(action==='close')dialog.close()
+ if(action==='ready'||action==='use-saved'){
+    if(action==='use-saved')w.set=copy(d.B)
+    if(invalidEquipment(d.garage,w.set))return toast('Vérifie les limites dans Réglages.')
+    dialog.close();stage=1;id=null;refresh(true)
+ }
+ if(action==='all-good'){w.feelings={front:'ok',rear:'ok',tires:'ok'};refresh()}
+ if(action==='advise'){
+    if(Object.keys(groups).some(s=>!w.feelings[s]))return toast('Choisis un ressenti ou « Non évalué » pour chaque équipement.')
+    chooseConcern(concerns()[0]);stage=3;refresh(true)
+ }
+ if(action==='concern'){chooseConcern(arg);refresh(true)}
+ if(action==='record'){
+    if(!checkInputs())return
+    await commit(f=>begin(f,t,12,null,{...w,origin:null}),'Fiche en cours',()=>{clearBilan();stash()})
+ }
+ if(action==='free'||action==='tire-test'){
+    delete w.origin;w.s=arg||'front';w.k=arg?'bar':'pressure';w.next=dir?+dir:w.set[w.s][w.k]??null;id=11;refresh(true)
+ }
+ if(action==='docs')modal('Repères et limites',documentation(page==='settings'?editor:page==='ride'?w.set:d.B))
+ if(action==='variant'){
+    modal('Ressort de la FOX 38',`<p>Vérifie la variante sur ta fourche ou avec le FOX ID. Le moteur du vélo ne suffit pas à la déterminer.</p>${['FLOAT','FLOAT E-Bike+'].map((v,j)=>btn('choose-variant:'+j,v+' · '+unit('pressure',baseline({...d.garage,variant:v},d.profile)?.pressure),'soft')).join('')}${foxLink()}`)
+ }
+ if(action==='choose-variant'){
+    await commit(f=>{f.garage.variant=['FLOAT','FLOAT E-Bike+'][n]},'Variante enregistrée',()=>{
+      w.set=preload({...d,B:w.set});stash()
+    })
+ }
+ if(action==='quick'){
+   const input=$('#quick-value')
+   if(!input.reportValidity())return
+   const v=w.set[arg],val=input.value
+   if(dir==='pressure'&&String(v.pressure)!==val)delete v.sag
+   if(val==='')delete v[dir];else v[dir]=+val
+   dialog.close();refresh()
+ }
  if(action==='bike')await openBike(n)
  if(action==='active-bike')$('.cockpit').scrollIntoView({block:'center'})
  if(action==='reset-base')modal('Reprendre le réglage actuel ?',`<p>Seules les valeurs de départ de la sortie seront remplacées. Le lieu, la météo et la pratique restent inchangés.</p>${btn('reset-confirm','Reprendre B','primary','undo')}`)
  if(action==='reset-confirm'){dialog.close();w.set=copy(d.B);w.next=null;w.rated=false;w.current=neutral();refresh(true)}
  if(action==='locate'){
     if(block())return
+    if(page==='ride'){
+      const [lo,hi]=equipmentBounds(d.garage,w.set,arg,dir)
+      const clicks=clickMax(d.garage,w.set,arg,dir)
+      const extra=dir==='sag'?sagHint(w.set,arg):clicks?'0–'+clicks+' clics depuis fermé · milieu '+Math.round(clicks/2):''
+      return modal(refName(arg,dir),`<p>${fields[dir][2]}</p><p>${extra}</p><div class="quickEdit">${counter('quick',w.set[arg][dir],lo,hi,fields[dir][1],refName(arg,dir)).replace('data-key="quick"','id="quick-value" data-key="quick"')}</div>${btn('quick:'+arg+':'+dir,'Valider','primary','check')}`)
+    }
     if(page==='bike'){
       navigate('settings')
       if(page!=='settings')return
@@ -721,7 +825,7 @@ document.addEventListener('click',async e=>{
  }
  if(action==='guide'){id=w.origin;delete w.origin;refresh(true)}
  if(action==='jump'){delete w.origin;
-   if(!d.pending){stage=n;id=null;if(!n)t=null;refresh(true)}
+   if(!d.pending){stage=n;id=null;refresh(true)}
    else{
      const p=d.pending
      modal('Revenir au relevé B',`${delta(p,true)}<p>La fiche reste en brouillon. Avant de modifier l’essai, remets le vélo en B. Les notes du bilan seront à refaire si le réglage change.</p>${btn('rewind:'+n,'Confirmer le retour à B','primary','undo')}`)
@@ -730,11 +834,12 @@ document.addEventListener('click',async e=>{
  if(action==='rewind'){
    const p=d.pending
    await commit(f=>{f.pending=null;f.C=null},'Brouillon repris',()=>{
-    w.set=copy(p.before);t=n?p.t:null;stage=p.context?n:0;id=stage===3?(p.origin===9?9:p.id):null
+    w.set=copy(p.before);w.focus=p.impactSide||p.s;w.feelings=copy(p.feelings||{});t=p.t;stage=p.context?n:0;id=stage===3?(p.origin===9?9:p.id):null
     if(p.context)w.context=copy(p.context)
     w.points=copy(p.points);w.current=copy(p.current);w.rated=!!p.rated
     w.resume={set:p.after,t:p.t,id:p.id,outcome,actual,selected,memo}
-    if(id===9){w.s=p.impactSide||p.s;delete w.origin}
+    if(p.id===12&&p.feelings&&stage===3)chooseConcern(concerns()[0])
+    if(id===9){w.s=p.impactSide||w.focus||p.s;delete w.origin}
     if(id===11){w.s=p.s;w.k=p.k;w.next=p.after[p.s][p.k];w.origin=p.origin}
     stash()
    })
@@ -751,6 +856,7 @@ document.addEventListener('click',async e=>{
  }
  if(action==='apply-setup'){
     const a=compatibleSetup(d,w.context.type,w.set)
+    if(a&&invalidEquipment(d.garage,a.set))return modal('Hors plage','<p>Vérifie les réglages de cette base dans ton garage.</p>')
     if(a){w.set=copy(a.set);w.points=copy(a.points);w.current=neutral();w.rated=false;dialog.close();refresh(true)}
  }
 
@@ -769,11 +875,17 @@ document.addEventListener('click',async e=>{
   w.context.place=c.place;w.context.altitude=c.altitude;refresh()
  }
  if(action==='stage'){delete w.origin;
+  if(stage===0&&n===1){
+   const error=invalidEquipment(d.garage,w.set)
+   if(error)return toast(error+' · vérifie la plage de réglage')
+   if(changes(d.B,w.set).length)return modal('Ton vélo est prêt ?',`<p>Confirme les valeurs réellement en place. Les clics à mi-course et les pneus à 1,5 / 1,7 bar sont des bases personnelles à vérifier. Le SAG se mesure équipé.</p>${btn('ready','Ces valeurs sont sur mon vélo','primary','check')+btn('use-saved','Utiliser uniquement mes relevés','soft')}`)
+  }
   if(n>stage){
    if(!checkInputs())return
    if(stage===1){
     if(!w.context.place.trim())return $('#place').focus()
     w.context.place=w.context.place.trim()
+    if(invalidEquipment(d.garage,w.set))return toast('Corrige les valeurs hors plage à l’étape Vélo.')
     if(!w.context.weather||!w.context.ground)return toast('Choisis la météo et l’état du sol.')
    }
   }
@@ -785,10 +897,10 @@ document.addEventListener('click',async e=>{
  }
  if(action==='rated'){w.rated=true;stash();toast('Ressenti de départ confirmé')}
  if(action==='preset'){w.points=priorities(w.context.type,d.profile);refresh()}
- if(action==='prev'){delete w.origin;if(id!==null)id=null;else stage=2;refresh(true)}
+ if(action==='prev'){delete w.origin;id=null;stage=2;refresh(true)}
  if(action==='other-terrain'){t=null;id=null;refresh(true)}
- if(action==='terrain-home'){t=null;id=null;stage=1;refresh(true)}
- if(action==='terrain'){delete w.origin;if(!checkInputs())return;if(stage===0)stage=1;t=n;id=null;refresh(true)}
+ if(action==='terrain-home'){w.lastTerrain=t;t=null;id=null;stage=1;refresh(true)}
+ if(action==='terrain'){delete w.origin;if(w.lastTerrain!==n)w.feelings={};w.lastTerrain=n;t=n;id=null;stage=1;refresh(true)}
  if(action==='sag-side'){w.s=arg;refresh()}
  if(action==='sag-start'||action==='sag-log'){
    if(action==='sag-log'&&$('#psi-test'))$('#psi-test').value=$('#psi-test').max
@@ -841,6 +953,7 @@ document.addEventListener('click',async e=>{
  }
  if(action==='end')await commit(f=>finish(f,['', 'Interrompu','Référence'][+dir]||outcome,!!n,memo,selected,actual),'Fiche enregistrée',()=>{init();filter=terrainFilter=kind='all';spot=surface='';view=0;page='sheet'})
  if(action==='save-edit'&&!block()){
+   if(invalidEquipment(d.garage,editor))return toast('Vérifie les plages du matériel.')
    if(!checkInputs())return
    if(!changes(d.B,editor).length)return toast('Aucun changement à enregistrer.')
    modal('Enregistrer '+num(d.versions.length+1),`<p>Les versions précédentes restent disponibles.</p>${summaryTable(d.B,editor,true)}<label>Nom facultatif<input id="reason" placeholder="Relevé manuel" maxlength="64"></label>${btn('manual','Valider le relevé','primary','save')}`)
@@ -899,6 +1012,7 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('change',async e=>{
  const i=e.target
+ if(i.name?.startsWith('feel-')){w.feelings[i.name.slice(5)]=i.value;stash()}
  if(i.name?.startsWith('set-')){
    const [,s,k]=i.name.split('-')
    const set=page==='settings'?editor:w.set
@@ -939,6 +1053,7 @@ document.addEventListener('submit',async e=>{
  const rider=e.target.id==='rider'
  if(!rider&&e.target.id!=='garage'||block())return
  const form=new FormData(e.target)
+ const prior=preload(d)
  await commit(f=>{
    if(rider){
      f.profile.weight=$('[data-key="weight"]').value
@@ -952,11 +1067,17 @@ document.addEventListener('submit',async e=>{
      if(kind==='pref')f.profile.preferences[k]=+value
    }
    if(rider)return
+   for(const s of Object.keys(parts)){
+    if(+f.garage[s+'Min']>+(f.garage[s+'Max']||bounds(s,s.startsWith('t')?'bar':'pressure')[1]))throw Error(parts[s]+' · minimum supérieur au maximum')
+   }
    if(!f.garage.bike||fleet(f).slice(1).some(x=>x.name.toLowerCase()===f.garage.bike.toLowerCase()))throw Error('Indique un nom de vélo distinct.')
    const next=copy(f.B)
    for(const [s,k] of Object.entries({front:'fork',rear:'shock',tf:'frontTire',tr:'rearTire'})){
      if((next[s].model||'')!==(f.garage[k]||'')){
        next[s]={model:f.garage[k]||''}
+       for(const suffix of ['Max','Min',...Object.keys(nominal[s]||{}).map(x=>'Max'+x)]){
+          if(String(f.garage[s+suffix])===String(d.garage[s+suffix]))delete f.garage[s+suffix]
+       }
        if(s.startsWith('t')&&d.garage[k]&&f.garage[s+'Source']===d.garage[s+'Source']&&f.garage[s+'Bar']===d.garage[s+'Bar']){
           f.garage[s+'Source']='';f.garage[s+'Bar']=''
        }
@@ -964,7 +1085,15 @@ document.addEventListener('submit',async e=>{
    }
    if(changes(f.B,next).length)version(f,next,'Mise à jour du matériel')
  },rider?'Profil enregistré':'Vélo enregistré',()=>{
-   dirty=false;page='bike'
+   dirty=false;page=rider||d.versions.length?'bike':'settings'
+   if(page==='settings')editor=preload(d)
+   const updated=preload(d)
+   for(const s of Object.keys(parts)){
+     if(w.set[s].model!==d.B[s].model)w.set[s]=copy(updated[s])
+     else for(const k of keys(s))if(!textKey(k)&&!known(d.B[s][k])&&w.set[s][k]===prior[s][k]){
+       if(updated[s][k]===undefined)delete w.set[s][k];else w.set[s][k]=updated[s][k]
+     }
+   }
    if(rider){
      if(!stage&&t===null)w.context.type=types.includes(d.profile.practice)?d.profile.practice:w.context.type
      w.points=priorities(w.context.type,d.profile)
@@ -977,6 +1106,10 @@ document.addEventListener('submit',async e=>{
 })
 
 try{d=await load()}catch{tmp=true;$('#alert').textContent='Stockage indisponible. Mode temporaire, pense à exporter tes données.'}
-recover();render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1001',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+recover()
+if(!d.rev&&!d.versions.length&&!d.pending&&!stage&&t===null){
+ try{if(!localStorage.getItem('gravity-intro-11')){page='rider';localStorage.setItem('gravity-intro-11','1')}}catch{}
+}
+render()
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1101',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 
