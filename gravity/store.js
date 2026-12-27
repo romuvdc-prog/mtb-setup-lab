@@ -1,4 +1,4 @@
-import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1101'
+import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1201'
 const name='mtb-gravity-08'
 const oldName='mtb-lab-v05'
 const defaults=()=>{const d={
@@ -126,4 +126,3 @@ export function switchBike(d,target,name=''){
  for(const k of Object.keys(d))delete d[k]
  Object.assign(d,copy(next),{profile,rev,others:remaining})
 }
-

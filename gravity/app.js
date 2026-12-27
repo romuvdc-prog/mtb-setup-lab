@@ -1,8 +1,12 @@
-import {switchBike,fleet} from './store.js?build=1101'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1101'
+import {lookup,seed,slots} from './catalog.js?build=1201'
+import {locations,conditions} from './weather.js?build=1201'
+const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
+let catalogData=lookup(seed),foundPlaces=[],requestId=0
+import {switchBike,fleet} from './store.js?build=1201'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1201'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1101'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1101'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1201'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1201'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -68,7 +72,7 @@ function render(){
  <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
  ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user')}`
  main.innerHTML=({ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
- $('footer').innerHTML=`<small>Gravity 0.11.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="https://github.com/romuvdc-prog/mtb-setup-lab/blob/main/gravity/FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>Gravity 0.12.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
 }
 const steps=['Vélo','Sortie','Ressenti','Conseil','Bilan']
 function progress(n){
@@ -95,7 +99,8 @@ function garage(){
  return `<label>${name}<input list="list-${key}"  name="${obj===g?'g':'p'}.${key}" type="${type}" value="${esc(obj[key])}" ${type==='number'?(extra||'min="0.1" max="2000" step="0.1"'):'maxlength="120"'}>${choices.length?`<datalist id="list-${key}">${choices.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist>`:''}</label>`}
  const choices=(o,key,label,opts)=>select((o===g?'g':'p')+'.'+key,label,o[key],[...new Set(['',...opts,o[key]||''])].map(x=>[x,x||'À confirmer']))
  if(page==='rider')return `<div class="head"><h1>Profil du rider</h1>${btn('go:bike','Mon garage','soft','bike')}</div>
- <form id="rider" class="panel riderForm"><p>Ce profil est commun à tous les vélos du garage.</p>
+ <form id="rider" class="panel riderForm">
+ ${!d.rev?`<div class="tip installTip"><h3>${icon('downfile')} Carnet sans compte</h3><p>Tes essais restent sur cet appareil. Si tu as déjà un carnet, importe ta sauvegarde JSON.</p>${installed?'':btn('install-guide','Installer sur iPhone','soft')}${btn('backup','Importer mon carnet','link')}</div>`:''}<p>Ce profil est commun à tous les vélos du garage.</p>
  ${text(p,'name','Prénom ou pseudo')}
  <div class="setting"><b>Poids équipé</b>${counter('weight',p.weight,1,250,'kg','Poids équipé')}</div>
  ${text(p,'height','Taille (cm)','number','min="50" max="260" step="0.1"')}
@@ -107,7 +112,9 @@ function garage(){
  ${text(p,'expectations','Notes personnelles')}</details>
  <button class="primary" type="submit">${icon('check')}Enregistrer mon profil</button>${btn('go:ride','Retour à la sortie','link','back')}</form>`
  const pressureLimits=s=>`<div class="filters">${['Min','Max'].map(k=>text(g,s+k,k+' ('+(s.startsWith('t')?'bar':'psi')+')','number',s.startsWith('t')?'min="0.01" max="8" step="0.01"':'min="1" max="'+(s==='front'?140:350)+'" step="0.1"')).join('')}</div>`
- const tire=(s,k,label)=>`<h4>${label}</h4>${text(g,k,'Modèle '+label.toLowerCase())}
+ const pickPart=k=>select('g.'+k+'Ref','Catalogue',g[k+'Ref'],[['','Autre équipement'],...catalogData.parts.filter(x=>x.kind===slots[k]).map(x=>[x.id,[x.label,x.year,x.compound,x.casing].filter(Boolean).join(' · ')])])
+ const specs=k=>`<div class="filters">${text(g,k+'Brand','Marque')+text(g,k+'Model','Modèle')+(slots[k]==='tire'?text(g,k+'Compound','Gomme')+text(g,k+'Casing','Carcasse'):k==='motor'?text(g,'motorGeneration','Génération'):text(g,k+'Edition','Version'))}</div>`
+ const tire=(s,k,label)=>`<h4>${label}</h4>${pickPart(k)+text(g,k,'Nom affiché')+specs(k)}
  ${text(g,s+'Bar','Pression conseillée (bar)','number','min="0.01" max="8" step="0.01"')}
  ${text(g,s+'Source','Source du conseil (guide, calculateur…)')}${pressureLimits(s)}`
  return `<div class="head"><h1>Mon garage</h1>${btn('new-bike','Ajouter un vélo','soft','plus')}</div>
@@ -116,17 +123,21 @@ function garage(){
  <section class="panel bikes"><h3>${icon('bike')} Mes vélos</h3>
  ${fleet(d).map((b,j)=>btn(j?'bike:'+b.id:'active-bike',esc(b.name)+(j?'':' · Actif'),j?'soft':'picked',j?'bike':'check')).join('')}</section>
  ${d.versions.length?`<section class="panel">${cockpit(d.B)}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`:''}
- <form id="garage" class="panel">${text(g,'bike','Nom du vélo actif')}
- <h3>${icon('tune')} Partie cycle</h3>
- <details name="tech"><summary>Fourche</summary>${text(g,'fork','Modèle de fourche')}
+ <form id="garage" class="panel">
+ <h3>${icon('bike')} Mon vélo</h3>
+ ${select('g.catalogId','Modèle du catalogue',g.catalogId,[['','Montage personnalisé'],...catalogData.bikes.map(b=>[b.id,[b.brand,b.model,b.edition,b.year].filter(Boolean).join(' · ')])])}
+ ${text(g,'bike','Nom du vélo actif')}
+ <details name="tech"><summary>Marque, modèle et version</summary><div class="filters">${text(g,'brand','Marque')+text(g,'bikeModel','Modèle')+text(g,'bikeVersion','Version')+text(g,'bikeYear','Année')}</div></details>
+ <h3>${icon('tune')} Partie cycle</h3><p class="fine">Vérifie le montage réel. Les équipements du catalogue sont des exemples modifiables.</p>
+ <details name="tech"><summary>Fourche</summary>${pickPart('fork')+text(g,'fork','Nom affiché')+specs('fork')}
  <div class="filters">${choices(g,'forkYear','Année',['2024','2025','2026','Autre'])+choices(g,'variant','Variante',['FLOAT','FLOAT E-Bike+','Autre'])}</div>
  <div class="filters">${text(g,'forkId','FOX ID')+text(g,'forkTravel','Débattement (mm)','number')}</div>
  </details>
- <details name="tech"><summary>Amortisseur</summary>${text(g,'shock','Amortisseur')+text(g,'shockYear','Année')+text(g,'shockId','FOX ID')+text(g,'shockTravel','Course de la tige (mm)','number')+text(g,'rearTravel','Débattement à la roue (mm)','number')}<p>Le SAG arrière se mesure sur la course de la tige.</p></details>
+ <details name="tech"><summary>Amortisseur</summary>${pickPart('shock')+text(g,'shock','Nom affiché')+specs('shock')+text(g,'shockYear','Année')+text(g,'shockId','FOX ID')+text(g,'shockTravel','Course de la tige (mm)','number')+text(g,'rearTravel','Débattement à la roue (mm)','number')}<p>Le SAG arrière se mesure sur la course de la tige.</p></details>
  <details name="tech"><summary>Pneus</summary><p>Recopie les conseils pour ton poids et ton montage. Une pression maximale ne constitue pas un conseil de départ.</p>${tire('tf','frontTire','Pneu avant')}${tire('tr','rearTire','Pneu arrière')}</details>
  <details name="tech"><summary>Limites du matériel</summary><p>Facultatif · recopie les limites du marquage et les clics réellement disponibles depuis fermé. Les nombres grisés sont indicatifs.</p>
  ${['front','rear'].map(s=>`<h4>${parts[s]}</h4>${pressureLimits(s)}<div class="filters">${Object.entries(nominal[s]).map(([k,v])=>text(g,s+'Max'+k,k.toUpperCase()+' max.','number','min="1" max="32" step="1" placeholder="'+v+'"')).join('')}</div>`).join('')}</details>
- <h3>${icon('bolt')} Assistance</h3><details name="tech"><summary>Moteur et mise à jour</summary>${text(g,'motor','Moteur')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Version du logiciel')}</details>
+ <h3>${icon('bolt')} Assistance</h3><details name="tech"><summary>Moteur et mise à jour</summary>${pickPart('motor')+text(g,'motor','Nom affiché')+specs('motor')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Version du logiciel')}</details>
  <button class="primary" type="submit">${icon('check')}Enregistrer ce vélo</button>
  ${btn('go:ride','Retour à la sortie','link','back')}</form>
  ${d.versions.length?'':`<section class="panel">${cockpit(preload(d))}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`}</div>
@@ -185,9 +196,10 @@ function explanation(a){
 }
 
 function backup(){
- modal('Sauvegarde',`<p>Gravity conserve tes données sur cet appareil, dans ce navigateur. Un changement de site ou de navigateur nécessite un transfert JSON.</p>
+ modal('Sauvegarde',`<p>Ton carnet reste dans cette application. Exporte une copie avant de changer d’appareil ou de supprimer l’app. L’import remplace le carnet après confirmation.</p>
  ${btn('export','Exporter en JSON','primary','downfile')}
- <label>Importer une sauvegarde Gravity 0.5 à 0.11<input id="import" type="file" accept=".json,application/json"></label>
+ <label>Importer une sauvegarde Gravity 0.5 à 0.12<input id="import" type="file" accept=".json,application/json"></label>
+ ${installed?'':btn('install-guide','Installer sur iPhone','link')}
  <details><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
 }
 function download(){
@@ -196,33 +208,34 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1101'
-import {radar} from './radar.js?build=1101'
-const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1201'
+import {radar} from './radar.js?build=1201'
+const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
 const row=(x,y)=>`<div class="row spread">${x}${y}</div>`
 const opt=(values,selected,key,icons=[])=>`<div class="chips">${values.map((x,i)=>btn('pick:'+key+':'+i,esc(x),selected===x?'picked':'chip',icons[i],'aria-pressed="'+(x===selected)+'"')).join('')}</div>`
 let w,stage=0,partner=-1,view=0,mode='guide',actual=null,spot='',surface='',kind='all',targetInput
-const storeKey='gravity08-form'
+let storeKey='gravity08-form'
+const drafts=()=>localStorage
 function init(){
  const last=d.rides.find(r=>r.context)
  const type=({['DH / Gravity']:'DH'}[d.profile.practice]||d.profile.practice)||last?.context.type
  const discipline=types.includes(type)?type:'Enduro'
  const previous=d.rides.find(r=>r.to===d.versions.length&&(r.keep||r.id===12)&&r.actual&&!changes(r.after,d.B).length)
- w={context:{place:'',altitude:'',date:dateNow(),type:discipline,weather:'',ground:'',temp:''},
+ w={context:{place:'',altitude:'',date:dateNow(),time:'',type:discipline,weather:'',ground:'',temp:''},
     points:copy(d.setups?.[discipline]?.points||priorities(discipline,d.profile)),current:copy(previous?.actual||neutral()),rated:!!previous,
     set:preload(d),feelings:{},s:'front',k:'lsr',next:null}
  stage=0;t=null;id=null;mode='guide';partner=-1;side='front';clearBilan()
- try{localStorage.removeItem(storeKey)}catch{}
+ try{drafts().removeItem(storeKey)}catch{}
 }
 function clearBilan(){actual=null;outcome='';selected=[];memo=''}
 function stash(){
- try{localStorage.setItem(storeKey,JSON.stringify({flow:11,bikeId:d.bikeId||1,w,stage,t,id,mode,rev:d.rev,actual,outcome,selected,memo}))}catch{}
+ try{drafts().setItem(storeKey,JSON.stringify({flow:11,bikeId:d.bikeId||1,w,stage,t,id,mode,rev:d.rev,actual,outcome,selected,memo}))}catch{}
 }
 function recover(){
  let x
- try{x=JSON.parse(localStorage.getItem(storeKey))}catch{}
+ try{x=JSON.parse(drafts().getItem(storeKey))}catch{}
  init()
  if(x?.rev===d.rev&&x.bikeId===(d.bikeId||1)&&x.w?.set?.tf&&budget(x.w.points)&&six(x.w.current,10)){
    ;({w,stage,t,id,mode,actual,outcome,selected,memo}=x)
@@ -252,6 +265,8 @@ const next=(name,n)=>`<div class="actions">${n>1?btn('stage:'+(n-2),'Retour','pl
 function info(c){
  return `<div class="summary"><b>${esc(c.type)} · ${esc(frDate(c.date))}</b>
  <span>${icon('pin')}${esc(c.place||'Lieu non renseigné')} · ${known(c.altitude)?esc(c.altitude)+' m':'Altitude inconnue'}</span>
+ ${c.time?`<span>${esc(c.time)} · heure locale${c.geo?' · '+esc(c.geo.label):''}</span>`:''}
+ ${c.forecast?`<small>${esc(c.forecast.source)} Open-Meteo · ${esc(c.forecast.at)}</small>`:''}
  <span>${icon('cloud')}${esc(c.weather||'Météo inconnue')} · ${esc(c.ground||'Sol non précisé')}${known(c.temp)?' · '+esc(c.temp)+' °C':''}</span></div>`
 }
 function terrainCards(){
@@ -261,6 +276,33 @@ function terrainCards(){
 }
 function terrainHome(){
  return `<section class="panel journey lean">${progress(1)}${terrainCards()}${btn('stage:0','Retour au vélo','plain back','back')}</section>`
+}
+function geoStatus(c){
+ return `${c.geo?'<b>'+esc(c.geo.label)+'</b>':'Cherche une commune ou un code postal.'}
+ ${c.forecast?`<br>${esc(c.forecast.source)} · ${esc(c.forecast.at.slice(-5))} · ${esc(c.weather)} · ${esc(c.temp)} °C`:''}`
+}
+function resetForecast(c){
+ requestId++
+ if(c.forecast){c.temp='';c.weather='';delete c.forecast}
+}
+async function requestWeather(action){
+ const c=w.context,token=++requestId,status=$('#geo-status')
+ const active=()=>token===requestId&&c===w.context&&status.isConnected
+ if(action==='places'&&c.place.trim().length<2)return toast('Saisis une commune ou un code postal dans Lieu.')
+ if(action==='conditions'&&(!c.geo||!c.time||!c.date))return toast('Choisis la commune, le jour et l’heure locale.')
+ status.textContent='Recherche en cours…'
+ try{
+   if(action==='places'){
+     const list=await locations(c.place)
+     if(!active())return
+     foundPlaces=list
+     status.innerHTML=list.length?list.map((p,i)=>btn('place:'+i,esc(p.label),'soft')).join(''):'Aucun résultat. Essaie une commune proche ou saisis le lieu librement.'
+   }else{
+     const forecast=await conditions(c.geo,c.date,c.time)
+     if(!active())return
+     c.forecast=forecast;c.temp=forecast.temp;c.weather=forecast.weather;refresh()
+   }
+ }catch{if(active())status.textContent='Service indisponible pour cette recherche. Tu peux toujours saisir les conditions manuellement.'}
 }
 function start(){
  if(t===null)return terrainHome()
@@ -275,7 +317,14 @@ function start(){
  <label>Date<input type="date" data-ctx="date" value="${esc(c.date)}" max="${dateNow()}" required></label>
  <label>Altitude (m)<input type="number" step="1" min="-500" max="9000" data-ctx="altitude" inputmode="numeric" placeholder="Inconnue" value="${esc(c.altitude)}"></label></div>
  ${previous?btn('lastplace','Reprendre '+esc(previous.place),'link','pin'):''}
- <h4>Météo</h4>${opt(weather,c.weather,'weather',['sun','cloud','rain','cloud','cloud'])}
+ <div class="meteo">
+ <div class="row spread"><h4>Météo du jour</h4>${btn('geo-info','','mini','help','aria-label="Données de localisation"')}</div>
+ <div class="row spread">${btn('places','Rechercher le lieu','soft','pin')}<label>Heure locale<input type="time" data-ctx="time" value="${esc(c.time||'')}"></label></div>
+ <div id="geo-status" role="status">${geoStatus(c)}</div>
+ ${btn('conditions','Charger la météo','soft','cloud')}
+ <small>Sur demande · <a target="_blank" rel="noopener" href="https://open-meteo.com/">Open-Meteo</a> / <a target="_blank" rel="noopener" href="https://www.geonames.org/">GeoNames</a></small>
+ </div>
+ ${opt(weather,c.weather,'weather',['sun','cloud','rain','cloud','cloud','bolt'])}
  <h4>État du sol</h4>${opt(ground,c.ground,'ground')}
  <label>Température en °C · facultatif<input type="number" min="-70" max="65" step="0.5" data-ctx="temp" value="${esc(c.temp)}"></label>
  <details><summary>Base · ${esc(c.type)}</summary>
@@ -868,11 +917,23 @@ document.addEventListener('click',async e=>{
  if(action==='pick'){
   const value=({type:types,weather,ground})[arg][+dir]
   if(arg==='type'&&w.context.type!==value)w.points=copy(d.setups?.[value]?.points||priorities(value,d.profile))
+  if(arg==='weather'){requestId++;delete w.context.forecast}
   w.context[arg]=value;refresh()
+ }
+ if(action==='geo-info')modal('Lieu et météo',`<p>La recherche envoie le nom de la commune à Open-Meteo. Le bouton météo transmet ses coordonnées, le jour et l’heure locale. Aucun suivi GPS.</p><p>L’altitude correspond à la commune. La météo est une estimation à l’heure entière, modifiable. Renseigne toi-même l’état du sol.</p>`)
+ if(action==='places'||action==='conditions')await requestWeather(action)
+ if(action==='place'){
+    const c=w.context,p=foundPlaces[n]
+    if(!p)return
+    resetForecast(c);c.geo=p;c.place=p.name;c.altitude=p.elevation
+    if(!c.time){
+      try{c.time=new Intl.DateTimeFormat('fr-FR',{timeZone:p.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())}catch{}
+    }
+    refresh()
  }
  if(action==='lastplace'){
   const c=d.rides.find(r=>r.context?.place).context
-  w.context.place=c.place;w.context.altitude=c.altitude;refresh()
+  resetForecast(w.context);w.context.geo=c.geo;w.context.place=c.place;w.context.altitude=c.altitude;refresh()
  }
  if(action==='stage'){delete w.origin;
   if(stage===0&&n===1){
@@ -971,7 +1032,7 @@ document.addEventListener('click',async e=>{
  if(action==='repeat'&&!block()){
    const r=d.rides[view]
    init()
-   if(r.context)w.context={...r.context,date:dateNow()}
+   if(r.context){w.context={...r.context,date:dateNow()};resetForecast(w.context);w.context.weather='';w.context.temp='';w.context.ground=''}
    t=r.t
    if(r.points)w.points=copy(r.points)
    move('ride')
@@ -979,6 +1040,12 @@ document.addEventListener('click',async e=>{
  if(action==='reuse')propose(d.rides[n].after,'Reprise d’essai · '+terrains[d.rides[n].t])
  if(action==='restore')await commit(f=>version(f,restore.set,restore.reason),'Version réutilisée',()=>{page='ride';resetEditor()})
  if(action==='backup')backup()
+ if(action==='install-guide')modal('Installer Gravity sur iPhone',`
+   <ol class="installSteps"><li>Ouvre cette page dans <b>Safari</b>, puis touche <b>Partager</b>.</li>
+   <li>Choisis <b>Sur l’écran d’accueil</b> et active <b>Ouvrir comme app web</b>.</li>
+   <li>Touche <b>Ajouter</b>, puis ouvre l’icône <b>MTB Gravity</b> avec une connexion pour le premier lancement.</li></ol>
+   <p>Safari et l’app peuvent avoir des carnets séparés. Si tu as déjà des essais, exporte-les ici. Importe le fichier dans l’app depuis <b>Sauvegarde</b>.</p>
+   ${btn('backup','Ouvrir les sauvegardes','primary','downfile')}`)
  if(action==='export')download()
  if(action==='legacy'){
    if(d.legacy)return modal('Copie déjà présente','<p>La copie initiale est conservée.</p>')
@@ -995,7 +1062,21 @@ document.addEventListener('input',e=>{
  if(i.closest('form#garage,form#rider'))dirty=true
  if(i.name?.startsWith('pref.'))i.parentElement.querySelector('output').value=i.value
  if(i.id==='memo'){memo=i.value;stash()}
- if(i.dataset.ctx){w.context[i.dataset.ctx]=i.value;stash()}
+ if(i.dataset.ctx){
+  const c=w.context,k=i.dataset.ctx
+  if(k==='place'&&c.geo){delete c.geo;c.altitude='';$('[data-ctx="altitude"]').value=''}
+  if(['place','date','time'].includes(k)){
+    if(c.forecast){
+      $('[data-ctx="temp"]').value=''
+      for(const b of main.querySelectorAll('[data-a^="pick:weather:"]')){b.className='chip';b.setAttribute('aria-pressed','false')}
+    }
+    resetForecast(c)
+  }
+  if(k==='temp'){requestId++;delete c.forecast}
+  c[k]=i.value
+  if($('#geo-status'))$('#geo-status').innerHTML=geoStatus(c)
+  stash()
+ }
  if(i.dataset.axis)updateAxes(i.dataset.axis,+i.dataset.n,+i.value)
  if(i.dataset.key)editValue(i)
  if(i.name==='g.frontTire'||i.name==='g.rearTire'){
@@ -1010,8 +1091,33 @@ document.addEventListener('input',e=>{
  }
 
 })
+function applyCatalog(form,field,value){
+ const put=(key,v)=>{const el=form.elements.namedItem('g.'+key);if(el)el.value=v??''}
+ function equip(k,ref){
+  const x=catalogData.parts.find(p=>p.id===ref&&p.kind===slots[k])
+  put(k+'Ref',x?.id)
+  if(!x)return
+  const old=form.elements.namedItem('g.'+k).value
+  put(k,x.label)
+  for(const name of ['brand','model','year','edition','compound','casing','generation'])put(k+name[0].toUpperCase()+name.slice(1),x[name])
+  if(old!==x.label){
+    if(k==='motor'){put('firmware',x.software);put('torque','')}
+    if(k==='fork'||k==='shock'){put(k+'Id','');if(k==='fork')put('variant','')}
+    if(slots[k]==='tire')for(const v of ['Bar','Source','Min','Max'])put((k==='frontTire'?'tf':'tr')+v,'')
+  }
+ }
+ if(field==='catalogId'){
+  const b=catalogData.bikes.find(x=>x.id===value)
+  if(!b)return
+  put('brand',b.brand);put('bikeModel',b.model);put('bikeVersion',b.edition);put('bikeYear',b.year)
+  put('bike',[b.brand,b.model,b.edition].join(' '))
+  for(const [k,id] of Object.entries(b.build))equip(k,id)
+  toast('Modèle repris · vérifie chaque équipement')
+ }else if(field.endsWith('Ref'))equip(field.slice(0,-3),value)
+}
 document.addEventListener('change',async e=>{
  const i=e.target
+ if(i.name?.startsWith('g.')){dirty=true;applyCatalog(i.form,i.name.slice(2),i.value)}
  if(i.name?.startsWith('feel-')){w.feelings[i.name.slice(5)]=i.value;stash()}
  if(i.name?.startsWith('set-')){
    const [,s,k]=i.name.split('-')
@@ -1056,6 +1162,7 @@ document.addEventListener('submit',async e=>{
  const prior=preload(d)
  await commit(f=>{
    if(rider){
+     if(!known($('[data-key="weight"]').value))throw Error('Indique ton poids équipé.')
      f.profile.weight=$('[data-key="weight"]').value
      f.profile.terrains={};f.profile.preferences={}
    }
@@ -1083,13 +1190,17 @@ document.addEventListener('submit',async e=>{
        }
      }
    }
+   for(const [s,k] of [['tf','frontTire'],['tr','rearTire']]){
+     const tire=[f.garage[k+'Casing'],f.garage[k+'Compound']].filter(Boolean).join(' · ')
+     if(tire&&tire!==[d.garage[k+'Casing'],d.garage[k+'Compound']].filter(Boolean).join(' · '))next[s].casing=tire
+   }
    if(changes(f.B,next).length)version(f,next,'Mise à jour du matériel')
  },rider?'Profil enregistré':'Vélo enregistré',()=>{
    dirty=false;page=rider||d.versions.length?'bike':'settings'
    if(page==='settings')editor=preload(d)
    const updated=preload(d)
    for(const s of Object.keys(parts)){
-     if(w.set[s].model!==d.B[s].model)w.set[s]=copy(updated[s])
+     if(w.set[s].model!==d.B[s].model||w.set[s].casing!==d.B[s].casing)w.set[s]=copy(updated[s])
      else for(const k of keys(s))if(!textKey(k)&&!known(d.B[s][k])&&w.set[s][k]===prior[s][k]){
        if(updated[s][k]===undefined)delete w.set[s][k];else w.set[s][k]=updated[s][k]
      }
@@ -1105,11 +1216,14 @@ document.addEventListener('submit',async e=>{
  })
 })
 
-try{d=await load()}catch{tmp=true;$('#alert').textContent='Stockage indisponible. Mode temporaire, pense à exporter tes données.'}
+try{
+ d=await load()
+}catch{
+ tmp=true;$('#alert').textContent='Stockage indisponible. Mode temporaire, pense à exporter tes données.'}
 recover()
 if(!d.rev&&!d.versions.length&&!d.pending&&!stage&&t===null){
  try{if(!localStorage.getItem('gravity-intro-11')){page='rider';localStorage.setItem('gravity-intro-11','1')}}catch{}
 }
 render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1101',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1201',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 

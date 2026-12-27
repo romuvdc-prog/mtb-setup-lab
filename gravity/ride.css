@@ -180,3 +180,20 @@ details,#garage{scroll-margin-top:85px}
 .lean .actions button{white-space:normal;line-height:1.25}
 @media(max-width:430px){.lean .hero{padding:14px 16px}.lean .hero .spec span:first-child{width:100%}.lean .hero .spec span:nth-child(2){border:0;margin:0;padding:0}.lean .progress li{font-size:.69rem}.lean .progress .crumb{font-size:inherit}.lean .quickGrid{font-size:.81rem}}
 
+
+.meteo{border:1px solid #dfe6f5;background:#f7faff;border-radius:14px;padding:14px;margin:18px 0 10px}
+.meteo .row{gap:10px;display:flex;flex-wrap:wrap}
+.meteo h4,.meteo label,.meteo button{margin:0}
+.meteo .row>.soft{width:auto;flex:1;padding:10px;font-size:.88rem}
+.meteo label{min-width:100px;font-size:.78rem}
+.meteo small{display:block;margin-top:8px;font-size:.76rem}
+#geo-status{font-size:.87rem;color:#355078;margin:10px 0}
+#geo-status button{text-align:left;margin:6px 0;font-size:.84rem;justify-content:flex-start}
+
+
+.installSteps{padding-left:1.55rem;line-height:1.55}
+.installSteps li{padding-left:.2rem;margin:.75rem 0}
+.installSteps li::marker{font-weight:750;color:var(--blue)}
+.installTip .link{margin:0 auto}
+.installTip{padding:16px 18px}
+@media (display-mode:standalone){header{padding-top:env(safe-area-inset-top)}}

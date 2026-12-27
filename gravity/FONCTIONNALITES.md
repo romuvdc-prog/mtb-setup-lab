@@ -1,6 +1,18 @@
-# MTB LAB Gravity · Référentiel fonctionnel 0.11.0
+# MTB LAB Gravity · Référentiel fonctionnel 0.12.0
 
-[Ouvrir Gravity](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html) · [Guide du pilote](README.md)
+## Application installable sans compte
+
+- APP-01 · Ajouter Gravity à l’écran d’accueil depuis Safari puis ouvrir l’icône. Aucune connexion à un compte ne doit être demandée.
+- APP-02 · Après un premier chargement complet, passer en mode avion et rouvrir l’app. Vérifier les photos et le carnet.
+- DB-01 · Dans le garage, choisir une version de vélo et vérifier que les équipements enregistrés pour ce montage sont proposés. Les cases inconnues restent à compléter.
+- DB-02 · Corriger le logiciel moteur et le pneu arrière. Enregistrer et recharger. Le montage personnel conserve ces valeurs sans modifier le catalogue.
+- DB-03 · Sauvegarder un réglage puis une sortie. Retrouver la sortie et les versions dans la même app après fermeture et réouverture.
+- DB-04 · Ouvrir deux onglets puis modifier le premier. Une sauvegarde depuis le second doit inviter à recharger le carnet.
+- DB-05 · Importer une sauvegarde JSON et vérifier les nombres de sorties et de versions. La confirmation remplace le carnet local.
+- GEO-01 · À la deuxième étape de la sortie, rechercher une commune et vérifier le département ou la région avant de la sélectionner.
+- MET-01 · Choisir la date et l’heure du lieu, charger la météo et corriger la température si besoin. Contrôler que changer de jour retire la météo récupérée.
+- MET-02 · Si la recherche échoue, poursuivre la saisie manuelle. L’enregistrement du carnet reste local.
+
 
 Chaque code désigne une fonction stable. Les lignes ci-dessous indiquent ce qui doit se produire pour valider un test. Elles ne constituent pas une attestation de test sur ton vélo. Utilise des valeurs fictives dans une session séparée pour les essais logiciels.
 
@@ -10,7 +22,7 @@ Copie cette ligne et complète les colonnes. Utilise **OK**, **Écart**, **Bloqu
 
 | Version | Code | Téléphone et navigateur | Vélo et conditions | Action | Attendu | Observé | Statut |
 |---|---|---|---|---|---|---|---|
-| 0.11.0 | RES-04 | … | … | Tout est top | Trois avis positifs, aucun changement proposé | … | Non testé |
+| 0.12.0 | RES-04 | … | … | Tout est top | Trois avis positifs, aucun changement proposé | … | Non testé |
 
 ## Profil et garage
 

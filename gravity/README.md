@@ -1,8 +1,12 @@
-# MTB Setup Lab · Gravity 0.11.0
+# MTB Setup Lab · Gravity 0.12.0
 
-[Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
+[Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html?v=1201)
 
-[![Santa Cruz Vala sur sentier](vala.webp)](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
+**Sur iPhone** — Dans Safari, touche Partager → Sur l’écran d’accueil → Ouvrir comme app web → Ajouter. Ouvre l’icône MTB Gravity une première fois avec Internet pour mettre les photos et l’app en cache.
+
+**Sans compte** — Le carnet est local. Si tu as déjà des essais dans Safari, utilise Sauvegarde → Exporter en JSON, puis importe la copie depuis l’app installée si ton carnet y est vide. Conserve une sauvegarde avant de supprimer l’app ou d’effacer les données. La recherche de lieux et la météo nécessitent Internet.
+
+[![Santa Cruz Vala sur sentier](vala.webp)](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html?v=1201)
 
 | Cailloux | Racines | Freinage |
 | --- | --- | --- |
@@ -40,7 +44,7 @@ Le fil d’Ariane et les boutons de retour permettent de corriger les étapes. E
 
 **Talonnage** — indique quelle suspension est concernée. Pour les deux modèles FOX 2025 pris en charge, le guide confronte pression et SAG. Un SAG trop élevé déclenche une proposition à l’arrêt de 2 psi maximum à l’avant ou 5 psi à l’arrière. Ces pas prudents sont des choix de l’application. Les cibles FOX sont de 15 à 20 % à l’avant et de 25 à 30 % à l’arrière. Remesure le SAG avant de poursuivre. Un SAG en cible ou trop faible ne déclenche aucune hausse automatique.
 
-Le garage suggère les modèles déjà enregistrés. Le catalogue complet et la météo automatique sont prévus ultérieurement.
+Le catalogue propose des exemples de montages modifiables. À l’étape Sortie, utilise Rechercher le lieu, sélectionne la commune, puis touche Charger la météo pour le jour et l’heure du lieu. Ces recherches transmettent la requête puis les coordonnées de la commune, le jour, l’heure et le fuseau à Open-Meteo. Tu peux aussi saisir les conditions manuellement sans partager le lieu.
 
 **Refaire cette sortie** reprend le contexte et les priorités avec la date du jour et le réglage actif. **Réutiliser le réglage testé** reprend les valeurs de la fiche après vérification et crée une version si elles diffèrent. Le vélo ne se règle pas automatiquement.
 
@@ -82,4 +86,3 @@ La table de départ de la fourche est issue du [manuel FOX 36/38 2025](https://t
 - `app.js` gère le parcours, `engine.js` les versions, profils et hypothèses, `radar.js` le graphique SVG, `store.js` le stockage, `style.css` et `ride.css` l’interface et l’impression. Après modification des fichiers, change la clé de cache dans `sw.js` et ajoute tout nouveau fichier à sa liste.
 - Pour tester en local, exécute `python3 -m http.server 8080` à la racine et visite [le site local](http://localhost:8080/gravity/). Les modules JavaScript demandent un serveur HTTP. Pour le cache hors connexion, utilise HTTPS ou localhost et visite d’abord le site en ligne.
 - Avec Node.js 22.14 ou ultérieur, lance `node test.mjs` depuis la racine. Les tests couvrent les cycles guidés, les répartitions de points, le radar, les pneus, les références et les imports. Sur téléphone, vérifie aussi la réouverture hors ligne et l’installation sur l’écran d’accueil avant de partir.
-
