@@ -1,4 +1,4 @@
-# MTB Setup Lab · Gravity 0.9.0
+# MTB Setup Lab · Gravity 0.10.0
 
 [Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
 

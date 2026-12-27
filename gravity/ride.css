@@ -152,3 +152,15 @@ details,#garage{scroll-margin-top:85px}
 @media(max-width:430px){.readings .counter{width:160px}.readings .square{width:42px}.readings .setting>b{font-size:.85rem}.readings .counter input{width:45px}.readings .counter label{gap:0}}
 @media(max-width:355px){.readings .counter{width:100%}}
 
+
+.cockpit{margin:0 0 16px}.cockpit h3{margin:0;font-size:1.04rem}.cockpit .bikeName{display:block;color:#54647d;font-size:.88rem;margin:5px 0 12px;overflow-wrap:anywhere}
+.quickGrid{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:4px;align-items:center;font-size:.86rem;font-variant-numeric:tabular-nums;margin:10px 0}
+.quickGrid>*{min-width:0;text-align:center}.quickGrid>*:nth-child(3n+1){text-align:left;overflow-wrap:anywhere;font-weight:600}.quickGrid b{font-size:.8rem}
+.quickGrid .quickValue{background:#edf3ff;color:#1547bd;font-size:.9rem;font-weight:700;min-height:44px;width:100%;margin:0;padding:4px 1px;border-radius:9px;border:1px solid #dfe9fd}
+.quickGrid .empty{color:#526780;background:#f6f8fb;border-style:dashed}.quickGrid .quickValue:active{background:#d6e5ff}
+.cockpit>small{display:block;line-height:1.45}.located{background:#edf4ff;outline:2px solid #2563eb;border-radius:9px}
+.abcKey{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:6px 9px;margin:12px 0 16px;font-size:.89rem}
+.abcKey b{background:#edf3ff;color:#164ac8;border-radius:7px;line-height:26px;text-align:center}
+.abcKey b:last-of-type{background:#205add;color:white}
+@media(max-width:370px){.quickGrid{font-size:.77rem}.quickGrid .quickValue{font-size:.8rem}.cockpit h3{font-size:.94rem}}
+

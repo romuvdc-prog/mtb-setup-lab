@@ -1,8 +1,8 @@
-import {switchBike,fleet} from './store.js?build=0901'
-import {diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=0901'
+import {switchBike,fleet} from './store.js?build=1001'
+import {diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1001'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=0901'
-import {load,save,convert,legacyRead,initial} from './store.js?build=0901'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1001'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1001'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -68,7 +68,7 @@ function render(){
  <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
  ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user')}`
  main.innerHTML=({ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
- $('footer').innerHTML=`<small>Gravity 0.9.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}</small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>Gravity 0.10.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}</small>${btn('backup','Sauvegarde','link','downfile')}`
 }
 const steps=['Vélo','Sortie','Base','Ressenti','Bilan']
 function progress(n){
@@ -114,6 +114,7 @@ function garage(){
  <small>${esc([p.weight&&p.weight+' kg équipé',p.height&&p.height+' cm',p.level,p.practice].filter(Boolean).join(' · ')||'Compléter mon profil')}</small></section>
  <section class="panel bikes"><h3>${icon('bike')} Mes vélos</h3>
  ${fleet(d).map((b,j)=>btn(j?'bike:'+b.id:'active-bike',esc(b.name)+(j?'':' · Actif'),j?'soft':'picked',j?'bike':'check')).join('')}</section>
+ <section class="panel">${cockpit(d.B)}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>
  <form id="garage" class="panel">${text(g,'bike','Nom du vélo actif')}
  <h3>${icon('tune')} Partie cycle</h3>
  <details name="tech"><summary>Fourche</summary>${text(g,'fork','Modèle de fourche')}
@@ -150,9 +151,12 @@ function abc(set,after=null,a=references(d.garage,d.profile,set),g=d.garage){
  const sag=range&&+stroke>0?' · SAG '+range.map(v=>Number((v*stroke/100).toFixed(1)).toLocaleString('fr-FR')).join('–')+' mm':''
  return `<tr><th class="sub" colspan="${after?4:3}">${parts[s]} · ${esc(set[s].model||'à renseigner')}${esc(sag)}${a[s]?.source?' · '+esc(a[s].source):''}</th></tr>${lines}`
  }).join('')
- return `<div class="abc"><h3>A · Constructeur &nbsp; B · Relevé${after?' &nbsp; C · Essai':''}</h3>
+ return `<div class="abc"><h3>Comparatif des réglages</h3>
+ <div class="abcKey"><b>A</b><span>Valeur théorique constructeur</span>
+ <b>B</b><span>Réglage actuel au départ de l’essai</span>
+ <b>C</b><span>Proposition d’amélioration${after?'':' · après ton ressenti'}</span></div>
  <table><thead><tr><th>Réglage</th><th>A</th><th>B</th>${after?'<th>C</th>':''}</tr></thead><tbody>${table}</tbody></table>
- <p class="fine">A donne des points de départ. Un tiret indique une valeur inconnue. ${after?'En bleu, le réglage modifié et, en cas de changement de pression, le SAG à remesurer.':''}</p>
+ <p class="fine">A est un repère à vérifier sur ton vélo. Un tiret indique une valeur inconnue. ${after?'En bleu, le réglage modifié et, en cas de changement de pression, le SAG à remesurer.':''}</p>
  ${!a.front.pressure?'<p class="fine">Pour la 38, renseigne le modèle, la variante et l’année 2025 dans Mon garage, puis le poids équipé.</p>':''}
  ${!a.rear.sag&&set.rear.model==='FOX Float X Factory'?'<p class="fine">Confirme le millésime de ton Float X dans Mon garage. La référence disponible concerne le modèle 2025.</p>':''}
  ${a.rear.pressure?'<p class="fine">Float X · poids équipé converti en livres comme approximation initiale en psi. Affine au SAG, levier ouvert.</p>':''}
@@ -173,7 +177,7 @@ function explanation(a){
 function backup(){
  modal('Sauvegarde',`<p>Gravity conserve tes données sur cet appareil, dans ce navigateur. Un changement de site ou de navigateur nécessite un transfert JSON.</p>
  ${btn('export','Exporter en JSON','primary','downfile')}
- <label>Importer une sauvegarde Gravity 0.5 à 0.9<input id="import" type="file" accept=".json,application/json"></label>
+ <label>Importer une sauvegarde Gravity 0.5 à 0.10<input id="import" type="file" accept=".json,application/json"></label>
  <details><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
 }
 function download(){
@@ -182,8 +186,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=0901'
-import {radar} from './radar.js?build=0901'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1001'
+import {radar} from './radar.js?build=1001'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -268,6 +272,26 @@ function start(){
  ${next('Voir la base '+esc(c.type),2)}</section>
  <aside>${active(w.set)}</aside></div>`
 }
+// The three views use the same keys, units and links to the existing editor.
+function cockpit(set){
+ const draft=changes(d.B,set).length>0
+ const cell=(s,k)=>{
+   if(!keys(s).includes(k))return '<span aria-label="Non applicable">·</span>'
+   const v=set[s][k]
+   const value=known(v)?(fields[k][1]==='clics'?String(+v):unit(k,v)):'—'
+   const label=parts[s]+' · '+fieldName(s,k)+' · '+(known(v)?unit(k,v):'À relever')
+   return btn('locate:'+s+':'+k,value,'quickValue'+(known(v)?'':' empty'),'','aria-label="'+esc(label)+'"')
+ }
+ const lines=[['Suspension','pressure'],['SAG','sag'],['Rebond BV','lsr'],['Rebond HV','hsr'],['Compression BV','lsc'],['Compression HV','hsc'],['Pneus','bar']]
+ return `<section class="cockpit">
+ ${row('<h3>'+icon('tune')+' '+(draft?'Brouillon':'B · Réglage actuel')+'</h3>',badge(d.versions.length))}
+ <b class="bikeName">${esc(d.garage.bike)}</b>
+ <div class="quickGrid"><small>Pressions et clics</small><b>Avant</b><b>Arrière</b>
+ ${lines.map(([label,k])=>`<span>${label}</span>${cell(k==='bar'?'tf':'front',k)}${cell(k==='bar'?'tr':'rear',k)}`).join('')}</div>
+ <small>Touche une valeur pour la modifier. Clics depuis fermé, sans forcer. BV / HV = basse / haute vitesse. Le rebond arrière est unique.</small>
+ ${draft&&page==='ride'?btn('reset-base','Reprendre le réglage actuel','soft','undo'):''}
+ </section>`
+}
 function active(set){
  return `<section class="panel">${row('<h3>'+icon('tune')+' Mon montage</h3>',changes(d.B,set).length?'<span class="badge">Brouillon</span>':badge(d.versions.length))}
  ${Object.keys(parts).map(s=>`<div class="equipt"><span class="glyph">${part(s)}</span><div class="grow"><small>${parts[s]}</small><b>${esc(set[s].model||'À préciser')}</b>${s.startsWith('t')?'':'<small>SAG · '+unit('sag',set[s].sag)+'</small>'}</div><b class="measure">${unit(s.startsWith('t')?'bar':'pressure',set[s][s.startsWith('t')?'bar':'pressure'])}</b></div>`).join('')}</section>`
@@ -287,7 +311,7 @@ function equipment(set,s){
   return `<div class="setting"><div><b>${fieldName(s,k)}</b> ${btn('help:'+k+':'+s,'','mini','help','aria-label="Aide '+fieldName(s,k)+'"')}<small>${fields[k][1]==='clics'?k.toUpperCase()+' · depuis fermé':k==='bar'?'À froid':k==='sag'?'Équipé':k==='pressure'?'À la pompe':''}</small></div>
   ${counter(s+'-'+k,v[k],lo,hi,fields[k][1],parts[s]+' '+fieldName(s,k))}</div>`
  }
- return `<details class="component" name="equipment" data-component="${s}" ${s===side?'open':''}><summary><span>${part(s)}${parts[s]}</span><b data-summary="${s}">${unit(s.startsWith('t')?'bar':'pressure',v[s.startsWith('t')?'bar':'pressure'])}</b>${icon('down')}</summary>
+ return `<details class="component" name="equipment" data-component="${s}" ${page==='settings'&&s===side?'open':''}><summary><span>${part(s)}${parts[s]}</span><b data-summary="${s}">${unit(s.startsWith('t')?'bar':'pressure',v[s.startsWith('t')?'bar':'pressure'])}</b>${icon('down')}</summary>
  ${keys(s).filter(k=>!['pressure','sag'].includes(k)).map(field).join('')}</details>`
 }
 function sagHint(set,s){
@@ -310,19 +334,19 @@ function essentials(set){
 }
 function hardware(){
  return `${hero()}<div class="layout"><section class="panel journey">${progress(0)}
- <h2>Mon réglage actuel</h2>${essentials(w.set)}
+ <div id="cockpit">${cockpit(w.set)}</div>${next("Choisir ma sortie",1)}<h3>Relevé de départ</h3>${essentials(w.set)}
  <details><summary>Molettes, modèles et pneus</summary>${Object.keys(parts).map(s=>equipment(w.set,s)).join('')}</details>
- ${next('Choisir ma sortie',1)}
+ 
  ${terrainCards()}</section>
  <aside><div id="bike-now">${active(w.set)}</div><section class="tip"><h3>Un changement à la fois</h3><p>Pars du relevé de ton vélo, essaie une base adaptée à ta sortie et décris tes sensations pour ajuster un seul réglage.</p></section></aside></div>`
 }
 function settings(){
  const a=baseline(d.garage,d.profile)
  return `<div class="head"><h1>Mes réglages</h1>${badge(d.versions.length)}</div><div class="layout"><section class="panel">
- ${d.pending?`<h3>Un essai est en cours</h3><p>Termine-le avant de modifier ton relevé.</p>${btn('go:ride','Reprendre l’essai','primary')}${summaryTable(d.B)}`:`<h2>Relevé actuel</h2><p>Note les valeurs lues sur ton vélo. Chaque enregistrement crée une version.</p>
+ ${d.pending?`<h3>Un essai est en cours</h3><p>Termine-le avant de modifier ton relevé.</p>${btn('go:ride','Reprendre l’essai','primary')}${summaryTable(d.B)}`:`<div id="cockpit">${cockpit(editor)}</div><p>Note les valeurs lues sur ton vélo. Chaque enregistrement crée une version.</p>
  ${essentials(editor)}${Object.keys(parts).map(s=>equipment(editor,s)).join('')}
  <details><summary>Comparer A et B</summary><div id="ab">${abc(editor)}</div></details>
- <div class="savebar">${btn('save-edit','Enregistrer une version','primary','save')}</div>`}</section><aside>${active(d.B)}<section class="panel"><h3>${icon('book')} Repères FOX</h3>
+ <div class="savebar">${btn('save-edit','Enregistrer une version','primary','save')}</div>`}</section><aside><div id="bike-now">${active(editor)}</div><section class="panel"><h3>${icon('book')} Repères FOX</h3>
  ${a?`<p>FOX 38 · ${esc(a.variant)} · ${esc(a.weight)} kg. Base indicative, à vérifier par mesure du SAG.</p>${summaryTable({front:{...a,sag:undefined}})}<p>SAG de 15 à 20 %. Sur 160 mm, cela correspond à 24 à 32 mm.</p>`:`<p>Renseigne ton poids et la variante 2025 de la FOX 38 GRIP X2 pour obtenir une référence avant.</p>${btn('go:bike','Vérifier mon vélo','soft','bike')}`}
  ${foxLink()}<p>À l’arrière, le SAG se mesure sur la course de la tige. Les ${esc(d.garage.rearTravel)} mm déclarés à la roue ne donnent pas cette course.</p>${foxLink('rear')}</section></aside></div>`
 }
@@ -631,6 +655,7 @@ function refreshValues(s){
  if(summary)summary.textContent=unit(key,set[s][key])
  if($('#hint-'+s))$('#hint-'+s).innerHTML=sagHint(set,s)
  if($('#sag-advice'))$('#sag-advice').innerHTML=advice()
+ if($('#cockpit'))$('#cockpit').innerHTML=cockpit(set)
  if($('#ab'))$('#ab').innerHTML=abc(set)
  if($('#bike-now'))$('#bike-now').innerHTML=active(set)
  if($('#action-plan'))$('#action-plan').innerHTML=actionPlan()
@@ -667,7 +692,23 @@ document.addEventListener('click',async e=>{
  const n=+arg
  if(action==='close')dialog.close()
  if(action==='bike')await openBike(n)
- if(action==='active-bike')$('#garage').scrollIntoView({block:'start'})
+ if(action==='active-bike')$('.cockpit').scrollIntoView({block:'center'})
+ if(action==='reset-base')modal('Reprendre le réglage actuel ?',`<p>Seules les valeurs de départ de la sortie seront remplacées. Le lieu, la météo et la pratique restent inchangés.</p>${btn('reset-confirm','Reprendre B','primary','undo')}`)
+ if(action==='reset-confirm'){dialog.close();w.set=copy(d.B);w.next=null;w.rated=false;w.current=neutral();refresh(true)}
+ if(action==='locate'){
+    if(block())return
+    if(page==='bike'){
+      navigate('settings')
+      if(page!=='settings')return
+    }
+    const input=$('[data-key="'+arg+'-'+dir+'"]')
+    if(!input)return
+    for(let node=input.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true
+    const target=input.closest('.setting')
+    target.classList.add('located')
+    requestAnimationFrame(()=>{target.scrollIntoView({block:'center'});input.focus({preventScroll:true});input.select()})
+    setTimeout(()=>target.classList.remove('located'),2200)
+ }
  if(action==='new-bike'&&!block()){
    if(dirty)return toast('Enregistre tes modifications avant de changer de vélo.')
    modal('Ajouter un vélo',`<label>Nom du vélo<input id="newName" maxlength="80" placeholder="Marque et modèle"></label><p>Tu gardes ton profil. Les composants et les réglages de ce vélo seront vides.</p>${btn('create-bike','Créer et sélectionner','primary','check')}`)
@@ -937,5 +978,5 @@ document.addEventListener('submit',async e=>{
 
 try{d=await load()}catch{tmp=true;$('#alert').textContent='Stockage indisponible. Mode temporaire, pense à exporter tes données.'}
 recover();render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=0901',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1001',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 

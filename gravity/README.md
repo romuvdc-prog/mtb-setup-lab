@@ -1,4 +1,4 @@
-# MTB Setup Lab · Gravity 0.9.0
+# MTB Setup Lab · Gravity 0.10.0
 
 [Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html)
 
@@ -17,6 +17,9 @@ Le bouton supérieur droit ouvre ou ferme ton profil. Indique ton poids équipé
 **Mon garage** réunit le profil commun et les vélos. Chaque vélo possède son montage, ses versions, ses essais et ses préréglages par discipline. Un nouveau vélo commence sans composant prérempli. Termine l’essai engagé avant de changer de vélo. La configuration des modes moteur est prévue ultérieurement.
 
 ## Comparer A, B et C
+ 
+Dans Mon garage, Réglages et Sortie, le même tableau affiche les pressions, le SAG et les clics du vélo actif. Touche une valeur pour ouvrir le champ correspondant. Un tiret signifie « à relever », un point indique un réglage absent de ce montage. Dans Sortie, tu peux reprendre B sans perdre le lieu ou la météo.
+
 
 - **A** donne les repères fabricant disponibles. Confirme les variantes dans le garage. Pour le Float X Factory 2025, la masse équipée convertie en livres sert d’approximation initiale en psi, à ajuster en fonction du SAG. Le conseil de pression d’un pneu demande un modèle, une valeur et sa source. Vérifie que le poids et le montage correspondent toujours.
 - **B** est ton relevé sur le vélo actif. À l’étape Base, tu peux mémoriser B et les priorités pour une pratique. Lors d’une autre sortie, reprends ce préréglage à l’étape Base après avoir vérifié la concordance du matériel.
