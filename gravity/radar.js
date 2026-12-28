@@ -1,5 +1,5 @@
-import {axes,weighted} from './engine.js?build=1401'
-const color=['#215ede','#db641b','#068369']
+import {axes,weighted} from './engine.js?build=1402'
+const color=['#185c46','#db641b','#068369']
 const fmt=n=>n.toFixed(2).replace('.',',')
 const labels=[[188,16],[296,81],[296,211],[188,276],[80,211],[80,81]]
 export function radar(points,current,proposed,actual,rated=true){
@@ -15,8 +15,8 @@ export function radar(points,current,proposed,actual,rated=true){
  const title=compare?'Comparaison des sensations sur 10':'Répartition des 100 points'
  return `<div class="radar">
  <svg viewBox="0 0 376 292" role="img" aria-label="${title}">
- ${[5,4,3,2,1].map(n=>`<polygon points="${polygon(Array(6).fill(max*n/5))}" fill="${n%2?'#f5f8fe':'#fff'}" stroke="#cfdaed"/>`).join('')}
- ${axes.map((name,i)=>`<path d="M188 142 L${pos(i,max).join(' ')}" stroke="#d3dded"/><text x="${labels[i][0]}" y="${labels[i][1]}" text-anchor="${i===0||i===3?'middle':i<3?'start':'end'}">${name}</text><text class="amount" x="${labels[i][0]}" y="${labels[i][1]+15}" text-anchor="${i===0||i===3?'middle':i<3?'start':'end'}">${points[i]} pts</text>`).join('')}
+ ${[5,4,3,2,1].map(n=>`<polygon points="${polygon(Array(6).fill(max*n/5))}" fill="${n%2?'#f6f7f2':'#fff'}" stroke="#dbe3d9"/>`).join('')}
+ ${axes.map((name,i)=>`<path d="M188 142 L${pos(i,max).join(' ')}" stroke="#dbe3d9"/><text x="${labels[i][0]}" y="${labels[i][1]}" text-anchor="${i===0||i===3?'middle':i<3?'start':'end'}">${name}</text><text class="amount" x="${labels[i][0]}" y="${labels[i][1]+15}" text-anchor="${i===0||i===3?'middle':i<3?'start':'end'}">${points[i]} pts</text>`).join('')}
  ${series.map((arr,j)=>arr?`<polygon points="${polygon(arr)}" fill="${color[j]}" fill-opacity="${compare?.08:.18}" stroke="${color[j]}" stroke-width="2.6" stroke-dasharray="${compare&&j===0?'5 3':'none'}" stroke-linejoin="round"/>
  ${arr.map((n,i)=>`<circle cx="${pos(i,n)[0]}" cy="${pos(i,n)[1]}" r="${j===0?4.3:3.1}" fill="${color[j]}" stroke="white" stroke-width="1"/>`).join('')}`:'').join('')}
  </svg>
