@@ -1,10 +1,9 @@
-# Gravity 0.14.0-rc.2 · Parcours de test
+# Gravity Alpine · 0.15.0-rc.1
 
-1. Sur un carnet neuf, choisis ton modèle. Avec un carnet existant, utilise Mon garage puis Mes vélos et Ajouter un vélo. Donne un nom distinct à ton second montage.
-2. Sur le Vala XX AXS RSV 2025, vérifie les cinq équipements. Remplace une pièce si besoin. Confirme ton poids équipé et ta pratique.
-3. Dans A, lis les repères disponibles. Si le ressort de la FOX 38 est inconnu, identifie-le avant de sélectionner une pression. Les repères FOX dépendent du poids ou du composant. La pratique est conservée pour la sortie.
-4. Dans C, prépare tes valeurs ou préremplis les champs libres. Compare A (constructeur), B (vélo) et C (brouillon) depuis Réglages ou Mon garage. Tout cocher et Tout décocher permettent une validation groupée. Confirme dans B uniquement les valeurs présentes sur le vélo. Le SAG reste à mesurer.
-5. Sélectionne le terrain puis recherche une ville. Choisis la commune pour charger la météo ou saisis les conditions manuellement. Note ton ressenti, puis enregistre la sortie. Tu peux modifier tes réglages après la sortie. Le relevé du départ reste dans la fiche.
-6. Retrouve la sortie dans Historique. Ouvre le journal pour comparer deux relevés enregistrés.
-
-Le carnet reste sur cet appareil. Exporte une sauvegarde JSON avant de changer de navigateur ou de remplacer ton carnet. La restauration remplace les données locales après confirmation.
+1. Choisis un modèle et vérifie les cinq pièces. Le Vala 2025 est proposé avec son montage de série. Remplace chaque pièce qui diffère, indique le poids équipé et choisis le ressort uniquement si tu connais la variante.
+2. Dans Garage, ouvre une suspension puis Fiche constructeur. Les valeurs personnelles se trouvent dans Préparation ou montage personnalisé.
+3. Dans Réglages, A regroupe les références disponibles, les cibles et les estimations. La pression du Float X est estimée au poids. Les pneus ne reçoivent pas de pression automatique.
+4. C sert à préparer le premier relevé puis les essais. Sur le vélo, vérifie les valeurs, mesure le SAG. Utilise Tout sélectionner ou coche uniquement les changements réalisés. Confirmer crée un seul relevé B. Les lignes non confirmées restent en préparation. Une nouvelle pression nécessite une nouvelle mesure du SAG.
+5. Le comparatif du Garage est en lecture seule. La mention Hors cible décrit un écart, sans établir de diagnostic.
+6. Prépare une sortie à partir de B. Choisis le terrain puis une commune pour charger la météo, ou saisis les conditions. Enregistre ton ressenti, consulte le bilan puis l’historique.
+7. Le carnet reste local. Exporte ta sauvegarde JSON avant de changer de navigateur ou de site. Une restauration remplace les données locales après confirmation. Les brouillons C sont propres au navigateur et au vélo, hors fichier de sauvegarde.

@@ -30,3 +30,14 @@ export async function synchroniser(){
  }catch{return cache?{...cache,mode:'en cache'}:null}
  finally{clearTimeout(timer)}
 }
+
+export function cachedEdition(){
+ try{return {...verifier(JSON.parse(localStorage.getItem(slot))),mode:'en cache'}}catch{return null}
+}
+export async function masterData(){
+ const r=await fetch(endpoint.replace('gravity_editions','gravity_catalog_beta'),{
+  headers:{apikey:publishable},credentials:'omit',referrerPolicy:'no-referrer',
+  cache:'no-store',signal:AbortSignal.timeout(6000)})
+ if(!r.ok)throw Error('Catalogue indisponible')
+ return (await r.json())[0]
+}

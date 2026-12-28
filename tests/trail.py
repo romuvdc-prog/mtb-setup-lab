@@ -1,0 +1,63 @@
+from playwright.sync_api import sync_playwright
+from urllib.parse import urlparse,parse_qs
+import sys,os
+W=int(sys.argv[1])
+with sync_playwright() as pw:
+ b=pw.webkit.launch() if os.getenv('WEBKIT') else pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+ c=b.new_context(viewport={'width':W,'height':640 if W==320 else 844},has_touch=True,is_mobile=True,locale='fr-FR',service_workers='block')
+ p=c.new_page();p.set_default_timeout(2500)
+ p.route("**/rest/v1/gravity_editions*",lambda route:route.abort())
+ def weather(r):
+  if W==320:return r.abort()
+  if 'geocoding' in r.request.url:return r.fulfill(json={'results':[dict(name='Paris',country='France',admin1='Île-de-France',latitude=48.8,longitude=2.3,elevation=42,timezone='Europe/Paris')]})
+  date=parse_qs(urlparse(r.request.url).query)['start_date'][0]
+  r.fulfill(json=dict(hourly=dict(temperature_2m=[12]*24,weather_code=[61]*24,time=[f'{date}T{i:02}:00' for i in range(24)])))
+ p.route('**/*.open-meteo.com/**',weather)
+ p.on('pageerror',lambda e: print(e))
+ def click(a):p.locator('[data-a="'+a+'"]:visible').first.tap()
+ p.goto('http://127.0.0.1:8281/beta/')
+ def snap(name):
+  p.wait_for_timeout(160)
+  assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),name
+  print(name,p.evaluate('document.documentElement.scrollWidth'),p.evaluate('Array.from(document.querySelectorAll("dialog,button,table,.bubble")).filter(e=>e.scrollWidth-e.clientWidth>3).map(e=>[e.tagName,e.className,e.scrollWidth,e.clientWidth])'))
+ snap('start'); click('model:vala-xx')
+ p.select_option('[name=rearTire]','dhr')
+ snap('build')
+ p.fill('[name=kg]','75')
+ p.click('#build .primary')
+ p.wait_for_selector('.base')
+ snap('refs')
+ click('variant');click('choose-variant:0')
+ p.wait_for_selector('dialog',state='hidden')
+ click('aider')
+ def plus(k):p.locator('[data-key="'+k+'"]').locator('../..').locator('[data-a="step:1"]').tap()
+ plus('front-pressure')
+ snap('reading')
+ click('benchmark');snap('ABC')
+ p.locator('dialog .infoDot').first.tap();snap('help')
+ click('close');click('go:bike');snap('garage')
+ click('benchmark');snap('garageABC');assert '90 psi' in p.inner_text('dialog')
+ click('close');click('go:settings')
+ click('save-edit');snap('check')
+ for n in (6,0,6):
+  click('bulk'); assert p.locator('.verification input:checked').count()==n
+ snap('bulk')
+ click('manual');p.wait_for_selector('dialog .bench');snap('saved');click('close')
+ snap('ride');click('stage:1');snap('terrain');click('terrain:4');snap('town')
+ p.fill('#place','Paris');p.press('#place','Enter')
+ if W!=320:
+  click('place:0');p.wait_for_selector('.skyResult');snap('auto');click('manual-weather')
+ else:p.wait_for_selector('#geo-status:has-text("indisponible")')
+ snap('manual')
+ p.locator('.forestWeather .infoDot').tap();snap('helptown')
+ click('pick:weather:0');click('pick:ground:0')
+ click('stage:2');click('all-good');p.select_option('[name=feel-rear]','9');click('review')
+ p.fill('#memo','Test sortie');click('tag:0');click('collect:edit')
+ p.wait_for_selector('.base')
+ plus('front-pressure');click('benchmark');snap('delta');click('close')
+ click('save-edit');click('bulk');click('manual');p.wait_for_selector('dialog .bench');click('close')
+ p.wait_for_selector('.report')
+ snap('done')
+ p.reload();click('go:log');snap('log');click('inspect:0')
+ assert 'Après la sortie' in p.inner_text('main')
+ print('OK')
