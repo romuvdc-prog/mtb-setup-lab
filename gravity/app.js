@@ -1,19 +1,19 @@
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1503'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1503'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1503'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1504'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1504'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1504'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1503'
-import {locations,conditions} from './weather.js?build=1503'
+import {lookup,seed,slots} from './catalog.js?build=1504'
+import {locations,conditions} from './weather.js?build=1504'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1503'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1503'
+import {switchBike,fleet} from './store.js?build=1504'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1504'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1503'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1503'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1504'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1504'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -348,8 +348,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1503'
-import {radar} from './radar.js?build=1503'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1504'
+import {radar} from './radar.js?build=1504'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -636,7 +636,7 @@ function values(set){
  return Object.keys(parts).map(s=>{
  const lines=keys(s).filter(k=>k!=='model'&&(known(set[s][k])||Array.isArray(set[s][k])||textKey(k)&&set[s][k]))
  if(!lines.length)return ''
- return `<h4>${parts[s]}${set[s].model?' · '+esc(set[s].model):''}</h4>`+lines.map(k=>row(esc(k==='sag'&&Array.isArray(set[s][k])?'SAG cible':fieldName(s,k)),'<b>'+esc(Array.isArray(set[s][k])?set[s][k].join('–')+' %':unit(k,set[s][k]))+'</b>')).join('')
+ return `<h4 class="partTitle">${parts[s]}${set[s].model?'<small>'+esc(set[s].model)+'</small>':''}</h4>`+lines.map(k=>row(esc(k==='sag'&&Array.isArray(set[s][k])?'SAG cible':fieldName(s,k)),'<b>'+esc(Array.isArray(set[s][k])?set[s][k].join('–')+' %':unit(k,set[s][k]))+'</b>')).join('')
  }).join('')
 }
 let config='C'
@@ -1363,7 +1363,7 @@ document.addEventListener('click',async e=>{
    if(!checkInputs())return
    const liste=changes(d.B,editor)
    if(!liste.length)return toast('Aucun changement à enregistrer.')
-   modal('Vérifier sur le vélo',`<div class="mass"><label><input id="bulk" data-a="bulk" type="checkbox">Tout sélectionner</label><b id="total" role="status">0/${liste.length}</b>${hint('Validation','Confirme seulement les changements effectués. Mesure à nouveau le SAG après un changement de pression.')}</div>
+   modal('Vérifier sur le vélo',`<p class="sheetHint">Coche uniquement les réglages appliqués sur ton vélo.</p><div class="mass"><label><input id="bulk" data-a="bulk" type="checkbox">Tout sélectionner</label><b id="total" role="status">0/${liste.length}</b>${hint('Validation','Confirme seulement les changements effectués. Mesure à nouveau le SAG après un changement de pression.')}</div>
    <div class="verifyList">${liste.map(({s,k,from,to},i)=>`<label class="verification"><input type="checkbox" value="${i}"><span>${parts[s]} · ${fieldName(s,k)}</span><b>${unit(k,from)==='—'?'':esc(unit(k,from))+' → '}${esc(unit(k,to))}</b></label>`).join('')}
    <label>Nom facultatif<input id="reason" placeholder="Relevé manuel" maxlength="64"></label></div>
    <div class="confirmBar">${btn('manual','Confirmer la sélection','primary','save','disabled')}</div>`)
@@ -1638,7 +1638,7 @@ if(!d.rev&&!d.versions.length&&!d.rides.length&&!stage&&!d.pending)page='guide'
 else if(!d.pending&&!stage&&t===null)page='bike'
 
 render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1503',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1504',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 
 
 // La première peinture, les relevés et IndexedDB ne dépendent jamais du réseau.
