@@ -1,0 +1,54 @@
+name: Gravity Signature - recette pilote
+on:
+  push:
+    branches: [feat/gravity-signature-pilote]
+permissions:
+  contents: read
+jobs:
+  recette:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pilote
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 901016e920df11476301582e953a486f3df09073
+          path: avant
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Tests métier (avant)
+        id: metier_avant
+        working-directory: avant
+        continue-on-error: true
+        run: node test.mjs
+      - name: Tests métier (pilote)
+        id: metier_pilote
+        working-directory: pilote
+        continue-on-error: true
+        run: node test.mjs
+      - name: Installer Playwright (recette uniquement)
+        working-directory: pilote
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Captures et contrôles navigateur
+        working-directory: pilote
+        run: node tests/signature-browser.mjs ../avant . ../signature-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gravity-signature-avant-apres
+          path: signature-report/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Bilan des tests métier
+        if: always()
+        run: |
+          echo "Avant: ${{ steps.metier_avant.outcome }}"
+          echo "Pilote: ${{ steps.metier_pilote.outcome }}"
+          test "${{ steps.metier_pilote.outcome }}" = success

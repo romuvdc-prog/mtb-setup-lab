@@ -648,14 +648,14 @@ function cards(set,mode){
   const value=target?v.join('–')+' %':unit(k,v)
   const type=ref?(target?'Cible constructeur':value==='—'?'Indisponible':s==='rear'&&k==='pressure'?'Estimation au poids':'Préconisation FOX'):''
   const changed=mode==='C'&&value!==unit(k,d.B[s][k])
-  return `<div class="${changed?'delta':''}"><small>${label}</small><strong>${k==='pressure'?esc(value.replace(' psi','')):esc(value)}</strong>${k==='pressure'&&known(v)?'<small>psi</small>':''}${type?'<small>'+type+'</small>':changed?'<small>B · '+esc(unit(k,d.B[s][k]))+'</small>':''}</div>`
+  return `<div class="${changed?'delta':''}"><small>${label}</small><span class="signatureReading"><strong>${k==='pressure'?esc(value.replace(' psi','')):esc(value)}</strong>${k==='pressure'&&known(v)?'<small class="signatureUnit">psi</small>':''}</span>${type?'<small class="signatureSource">'+type+'</small>':changed?'<small class="signatureSource">B · '+esc(unit(k,d.B[s][k]))+'</small>':''}</div>`
  }
  return ['front','rear'].map(s=>{
  const fork=s==='front',v=set[s]
  const clicks=(label,k)=>{
    const pair=fork?[k,k.replace('l','h')]:[k]
    const diff=mode==='C'&&pair.some(key=>unit(key,v[key])!==unit(key,d.B[s][key]))
-   return `<div class="${diff?'delta':''}"><small>${label}<br>${fork?'BV / HV':k==='lsc'?'BV':'&nbsp;'}</small><strong>${pair.map(key=>known(v[key])?esc(v[key]):'—').join(' / ')}</strong><small>clics</small></div>`
+   return `<div class="${diff?'delta':''}"><small>${label}<br>${fork?'BV / HV':k==='lsc'?'BV':'&nbsp;'}</small><span class="signatureReading"><strong>${pair.map(key=>known(v[key])?esc(v[key]):'—').join(' / ')}</strong><small class="signatureUnit">clics</small></span></div>`
  }
  const pic=fork?'fork':'shock'
  return `<section class="alpineCard"><div class="identity">${g[pic+'Ref']===(fork?'f38':'fx')?'<img alt="" src="./assets/'+pic+'.svg">':part(s)}<div><h3>${parts[s]}</h3><small>${esc(d.B[s].model||'Montage libre')}</small></div></div>
@@ -670,9 +670,9 @@ function settings(){
  if(d.pending)return `<section class="panel">${btn('go:ride','Reprendre l’essai','primary')}</section>`
  const g=d.garage,a=references(g,d.profile,d.B),edit=config==='C'
  const selectVariant=!g.variant&&baseline({...g,variant:'FLOAT'},d.profile)
- return `<div class="lean"><div class="head"><div><h1>${config==='B'?'Réglages réels':config==='A'?'Références':'Mon essai'}</h1><small>${esc(d.garage.bike)} · ${esc(d.profile.weight)} kg · ${esc(d.profile.practice)}</small></div>${btn('go:rider','Profil','link','user')}</div>
+ return `<div class="lean signatureSettings"><div class="head"><div><h1>${config==='B'?'Réglages réels':config==='A'?'Références':'Mon essai'}</h1><small>${esc(d.garage.bike)} · ${esc(d.profile.weight)} kg · ${esc(d.profile.practice)}</small></div>${btn('go:rider','Profil','link','user')}</div>
  <div class="segments">${['A · Référence','B · Mon vélo','C · Essai'].map(t=>btn('config:'+t[0],t,'choice','',`aria-pressed="${config===t[0]}"`)).join('')}</div>
- <div class="toolbar"><div class="base">${hint('Sources',esc(provenance())+'. Les pressions initiales du FLOAT X sont estimées en convertissant le poids équipé en livres. Un écart à la cible ne constitue pas un diagnostic. Clics en ouvrant depuis fermé. '+foxLink()+' '+foxLink('rear'))}</div>
+ <div class="toolbar"><div class="base signatureProvenance"><div><small>Sources et conventions</small><span>${esc(provenance())}</span></div>${hint('Sources',esc(provenance())+'. Les pressions initiales du FLOAT X sont estimées en convertissant le poids équipé en livres. Un écart à la cible ne constitue pas un diagnostic. Clics en ouvrant depuis fermé. '+foxLink()+' '+foxLink('rear'))}</div>
  ${compareAccess()}</div>
  ${selectVariant?btn('variant','Identifier le ressort FOX 38','soft','fork'):''}
  ${edit&&['front','rear'].some(s=>['pressure','lsr','hsr','lsc','hsc'].some(k=>known(a[s][k])&&!known(editor[s][k])))?btn('aider','Préremplir les champs libres','soft','down'):''}
