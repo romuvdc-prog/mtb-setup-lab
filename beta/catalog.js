@@ -12,11 +12,14 @@ export const seed={
  ['fsl','shock','fox','Float SL',2025,'Factory',null,null,null,null,'FOX Float SL Factory','https://tech.ridefox.com/bike/owners-manuals/2983/shock--2025-float-sl-and-float-x'],
  ['asg','tire','maxxis','Assegai',null,null,'3C MaxxGrip','DoubleDown',null,null,'Maxxis Assegai',null],
  ['dhr','tire','maxxis','Minion DHR II',null,null,'3C MaxxTerra','DoubleDown',null,null,'Maxxis Minion DHR II',null],
+ ['trail29','tire','schwalbe','Magic Mary',null,null,'Ultra Soft','Trail Radial',null,null,'Schwalbe Magic Mary 29 × 2,5',null],
+ ['grav27','tire','schwalbe','Magic Mary',null,null,'Soft','Gravity Radial',null,null,'Schwalbe Magic Mary 27,5 × 2,5',null],
+ ['bdu38','motor','bosch','Performance CX BDU38',null,null,null,null,null,null,'Bosch Performance CX BDU38',null],
  ['mary','tire','schwalbe','Magic Mary',null,null,'ADDIX Soft','Super Gravity',null,null,'Schwalbe Magic Mary',null],
  ['cx5','motor','bosch','Performance Line CX',null,null,null,null,'5',null,'Bosch CX Gen 5',null],
  ['cx4','motor','bosch','Performance Line CX',null,null,null,null,'4',null,'Bosch CX Gen 4',null]
  ],
- builds:[['vala-xx','fork','f38'],['vala-xx','shock','fx'],['vala-xx','motor','cx5']]
+ builds:[['vala-xx','fork','f38'],['vala-xx','shock','fx'],['vala-xx','motor','bdu38'],['vala-xx','frontTire','trail29'],['vala-xx','rearTire','grav27']]
 }
 export function lookup(c){
  const brands=Object.fromEntries(c.brands)
