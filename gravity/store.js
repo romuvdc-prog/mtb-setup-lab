@@ -1,5 +1,6 @@
-import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1300'
-const name='mtb-gravity-08'
+import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1302'
+const beta=globalThis.location?.pathname?.includes('/beta/')
+const name=beta?'mtb-gravity-beta-013':'mtb-gravity-08'
 const oldName='mtb-lab-v05'
 const defaults=()=>{const d={
  schema:3,rev:0,garage:{bike:'Santa Cruz Vala XX AXS RSV',fork:'FOX 38 Factory GRIP X2',forkYear:'2025',forkTravel:160,shock:'FOX Float X Factory',shockYear:'2025',rearTravel:163,motor:'Bosch CX Gen 5',torque:120},
@@ -77,6 +78,7 @@ export async function load(){
  db=await open(name)
  const current=await get(db)
  if(current)return current
+ if(beta)return defaults()
  for(const previous of ['mtb-gravity-07','mtb-gravity-06',oldName]){
  const old=await open(previous,true)
  if(old){
@@ -102,6 +104,7 @@ export function save(data){
  })
 }
 export function legacyRead(){
+ if(beta)return {}
  return Object.fromEntries(['mtb-setup-lab-v1','mtb-setup-lab-work-v1'].map(k=>[k,localStorage.getItem(k)]))
 }
 

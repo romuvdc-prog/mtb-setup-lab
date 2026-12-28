@@ -1,5 +1,6 @@
-# MTB Setup Lab · Gravity 0.13.0-rc.1
+# MTB Setup Lab · Gravity 0.13.0-rc.2
 
+[Garage mobile et environnement bêta](docs/LIV-013B.md)
 **Candidat en recette** · La page publique reste sur la version déployée jusqu’à validation. [Procédure et contrôles](docs/LIV-013.md).
 
 Dans Réglages, prépare les valeurs manquantes et vérifie chaque ligne sur le vélo. Confirme seulement les opérations effectuées. Historique conserve la version, ses écarts et son édition technique. Le catalogue FOX est téléchargé en lecture seule. Les carnets restent locaux.

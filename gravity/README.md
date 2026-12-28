@@ -1,4 +1,4 @@
-# MTB Setup Lab · Gravity 0.13.0-rc.1
+# MTB Setup Lab · Gravity 0.13.0-rc.2
 
 **Candidat en recette** · La page publique reste sur la version déployée jusqu’à validation. [Procédure et contrôles](../docs/LIV-013.md).
 
