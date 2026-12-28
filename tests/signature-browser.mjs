@@ -69,7 +69,7 @@ try{
     await page.locator('[data-a="go:home"]').click()
     await page.locator('.alpineHome').waitFor()
     await capture(page,label,w,'accueil',errors)
-    await page.locator('[data-a="go:settings"]').click()
+    await page.locator('header nav [data-a="go:settings"]').click()
     await page.locator('.segments').waitFor()
     const base=await page.locator('.alpineCard .metrics').allTextContents()
     await capture(page,label,w,'B',errors)
