@@ -1,0 +1,13 @@
+# LIV-SIGNATURE-PILOT — Gravity Signature
+Base main 901016e (Gravity 0.15.0, build 1504). Branche isolée, pas de fusion ni déploiement.
+## Périmètre
+Accueil, A/B/C et formulaire de suspension (C). Les styles historiques restent en place pour les autres écrans. Feuille signature.css chargée en dernier et activée uniquement lorsque le DOM affiche un écran pilote. Les changements app.js sont limités à quatre remplacements de gabarits d'affichage; aucun calcul, état, écouteur, action, clé de stockage ou donnée modifié.
+## Décisions
+- Paramètres PO définitifs: satin 8%, topo 9%, zoom 300%, bordure 5%, rayon 16px. Le fichier topo-crete-alpine-v3-01.svg reste inchangé.
+- Grille 2x2 par défaut; quatre colonnes si la largeur intérieure de carte atteint 520px. Commandes sur une colonne commune si 350px disponibles, sinon empilées avec compteur aligné à droite.
+- Barre de confirmation en flux normal (et non fixe), navigation mobile cohérente jusqu'à 820px. Enveloppe service worker spécifique au pilote pour inclure la feuille hors ligne; stockage et logique inchangés.
+- Origine locale isolée pour les essais, pas de données réelles. Prévisualisation: servir ce checkout (par ex. python3 -m http.server 8080), ouvrir /gravity/index.html. Ne pas utiliser une origine de production pour la recette.
+## Contrôles
+Audit statique: trois feuilles héritées; quatre remplacements de gabarits contrôlés uniques. SVG: 24 tracés fermés, alternance 0.85/0.85/0.85/2.1. La correspondance visuelle avec le modèle original, l'absence de croisement, le rendu et les régressions restent à contrôler. Aucune affirmation de recette réussie.
+## Recette à exécuter
+320, 375, 390, 430, 768, 1280 px; Accueil, A, B, C ouvert et modale. Comparer captures de la base et du pilote; vérifier navigation, pas de débordement/texte coupé, valeurs/unités, sources, contraste AA, cibles 44 px, safe areas iOS, conservation de B après abandon de C, confirmation sélective, rechargement et hors ligne. Tests métier du dépôt à exécuter. Ne pas fusionner avant validation graphique PO puis revue A4.
