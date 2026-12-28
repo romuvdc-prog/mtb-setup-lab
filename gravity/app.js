@@ -1,12 +1,19 @@
-import {lookup,seed,slots} from './catalog.js?build=1201'
-import {locations,conditions} from './weather.js?build=1201'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1503'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1503'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1503'
+const beta=location.pathname.includes('/beta/')
+let publication=cachedEdition()
+utiliser(publication)
+const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
+import {lookup,seed,slots} from './catalog.js?build=1503'
+import {locations,conditions} from './weather.js?build=1503'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
-let catalogData=lookup(seed),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1201'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1201'
+let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
+import {switchBike,fleet} from './store.js?build=1503'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1503'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1201'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1201'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1503'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1503'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -49,10 +56,12 @@ const foxLink=(s='front')=>`<a href="${s==='front'?source:foxShock}" target="_bl
 let d=initial(),page='ride',t=null,id=null,reading=null,editor,side='front',filter='all',terrainFilter='all',pair=[],busy=false,tmp=false,timer,selected=[],outcome='',memo='',restore
 function toast(text){
  const e=$('.toast');e.textContent=text;e.hidden=false
- clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,3200)
+ clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,1900)
 }
+for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,()=>{$('.toast').hidden=true},true)
 function modal(title,content){
  dialog.innerHTML=`<div class="row spread"><h2>${title}</h2>${btn('close','','plain','x','aria-label="Fermer"')}</div>${content}`
+ dialog.scrollTop=0
  if(!dialog.open)dialog.showModal()
 }
 async function commit(fn,message,after){
@@ -62,19 +71,97 @@ async function commit(fn,message,after){
   const fresh=copy(d);fn(fresh)
   if(!tmp)await save(fresh)
   d=fresh;dialog.close();after?.();render();window.scrollTo(0,0)
-  toast(tmp?'Mode temporaire. Exporte avant de fermer.':message)
+  if(tmp||message)toast(tmp?'Mode temporaire. Exporte avant de fermer.':message)
  }catch(e){modal('Action non enregistrée',`<p>${esc(e.message)}</p>${btn('export','Exporter la dernière sauvegarde')}`)}
  finally{busy=false}
 }
-function render(){
- const nav=[['ride','Sortie','trail'],['settings','Réglages','tune'],['log','Historique','history'],['bike','Mon garage','bike']]
- $('header .shell').innerHTML=`<button class="brand" data-a="go:home" aria-label="Accueil Gravity"><svg viewBox="0 0 43 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 29 13 4l8 13L30 1l13 28H32L28 18l-7 11-8-12-5 12z"/></svg>MTB<span>LAB</span><small>Gravity</small></button>
- <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
- ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user')}`
- main.innerHTML=({ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
- $('footer').innerHTML=`<small>Gravity 0.12.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+const hint=(label,content)=>`<span class="hint"><button type="button" class="infoDot" data-a="bubble" aria-label="Aide · ${esc(label)}" aria-expanded="false">i</button><span hidden class="bubble" role="note">${content}</span></span>`
+const titleHelp=(label,content)=>`<div class="helpHead"><h2>${label}</h2>${hint(label,content)}</div>`
+function helpBubbles(scope){
+ for(const el of scope.querySelectorAll('form p,.empty p,.journey>p,.installTip p,.axes .axis small,aside details>p')){
+  if(el.querySelector('button,input,select')||el.closest('.hint,.report')||el.classList.contains('note'))continue
+  const head=el.previousElementSibling
+  const label=head?.matches('h1,h2,h3,h4,b')?head.textContent.slice(0,40):'En savoir plus'
+  const html=hint(label,el.innerHTML)
+  if(head?.matches('h1,h2,h3,h4,b')){head.insertAdjacentHTML('beforeend',html);el.remove()}
+  else {
+    const target=el.closest('details')?.querySelector('summary')||el.closest('form')?.querySelector('h1')||scope.querySelector('.head h1')
+    if(target&&!target.querySelector('.hint')&&!el.querySelector('a')){target.insertAdjacentHTML('beforeend',html);el.remove()}
+    else el.outerHTML=html
+  }
+ }
 }
-const steps=['Vélo','Sortie','Ressenti','Conseil','Bilan']
+const localDrafts=new Map()
+const draftKey=()=>storeKey+'-edit-'+(d.bikeId||1)
+const draftBase=()=>JSON.stringify([d.garage,d.B])
+function staleDraft(){
+ try{
+  const v=JSON.parse(localStorage.getItem(draftKey()+'-stale'))
+  if(v?.base!==draftBase()&&Object.keys(parts).every(s=>v?.set?.[s]&&keys(s).every(k=>v.set[s][k]==null||valid(s,k,v.set[s][k]))))return v.set
+ }catch{}
+ return null
+}
+function savedDraft(){
+ const key=draftKey()
+ try{
+  const v=localDrafts.get(key)??JSON.parse(localStorage.getItem(key))
+  if(v?.set&&v.base!==draftBase()){
+    localStorage.setItem(key+'-stale',JSON.stringify(v))
+    toast('Montage ou relevé modifié · vérifie ton ancien essai dans C')
+  }
+  if(v?.base===draftBase()&&Object.keys(parts).every(s=>v.set[s]&&v.set[s].model===d.B[s].model&&keys(s).every(k=>v.set[s][k]==null||valid(s,k,v.set[s][k]))))return copy(v.set)
+ }catch{}
+ return copy(d.B)
+}
+function rememberDraft(){
+ const key=draftKey(),value=changes(d.B,editor).length?{base:draftBase(),set:copy(editor)}:null
+ localDrafts.set(key,value)
+ try{if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key)}catch{}
+ const label=document.querySelector('[data-draft-label]')
+ if(label)label.textContent=draftLabel(editor)
+}
+function draftLabel(set){
+ const count=changes(d.B,set).length
+ return count?count+' modification'+(count>1?'s':'')+' en cours':'Aucune modification en cours'
+}
+function currentDraft(){return page==='settings'&&editor?editor:savedDraft()}
+function compareAccess(){
+ const label=draftLabel(currentDraft())
+ return btn('benchmark',`<span class="markABC">A B C</span><span>Comparatif<small data-draft-label>${label}</small></span>${icon('next')}`,'benchLink')
+}
+function benchmark(){
+ const b=d.B,a=references(d.garage,d.profile,b),c=currentDraft()
+ const display=(k,x)=>Array.isArray(x)?x.join('–')+' %':unit(k,x)
+ const rows=Object.keys(parts).map(s=>{
+ const body=keys(s).filter(k=>k!=='model').map(k=>{
+   const av=s.startsWith('t')?null:a[s][k]
+   const list=[av,b[s][k],c?.[s][k]].map(x=>display(k,x))
+   if(list.every(x=>x==='—'))return ''
+   const name=({lsr:s==='rear'?'Rebond':'Rebond BV',hsr:'Rebond HV',lsc:'Comp. BV',hsc:'Comp. HV',sag:'SAG'})[k]||fieldName(s,k)
+   return `<tr><th scope="row">${name}</th>${list.map((x,i)=>{
+     const out=i&&Array.isArray(av)&&known([a,b,c][i][s][k])&&([a,b,c][i][s][k]<av[0]||[a,b,c][i][s][k]>av[1])
+     return `<td class="${x==='—'?'unknown':i===2&&x!==list[1]?'changed':''}">${esc(x)}${out?'<small>Hors cible</small>':''}${!i&&s==='rear'&&k==='pressure'&&x!=='—'?'<small>Estimation</small>':''}</td>`
+   }).join('')}</tr>`
+ }).join('')
+ return body?`<tbody><tr><th colspan="4">${parts[s]} <small>${esc(b[s].model)}</small></th></tr>${body}</tbody>`:''
+ }).join('')
+ modal('Comparatif A · B · C',`<div class="legendABC">A · Référence &nbsp; B · Vélo &nbsp; C · En cours ${hint('Comparatif','A reprend les repères disponibles pour le montage et le poids. Le SAG de A est une cible. B contient les relevés confirmés. C reprend B avec les modifications en cours. Seules les lignes validées passent dans B. Le brouillon reste sur cet appareil jusqu’au changement du montage ou du réglage de référence. Un tiret indique une valeur inconnue. BV et HV signifient basse et haute vitesse.')}</div>
+ <small>${draftLabel(c)}</small>
+ ${rows?`<table class="bench"><thead><tr><th>Réglage</th><th>A</th><th>B</th><th>C</th></tr></thead>${rows}</table>`:'<p>Aucune valeur disponible.</p>'}
+ ${page==='settings'&&changes(b,c).length?btn('save-edit','Vérifier sur le vélo','primary','check'):''}`)
+}
+function render(){
+ const nav=[['ride','Sortie','trail'],['settings','Réglages','tune'],['log','Historique','history'],['bike','Garage','bike']]
+ $('header .shell').innerHTML=`<button class="brand" data-a="go:home" aria-label="Accueil Gravity"><svg viewBox="0 0 43 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 29 13 4l8 13L30 1l13 28H32L28 18l-7 11-8-12-5 12z"/></svg>MTB LAB<small>Gravity</small></button>
+ <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
+ ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user','aria-label="Profil du pilote"')}`
+ main.innerHTML=({guide,ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
+ helpBubbles(main)
+ document.body.classList.toggle('choosing',page==='guide')
+ if($('#build'))updateBuild($('#build'))
+ $('footer').innerHTML=`<small>${beta?'Bêta · ':''}Gravity 0.15.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+}
+const steps=['Vélo','Sortie','Ressenti','Bilan']
 function progress(n){
  return `<ol class="progress">${steps.map((x,j)=>`<li class="${j===n?'here':j<n?'done':''}" ${j===n?'aria-current="step"':''}>${j<n?btn('jump:'+j,'<span>'+icon('check')+'</span>'+x,'crumb'):'<span>'+(j+1)+'</span>'+x}</li>`).join('')}</ol>`
 }
@@ -82,10 +169,30 @@ function hero(){
  const g=d.garage
  return `<div class="hero ${g.bike.toLowerCase().includes('vala')?'':'otherBike'}"><div><div class="eyebrow">${icon('bike')} MON VÉLO</div>
  <h1>${esc(g.bike)}</h1>
- <div class="spec"><span>${icon('bolt')}${esc(g.motor||'Assistance non renseignée')}${g.torque?' · '+esc(g.torque)+' Nm':''}</span><span>${icon('fork')}${esc(g.forkTravel||'—')} mm AV</span><span>${icon('shock')}${esc(g.rearTravel||'—')} mm AR</span></div></div></div>`
+ <div class="spec">${g.motor?`<span>${icon('bolt')}${esc(g.motor)}${g.torque?' · '+esc(g.torque)+' Nm':''}</span>`:''}${known(g.forkTravel)?`<span>${icon('fork')}${esc(g.forkTravel)} mm AV</span>`:''}${known(g.rearTravel)?`<span>${icon('shock')}${esc(g.rearTravel)} mm AR</span>`:''}</div></div></div>`
 }
 function select(k,label,v,opts){
  return `<label>${label}<select name="${k}">${opts.map(([key,x])=>`<option value="${esc(key)}" ${String(key)===String(v)?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
+}
+let piece=null
+function sheetData(id){
+ const p=tech(id)
+ if(!p)return '<small>Fiche technique non documentée</small>'
+ const labels={travel:id==='fx'?'Course':'Débattement',length:'Entraxe',max:'Pression maximale',min:'Pression minimale',lever:'Levier',spacers:'Cales max.',lsr:'Rebond BV',hsr:'Rebond HV',lsc:'Compression BV',hsc:'Compression HV',width:'Section'}
+ const sources=new Map([[p.source,'Montage constructeur']])
+ const line=(name,v)=>row(esc(name),'<b>'+esc(v)+'</b>')
+ const lines=Object.entries(p.facts).map(([k,f])=>{
+   sources.set(f.source,f.doc)
+   return line(labels[k],k==='lever'?f.scope:f.value+' '+f.unit+(f.unit==='clic'||f.unit==='cale'?'s':''))+(k==='spacers'?'<small>'+esc(f.scope)+'</small>':'')
+ }).join('')
+ return `<details class="datasheet"><summary>Fiche constructeur · ${esc(p.brand)}</summary>
+ <small>Catalogue ${revision()} · ${techStatus} · Série</small>
+ ${line('Modèle',p.model)}${line('Version',p.variant)}
+ ${id==='f38'?line('Cartouche','GRIP X2'):''}
+ ${['f38','fx'].includes(id)?line('Ressort','Air')+line('Pression minimale','Non documentée'):''}
+ ${lines}${id==='fx'?line('Cales compatibles','À confirmer'):''}
+ ${p.facts.lsr?'<small>Clics en ouvrant depuis fermé · vérifier les butées OEM</small>':''}
+ ${[...sources].map(([url,title])=>'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(title)+'</a>').join(' · ')}</details>`
 }
 function garage(){
  const g=d.garage,p=d.profile
@@ -112,53 +219,86 @@ function garage(){
  ${text(p,'expectations','Notes personnelles')}</details>
  <button class="primary" type="submit">${icon('check')}Enregistrer mon profil</button>${btn('go:ride','Retour à la sortie','link','back')}</form>`
  const pressureLimits=s=>`<div class="filters">${['Min','Max'].map(k=>text(g,s+k,k+' ('+(s.startsWith('t')?'bar':'psi')+')','number',s.startsWith('t')?'min="0.01" max="8" step="0.01"':'min="1" max="'+(s==='front'?140:350)+'" step="0.1"')).join('')}</div>`
- const pickPart=k=>select('g.'+k+'Ref','Catalogue',g[k+'Ref'],[['','Autre équipement'],...catalogData.parts.filter(x=>x.kind===slots[k]).map(x=>[x.id,[x.label,x.year,x.compound,x.casing].filter(Boolean).join(' · ')])])
+ const selectedPart=k=>g[k+'Ref']||catalogData.parts.find(x=>x.kind===slots[k]&&x.label===g[k]&&x.year&&String(x.year)===String(g[k+'Year']))?.id
+ const pickPart=k=>{
+   const items=catalogData.parts.filter(x=>x.kind===slots[k])
+   const ref=selectedPart(k)
+   return select('g.'+k+'Ref','Modèle',ref,[['','Saisie personnalisée'],...items.map(x=>[x.id,[x.label,x.year,x.compound,x.casing].filter(Boolean).join(' · ')])])
+ }
  const specs=k=>`<div class="filters">${text(g,k+'Brand','Marque')+text(g,k+'Model','Modèle')+(slots[k]==='tire'?text(g,k+'Compound','Gomme')+text(g,k+'Casing','Carcasse'):k==='motor'?text(g,'motorGeneration','Génération'):text(g,k+'Edition','Version'))}</div>`
- const tire=(s,k,label)=>`<h4>${label}</h4>${pickPart(k)+text(g,k,'Nom affiché')+specs(k)}
- ${text(g,s+'Bar','Pression conseillée (bar)','number','min="0.01" max="8" step="0.01"')}
- ${text(g,s+'Source','Source du conseil (guide, calculateur…)')}${pressureLimits(s)}`
- return `<div class="head"><h1>Mon garage</h1>${btn('new-bike','Ajouter un vélo','soft','plus')}</div>
- <div class="layout"><div><section class="panel riderCard">${row('<h3>'+icon('user')+' '+esc(p.name||'Profil du rider')+'</h3>',btn('go:rider','Modifier','link','next'))}
- <small>${esc([p.weight&&p.weight+' kg équipé',p.height&&p.height+' cm',p.level,p.practice].filter(Boolean).join(' · ')||'Compléter mon profil')}</small></section>
- <section class="panel bikes"><h3>${icon('bike')} Mes vélos</h3>
- ${fleet(d).map((b,j)=>btn(j?'bike:'+b.id:'active-bike',esc(b.name)+(j?'':' · Actif'),j?'soft':'picked',j?'bike':'check')).join('')}</section>
- ${d.versions.length?`<section class="panel">${cockpit(d.B)}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`:''}
- <form id="garage" class="panel">
- <h3>${icon('bike')} Mon vélo</h3>
- ${select('g.catalogId','Modèle du catalogue',g.catalogId,[['','Montage personnalisé'],...catalogData.bikes.map(b=>[b.id,[b.brand,b.model,b.edition,b.year].filter(Boolean).join(' · ')])])}
- ${text(g,'bike','Nom du vélo actif')}
- <details name="tech"><summary>Marque, modèle et version</summary><div class="filters">${text(g,'brand','Marque')+text(g,'bikeModel','Modèle')+text(g,'bikeVersion','Version')+text(g,'bikeYear','Année')}</div></details>
- <h3>${icon('tune')} Partie cycle</h3><p class="fine">Vérifie le montage réel. Les équipements du catalogue sont des exemples modifiables.</p>
- <details name="tech"><summary>Fourche</summary>${pickPart('fork')+text(g,'fork','Nom affiché')+specs('fork')}
- <div class="filters">${choices(g,'forkYear','Année',['2024','2025','2026','Autre'])+choices(g,'variant','Variante',['FLOAT','FLOAT E-Bike+','Autre'])}</div>
- <div class="filters">${text(g,'forkId','FOX ID')+text(g,'forkTravel','Débattement (mm)','number')}</div>
- </details>
- <details name="tech"><summary>Amortisseur</summary>${pickPart('shock')+text(g,'shock','Nom affiché')+specs('shock')+text(g,'shockYear','Année')+text(g,'shockId','FOX ID')+text(g,'shockTravel','Course de la tige (mm)','number')+text(g,'rearTravel','Débattement à la roue (mm)','number')}<p>Le SAG arrière se mesure sur la course de la tige.</p></details>
- <details name="tech"><summary>Pneus</summary><p>Recopie les conseils pour ton poids et ton montage. Une pression maximale ne constitue pas un conseil de départ.</p>${tire('tf','frontTire','Pneu avant')}${tire('tr','rearTire','Pneu arrière')}</details>
- <details name="tech"><summary>Limites du matériel</summary><p>Facultatif · recopie les limites du marquage et les clics réellement disponibles depuis fermé. Les nombres grisés sont indicatifs.</p>
- ${['front','rear'].map(s=>`<h4>${parts[s]}</h4>${pressureLimits(s)}<div class="filters">${Object.entries(nominal[s]).map(([k,v])=>text(g,s+'Max'+k,k.toUpperCase()+' max.','number','min="1" max="32" step="1" placeholder="'+v+'"')).join('')}</div>`).join('')}</details>
- <h3>${icon('bolt')} Assistance</h3><details name="tech"><summary>Moteur et mise à jour</summary>${pickPart('motor')+text(g,'motor','Nom affiché')+specs('motor')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Version du logiciel')}</details>
- <button class="primary" type="submit">${icon('check')}Enregistrer ce vélo</button>
- ${btn('go:ride','Retour à la sortie','link','back')}</form>
- ${d.versions.length?'':`<section class="panel">${cockpit(preload(d))}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`}</div>
- <aside><section class="tip"><h3>${icon('book')} Mon carnet</h3><p>Chaque vélo garde ses réglages et ses essais. Une sauvegarde contient tout le garage.</p>${btn('backup','Sauvegarde','soft')}</section></aside></div>`
+ const labels={frame:'Mon vélo',fork:'Fourche',shock:'Amortisseur',frontTire:'Pneu avant',rearTire:'Pneu arrière',motor:'Assistance'}
+ const subtitle=(...items)=>items.filter(Boolean).join(' · ')
+ const spec=(n,u)=>known(n)?n+' '+u:''
+ const line=(k,i,info,side)=>{
+   const key=side?.startsWith('t')?'bar':'pressure'
+   const value=side&&d.B[side][key]
+   const shortcut=known(value)?`<span class="partMeasure">${esc(unit(key,value))}</span>`:''
+   return `<div class="componentLine">${btn('piece:'+k,`<span class="partSymbol">${icon(i)}</span><span class="partLabel"><b>${labels[k]}</b><small>${esc(info||'À renseigner')}</small></span>${k==='motor'&&known(g.torque)?'<strong>'+esc(g.torque)+' Nm</strong>':''}${shortcut?'':icon('next')}`,'partRow')}${shortcut}</div>`
+ }
+ if(!piece){
+   const measured=Object.keys(parts).some(s=>keys(s).some(k=>!textKey(k)&&known(d.B[s][k])))
+   return `<div class="garageHome">
+    <div class="garageTitle"><h1>Mon garage</h1>${btn('fleet','Mes vélos','fleetBtn','down')}</div>
+    ${btn('piece:frame',`<span class="bikeStamp">Vélo actif</span><strong>${esc(g.bike)}</strong><span class="cardSpec">${esc(subtitle(spec(g.forkTravel,'mm AV'),spec(g.rearTravel,'mm AR'))||'Compléter la fiche vélo')}</span><span class="editBike">${icon('edit')}</span>`,'bikeCard'+(/vala/i.test(g.bike)?' valaPhoto':''))}
+    ${compareAccess()}<div class="garageTitle"><h2>Équipements</h2>${btn('go:rider',esc(subtitle(p.weight&&p.weight+' kg',p.practice)||'Profil'),'profileLink','user')}</div>
+    <div class="partsList">
+     ${line('fork','fork',g.fork,'front')}
+     ${line('shock','shock',g.shock,'rear')}
+     ${line('frontTire','wheel',g.frontTire,'tf')}
+     ${line('rearTire','wheel',g.rearTire,'tr')}
+     ${line('motor','bolt',g.motor)}
+    </div>
+    ${btn('go:settings',measured?'Voir mes réglages':'Relever mes réglages','primary garageGo','tune')}
+    </div>`
+ }
+ const more=(title,body)=>`<details><summary>${title}</summary>${body}</details>`
+ const limits=s=>more('Limites personnalisées',pressureLimits(s)+
+  '<div class="filters">'+Object.keys(nominal[s]).map(k=>text(g,s+'Max'+k,k.toUpperCase()+' max.','number','min="1" max="32" step="1"')).join('')+'</div>')
+ const identity=k=>more('Identification détaillée',specs(k)+(k==='shock'||k==='fork'?text(g,k+'Id','FOX ID'):''))
+ const partFields=k=>{
+   const selectHTML=pickPart(k)
+   return selectHTML+(!['fork','shock'].includes(k)?'<div id="tech">'+sheetData(selectedPart(k))+'</div>':'')+'<div class="customPart" '+(selectedPart(k)?'hidden':'')+'>'+text(g,k,'Nom affiché')+'</div>'
+ }
+ const tire=(s,k)=>partFields(k)+identity(k)+more('Pression de référence et limites',
+   text(g,s+'Bar','Pression conseillée (bar)','number','min="0.01" max="8" step="0.01"')+text(g,s+'Source','Source du conseil')+pressureLimits(s))
+ function technicalSection(k){
+   const f=k==='fork',s=f?'front':'rear',ref=selectedPart(k)
+   const flags=['Min','Max',...Object.keys(nominal[s]).map(x=>'Max'+x)].filter(x=>known(g[s+x])).map(x=>row(esc(x.replace('Max','Max. ').toUpperCase()),esc(g[s+x])+' '+(x.length===3?'psi':'clics'))).join('')
+   return `<div id="tech">${sheetData(ref)}</div>
+   ${flags?'<div id="overrides"><small>Valeurs personnalisées</small>'+flags+'</div>':''}
+   <details id="personal" ${tech(ref)?'':'open'}><summary>Préparation ou montage personnalisé</summary>
+   ${text(g,k+'Year','Millésime personnalisé')+text(g,k+'Travel',f?'Débattement (mm)':'Course (mm)','number')+(f?'':text(g,'rearTravel','Débattement à la roue (mm)','number'))+identity(k)+limits(s)}</details>`
+ }
+ const screens={
+  frame:()=>select('g.catalogId','Modèle du catalogue',g.catalogId,[['','Montage personnalisé'],...catalogData.bikes.map(b=>[b.id,[b.brand,b.model,b.edition,b.year].filter(Boolean).join(' · ')])])+
+    text(g,'bike','Nom du vélo')+'<div id="buildChoice"></div>'+more('Marque, modèle et version',`<div class="filters">${text(g,'brand','Marque')+text(g,'bikeModel','Modèle')+text(g,'bikeVersion','Version')+text(g,'bikeYear','Année')}</div>`),
+  fork:()=>partFields('fork')+choices(g,'variant','Ressort',['FLOAT','FLOAT E-Bike+','Autre'])+technicalSection('fork'),
+  shock:()=>partFields('shock')+technicalSection('shock'),
+  motor:()=>partFields('motor')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Version du logiciel')+identity('motor'),
+  frontTire:()=>tire('tf','frontTire'),rearTire:()=>tire('tr','rearTire')
+ }
+ return `<div class="garageHome piecePage">${btn('go:bike','Mon garage','link','back')}
+ <form id="garage" class="panel"><h1>${labels[piece]}</h1>${screens[piece]()}
+ <button class="primary" type="submit">${icon('check')}Enregistrer</button></form></div>`
 }
 
 function openBike(target,name=''){
  if(block())return
  if(dirty)return toast('Enregistre tes modifications avant de changer de vélo.')
- return commit(f=>{f.parked=copy({w,stage,t,id,auto:!changes(w.set,preload(d)).length});switchBike(f,target,name)},'Vélo actif modifié',()=>{
+ return commit(f=>{f.parked=copy({w,stage,t,id,auto:!changes(w.set,d.B).length});switchBike(f,target,name)},'Vélo actif modifié',()=>{
     init();view=0;filter=terrainFilter=kind='all';spot=surface='';page='bike';editor=null
     if(d.parked){
       const parked=d.parked
       ;({w,stage,t,id}=parked)
       if(!w.feelings){w.feelings={};stage=0;id=null}
-      if(!changes(d.B,w.set).length||parked.auto)w.set=preload(d)
+      if(!changes(d.B,w.set).length||parked.auto)w.set=copy(d.B)
       delete d.parked;stash()
     }
  })
 }
 function abc(set,after=null,a=references(d.garage,d.profile,set),g=d.garage){
+ if(!Object.keys(parts).some(s=>keys(s).some(k=>!textKey(k)&&known(set[s][k]))))
+   return '<p>Relève les valeurs du vélo avant de comparer.</p>'
  const abbr={lsr:'Rebond BV',hsr:'Rebond HV',lsc:'Compression BV',hsc:'Compression HV'}
  const table=Object.keys(parts).map(s=>{
  const lines=keys(s).filter(k=>!textKey(k)&&k!=='width'&& (a[s]?.[k]!=null||known(set[s][k])||known(after?.[s]?.[k])||k==='pressure'||k==='bar')).map(k=>{
@@ -173,11 +313,11 @@ function abc(set,after=null,a=references(d.garage,d.profile,set),g=d.garage){
  return `<tr><th class="sub" colspan="${after?4:3}">${parts[s]} · ${esc(set[s].model||'à renseigner')}${esc(sag)}${a[s]?.source?' · '+esc(a[s].source):''}</th></tr>${lines}`
  }).join('')
  return `<div class="abc"><h3>Comparatif des réglages</h3>
- <div class="abcKey"><b>A</b><span>Valeur théorique constructeur</span>
+ <div class="abcKey"><b>A</b><span>Référence · pression du Float X estimée</span>
  <b>B</b><span>Réglage actuel au départ de l’essai</span>
- <b>C</b><span>Proposition d’amélioration${after?'':' · après ton ressenti'}</span></div>
+ <b>C</b><span>Essai personnalisé</span></div>
  <table><thead><tr><th>Réglage</th><th>A</th><th>B</th>${after?'<th>C</th>':''}</tr></thead><tbody>${table}</tbody></table>
- <p class="fine">A est un repère à vérifier sur ton vélo. Un tiret indique une valeur inconnue. ${after?'En bleu, le réglage modifié et, en cas de changement de pression, le SAG à remesurer.':''}</p>
+ <p class="fine">A est un repère à vérifier sur ton vélo. Un tiret indique une valeur inconnue. ${after?'En cuivre, le réglage modifié et, en cas de changement de pression, le SAG à remesurer.':''}</p>
  ${!a.front.pressure?'<p class="fine">Pour la 38, renseigne le modèle, la variante et l’année 2025 dans Mon garage, puis le poids équipé.</p>':''}
  ${!a.rear.sag&&set.rear.model==='FOX Float X Factory'?'<p class="fine">Confirme le millésime de ton Float X dans Mon garage. La référence disponible concerne le modèle 2025.</p>':''}
  ${a.rear.pressure?'<p class="fine">Float X · poids équipé converti en livres comme approximation initiale en psi. Affine au SAG, levier ouvert.</p>':''}
@@ -198,9 +338,9 @@ function explanation(a){
 function backup(){
  modal('Sauvegarde',`<p>Ton carnet reste dans cette application. Exporte une copie avant de changer d’appareil ou de supprimer l’app. L’import remplace le carnet après confirmation.</p>
  ${btn('export','Exporter en JSON','primary','downfile')}
- <label>Importer une sauvegarde Gravity 0.5 à 0.12<input id="import" type="file" accept=".json,application/json"></label>
+ <label>Importer une sauvegarde Gravity 0.5 à 0.15<input id="import" type="file" accept=".json,application/json"></label>
  ${installed?'':btn('install-guide','Installer sur iPhone','link')}
- <details><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
+ <details ${beta?'hidden':''}><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
 }
 function download(){
  const url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}))
@@ -208,15 +348,15 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1201'
-import {radar} from './radar.js?build=1201'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1503'
+import {radar} from './radar.js?build=1503'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
 const row=(x,y)=>`<div class="row spread">${x}${y}</div>`
 const opt=(values,selected,key,icons=[])=>`<div class="chips">${values.map((x,i)=>btn('pick:'+key+':'+i,esc(x),selected===x?'picked':'chip',icons[i],'aria-pressed="'+(x===selected)+'"')).join('')}</div>`
 let w,stage=0,partner=-1,view=0,mode='guide',actual=null,spot='',surface='',kind='all',targetInput
-let storeKey='gravity08-form'
+let storeKey=beta?'gravity-beta-form':'gravity08-form'
 const drafts=()=>localStorage
 function init(){
  const last=d.rides.find(r=>r.context)
@@ -225,13 +365,13 @@ function init(){
  const previous=d.rides.find(r=>r.to===d.versions.length&&(r.keep||r.id===12)&&r.actual&&!changes(r.after,d.B).length)
  w={context:{place:'',altitude:'',date:dateNow(),time:'',type:discipline,weather:'',ground:'',temp:''},
     points:copy(d.setups?.[discipline]?.points||priorities(discipline,d.profile)),current:copy(previous?.actual||neutral()),rated:!!previous,
-    set:preload(d),feelings:{},s:'front',k:'lsr',next:null}
+    set:copy(d.B),feelings:{},s:'front',k:'lsr',next:null}
  stage=0;t=null;id=null;mode='guide';partner=-1;side='front';clearBilan()
  try{drafts().removeItem(storeKey)}catch{}
 }
 function clearBilan(){actual=null;outcome='';selected=[];memo=''}
 function stash(){
- try{drafts().setItem(storeKey,JSON.stringify({flow:11,bikeId:d.bikeId||1,w,stage,t,id,mode,rev:d.rev,actual,outcome,selected,memo}))}catch{}
+ try{drafts().setItem(storeKey,JSON.stringify({flow:14,bikeId:d.bikeId||1,w,stage,t,id,mode,rev:d.rev,actual,outcome,selected,memo}))}catch{}
 }
 function recover(){
  let x
@@ -239,8 +379,9 @@ function recover(){
  init()
  if(x?.rev===d.rev&&x.bikeId===(d.bikeId||1)&&x.w?.set?.tf&&budget(x.w.points)&&six(x.w.current,10)){
    ;({w,stage,t,id,mode,actual,outcome,selected,memo}=x)
-   if(x.flow!==11&&!d.pending){
-     if(!changes(d.B,w.set).length)w.set=preload(d)
+   if(x.flow!==14&&!d.pending){
+     w.set=copy(d.B)
+
      if(stage>=2){stage=t===null?1:2;id=null}
    }
    w.feelings??={}
@@ -248,38 +389,52 @@ function recover(){
  }
 }
 function refresh(top=false){stash();render();if(top)window.scrollTo(0,0)}
+let followUp=null
 function move(dest){
+ if(page==='guide'&&dest!=='guide'&&!d.rev&&!d.versions.length&&!d.rides.length&&!tmp)return
+ followUp=null
  dialog.close()
  if(dest==='home'){stage=0;t=null;id=null;dest='ride'}
- dirty=false;page=dest;if(dest==='settings'){editor=preload(d);side='front'}refresh(true)}
+ dirty=false;piece=null;page=dest;if(dest==='settings'){editor=savedDraft();side='front';config=hasReading(d.B)?'B':'C'}refresh(true)}
 function navigate(dest){
+ if(stage>=2&&!d.pending&&['settings','bike','rider','home'].includes(dest))return modal('Sortie en cours',`<p>Termine ta sortie ou reviens au départ avant de modifier le vélo.</p>${btn('go:ride','Reprendre','primary')}`)
  if(dirty)return modal('Enregistrer les modifications ?',`<p>Tu as modifié le formulaire.</p><button class="primary" type="submit" form="${page==='rider'?'rider':'garage'}">Enregistrer</button>${btn('leave:'+dest,'Quitter sans enregistrer','soft')}`)
- if(page==='settings'&&changes(preload(d),editor).length)return modal('Garder les modifications ?',`<p>Tu as modifié ton relevé.</p>${btn('save-edit','Enregistrer une version','primary','save')}${btn('discard:'+dest,'Quitter sans enregistrer')}`)
+ if(page==='settings'&&!d.pending){if(!checkInputs())return;rememberDraft()}
  move(dest)
 }
 function home(){
  if(d.pending)return live()
- return [hardware,start,feedback,experiment][stage]()
+ return [hardware,start,feedback,recap][stage]()
 }
 const next=(name,n)=>`<div class="actions">${n>1?btn('stage:'+(n-2),'Retour','plain back','back'):''}${btn('stage:'+n,name,'primary','check')}</div>`
 function info(c){
  return `<div class="summary"><b>${esc(c.type)} · ${esc(frDate(c.date))}</b>
- <span>${icon('pin')}${esc(c.place||'Lieu non renseigné')} · ${known(c.altitude)?esc(c.altitude)+' m':'Altitude inconnue'}</span>
- ${c.time?`<span>${esc(c.time)} · heure locale${c.geo?' · '+esc(c.geo.label):''}</span>`:''}
- ${c.forecast?`<small>${esc(c.forecast.source)} Open-Meteo · ${esc(c.forecast.at)}</small>`:''}
+ <span>${icon('pin')}${esc(c.place||'Lieu non renseigné')}${known(c.altitude)?' · '+esc(c.altitude)+' m':''}</span>
+ ${c.time?`<span>${esc(c.time)} · heure locale${c.geo?' · '+esc(c.geo.label.split(' · ').slice(1).join(' · ')):''}</span>`:''}
+ ${c.forecast?`<small>${esc(c.forecast.source)} Open-Meteo</small>`:''}
  <span>${icon('cloud')}${esc(c.weather||'Météo inconnue')} · ${esc(c.ground||'Sol non précisé')}${known(c.temp)?' · '+esc(c.temp)+' °C':''}</span></div>`
 }
 function terrainCards(){
  return `<h2>Sur quel terrain roules-tu ?</h2>
- <p>Choisis le passage de ton essai.</p>
+
  <div class="tiles">${terrains.map((x,i)=>btn('terrain:'+i,`<img src="./t${i}.webp" alt=""><b>${x}</b>`,'tile')).join('')}</div>`
 }
 function terrainHome(){
  return `<section class="panel journey lean">${progress(1)}${terrainCards()}${btn('stage:0','Retour au vélo','plain back','back')}</section>`
 }
+function sky(c){
+ if(c.forecast)return `<div class="skyResult"><div><b>${esc(c.weather)} · ${esc(c.temp)} °C</b><small>Open-Meteo · ${esc(c.forecast.at.slice(-5))} ${known(c.altitude)?' · '+esc(c.altitude)+' m':''}</small></div>${btn('manual-weather','Modifier','link')}</div>`
+ return `${c.geo?btn('conditions','Charger la météo','soft','cloud'):''}
+ ${opt(weather,c.weather,'weather',['sun','cloud','rain','cloud','cloud','bolt'])}
+ <div class="when"><label>Température (°C)<input type="number" min="-70" max="65" step="0.5" data-ctx="temp" value="${esc(c.temp)}"></label>
+ <label>Altitude (m)<input type="number" step="1" min="-500" max="9000" data-ctx="altitude" inputmode="numeric" value="${esc(c.altitude)}"></label></div>`
+}
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='place'&&e.key==='Enter'){e.preventDefault();requestWeather('places')}
+ if(e.key==='Escape'&&e.target.matches('.infoDot[aria-expanded=true]')){e.preventDefault();e.target.click()}
+})
 function geoStatus(c){
- return `${c.geo?'<b>'+esc(c.geo.label)+'</b>':'Cherche une commune ou un code postal.'}
- ${c.forecast?`<br>${esc(c.forecast.source)} · ${esc(c.forecast.at.slice(-5))} · ${esc(c.weather)} · ${esc(c.temp)} °C`:''}`
+ return c.geo?esc(c.geo.label.split(' · ').slice(1).join(' · ')):''
 }
 function resetForecast(c){
  requestId++
@@ -287,7 +442,7 @@ function resetForecast(c){
 }
 async function requestWeather(action){
  const c=w.context,token=++requestId,status=$('#geo-status')
- const active=()=>token===requestId&&c===w.context&&status.isConnected
+ const active=()=>token===requestId&&c===w.context&&page==='ride'&&stage===1&&t!==null&&!!$('#geo-status')
  if(action==='places'&&c.place.trim().length<2)return toast('Saisis une commune ou un code postal dans Lieu.')
  if(action==='conditions'&&(!c.geo||!c.time||!c.date))return toast('Choisis la commune, le jour et l’heure locale.')
  status.textContent='Recherche en cours…'
@@ -296,42 +451,31 @@ async function requestWeather(action){
      const list=await locations(c.place)
      if(!active())return
      foundPlaces=list
-     status.innerHTML=list.length?list.map((p,i)=>btn('place:'+i,esc(p.label),'soft')).join(''):'Aucun résultat. Essaie une commune proche ou saisis le lieu librement.'
+     $('#geo-status').innerHTML=list.length?list.map((p,i)=>btn('place:'+i,esc(p.label),'soft')).join(''):'Aucun résultat. Essaie une commune proche ou saisis le lieu librement.'
    }else{
      const forecast=await conditions(c.geo,c.date,c.time)
      if(!active())return
      c.forecast=forecast;c.temp=forecast.temp;c.weather=forecast.weather;refresh()
    }
- }catch{if(active())status.textContent='Service indisponible pour cette recherche. Tu peux toujours saisir les conditions manuellement.'}
+ }catch{if(active())$('#geo-status').textContent='Service indisponible pour cette recherche. Tu peux toujours saisir les conditions manuellement.'}
 }
 function start(){
  if(t===null)return terrainHome()
  const c=w.context
- const previous=d.rides.find(x=>x.context?.place)?.context
+
  return `<section class="panel journey lean">${progress(1)}
  ${row(btn('terrain-home','Changer de terrain','link','back'),btn('restart','Effacer le brouillon','link','undo'))}
  <h2 class="pickedTerrain"><img src="./t${t}.webp" alt="">${terrains[t]} · Ta sortie</h2>
- <p>Choisis ta pratique et les conditions du jour.</p>
  ${opt(types,c.type,'type')}
- <div class="placegrid"><label>Lieu<input id="place" data-ctx="place" maxlength="100" placeholder="Spot ou commune" value="${esc(c.place)}" required></label>
- <label>Date<input type="date" data-ctx="date" value="${esc(c.date)}" max="${dateNow()}" required></label>
- <label>Altitude (m)<input type="number" step="1" min="-500" max="9000" data-ctx="altitude" inputmode="numeric" placeholder="Inconnue" value="${esc(c.altitude)}"></label></div>
- ${previous?btn('lastplace','Reprendre '+esc(previous.place),'link','pin'):''}
- <div class="meteo">
- <div class="row spread"><h4>Météo du jour</h4>${btn('geo-info','','mini','help','aria-label="Données de localisation"')}</div>
- <div class="row spread">${btn('places','Rechercher le lieu','soft','pin')}<label>Heure locale<input type="time" data-ctx="time" value="${esc(c.time||'')}"></label></div>
+ <div class="meteo forestWeather">
+ ${titleHelp('Lieu et météo','La recherche envoie la ville à Open-Meteo. En sélectionnant une commune, tu charges sa météo horaire et son altitude. Aucune localisation GPS. Tu peux modifier les données ou tout saisir hors ligne. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>')}
+ <div class="town"><input id="place" type="search" aria-label="Ville ou code postal" data-ctx="place" maxlength="100" placeholder="Ville ou code postal" enterkeyhint="search" value="${esc(c.place)}" required>
+ ${btn('places','Rechercher','soft','pin')}</div>
  <div id="geo-status" role="status">${geoStatus(c)}</div>
- ${btn('conditions','Charger la météo','soft','cloud')}
- <small>Sur demande · <a target="_blank" rel="noopener" href="https://open-meteo.com/">Open-Meteo</a> / <a target="_blank" rel="noopener" href="https://www.geonames.org/">GeoNames</a></small>
- </div>
- ${opt(weather,c.weather,'weather',['sun','cloud','rain','cloud','cloud','bolt'])}
+ <div class="when"><label>Date<input type="date" data-ctx="date" value="${esc(c.date)}" max="${dateNow()}" required></label>
+ <label>Heure locale<input type="time" data-ctx="time" value="${esc(c.time||'')}"></label></div>
+ <div id="sky">${sky(c)}</div></div>
  <h4>État du sol</h4>${opt(ground,c.ground,'ground')}
- <label>Température en °C · facultatif<input type="number" min="-70" max="65" step="0.5" data-ctx="temp" value="${esc(c.temp)}"></label>
- <details><summary>Base · ${esc(c.type)}</summary>
- <p>${focus[c.type][2]}</p>
- ${compatibleSetup(d,c.type,w.set)?btn('load-setup','Voir ma base '+esc(c.type),'soft','undo'):''}
- ${btn('save-setup','Mémoriser ce réglage','soft','save')}
- ${abc(w.set)}</details>
  ${next('Noter mon ressenti',2)}</section>`
 }
 // The three views use the same keys, units and links to the existing editor.
@@ -366,15 +510,19 @@ function counter(key,v,lo,hi,u,title){
 const labels={front:'FOX 38 Factory GRIP X2',rear:'FOX Float X Factory',tf:'Modèle du pneu avant',tr:'Modèle du pneu arrière'}
 function equipment(set,s){
  const v=set[s]
+ const ref=tech(d.garage[s==='front'?'forkRef':'shockRef'])
  const field=k=>{
+  if(!s.startsWith('t')&&ref&&['hsr','hsc','lsr','lsc','lever'].includes(k)&&!ref.facts[k]&&!known(v[k])&&!v[k])return ''
+
   if(k==='lever'||k==='mounting')return select('set-'+s+'-'+k,fields[k][0],v[k]||'',[['','Non précisé'],...(k==='lever'?['Ouvert','Ferme']:['Tubeless','Tubeless + insert','Chambre à air']).map(x=>[x,x])])
+  if(k==='model'&&page==='settings')return row('<b>'+esc(v.model||'Modèle inconnu · saisie libre')+'</b>',btn('go:bike','Mon garage','link'))
   if(textKey(k))return `<label>${fields[k][0]} · ${parts[s].toLowerCase()}<input maxlength="120" data-field="${s}-${k}" placeholder="${k==='model'?labels[s]:'Carcasse et gomme'}" value="${esc(v[k])}"></label>`
   const [lo,hi]=equipmentBounds(d.garage,set,s,k)
   return `<div class="setting"><div><b>${fieldName(s,k)}</b> ${btn('help:'+k+':'+s,'','mini','help','aria-label="Aide '+fieldName(s,k)+'"')}<small>${fields[k][1]==='clics'?k.toUpperCase()+' · '+(clickMax(d.garage,set,s,k)?'0–'+hi+' clics':'butée à vérifier'):k==='bar'?'À froid':k==='sag'?'Équipé':k==='pressure'?'À la pompe':''}</small></div>
   ${counter(s+'-'+k,v[k],lo,hi,fields[k][1],parts[s]+' '+fieldName(s,k))}</div>`
  }
  return `<details class="component" name="equipment" data-component="${s}" ${page==='settings'&&s===side?'open':''}><summary><span>${part(s)}${parts[s]}</span><b data-summary="${s}">${unit(s.startsWith('t')?'bar':'pressure',v[s.startsWith('t')?'bar':'pressure'])}</b>${icon('down')}</summary>
- ${keys(s).filter(k=>!['pressure','sag'].includes(k)).map(field).join('')}</details>`
+ ${keys(s).map(field).join('')}</details>`
 }
 function sagHint(set,s){
  const range=sagRange(d.garage,set,s)
@@ -394,14 +542,6 @@ function essentials(set){
  <div class="essentials">${readings(set,'front')}${readings(set,'rear')}</div>
  <details><summary>Comment mesurer le SAG ?</summary><p>Le SAG est l’enfoncement sous ton poids. Place le joint contre le corps, prends ta position avec une aide et descends sans rebondir. Divise la distance parcourue par le débattement de la fourche ou la course de la tige arrière, puis multiplie par 100. À l’arrière, n’utilise jamais le débattement à la roue.</p></details>`
 }
-function hardware(){
- const needsVariant=sagRange(d.garage,w.set,'front')&&!known(w.set.front.pressure)&&!['FLOAT','FLOAT E-Bike+'].includes(d.garage.variant)
- return `<div class="lean">${hero()}<section class="panel journey">${progress(0)}
- <div id="cockpit">${cockpit(w.set)}</div>
- ${needsVariant?btn('variant','Choisir la variante de ma FOX 38','soft','fork'):''}
- ${next(changes(d.B,w.set).length?'Valider mon départ':'Choisir ma sortie',1)}
- </section></div>`
-}
 function documentation(set){
  const g=d.garage,a=references(g,d.profile,set),base=preload({...d,B:models(blank(),g)})
  return `<p>${esc(d.profile.weight||'—')} kg équipé · Valide le SAG par mesure sur le vélo.</p>
@@ -410,7 +550,7 @@ function documentation(set){
  if(!range)return `<h3>${parts[s]}</h3><p>Modèle ou année sans fiche compatible. Consulte la notice de ton montage.</p>`
  const [lo,hi]=equipmentBounds(g,set,s,'pressure')
  return `<h3>${part(s)} ${parts[s]}</h3><p>${esc(set[s].model)} · 2025</p>
- <b>${known(ref.pressure)?unit('pressure',ref.pressure):'Pression à déterminer'} · SAG ${range.join('–')} %</b>
+ <b>${known(ref.pressure)?unit('pressure',ref.pressure)+(s==='rear'?' · estimation au poids':''):'Pression à déterminer'} · SAG ${range.join('–')} %</b>
  <p>Minimum ${+g[s+'Min']?unit('pressure',lo):'non publié'} · Maximum ${unit('pressure',hi)}</p>
  ${s==='front'&&!ref.pressure?'<p>Vérifie la variante FLOAT ou FLOAT E-Bike+ dans le garage et le poids équipé.</p>':''}
  <div class="limits"><b>Molette</b><b>Clics</b><b>Milieu</b><b>FOX</b>
@@ -418,20 +558,160 @@ function documentation(set){
  const max=clickMax(g,set,s,k)
  return `<span>${s==='rear'?(k==='lsr'?'Rebond':'Comp. BV'):k.toUpperCase()}</span><span>0–${max}</span><strong>${Math.round(max/2)}</strong><span>${ref[k]??'—'}</span>`
  }).join('')}</div>
- ${foxLink(s)} · <a target="_blank" rel="noopener" href="${s==='front'?'https://enduro-mtb.com/en/fox-38-grip-x2-best-mtb-fork-test/':'https://ridefox.com/pages/fox-float-x'}">Plages indicatives</a>`
+ ${foxLink(s)} · <a target="_blank" rel="noopener" href="${s==='front'?'https://ridefox.com/pages/fox-38':'https://ridefox.com/pages/fox-float-x'}">Plages indicatives</a>`
  }).join('')}
  <p>0 = fermé sans forcer. LSR / HSR = rebond basse / haute vitesse. LSC / HSC = compression basse / haute vitesse. Le milieu est arrondi au clic supérieur. La colonne FOX donne le repère du fabricant. Les butées réelles peuvent varier, ajuste les plages dans Mon garage.</p>
  <h3>${part('tf')} Pneus à froid</h3>
- ${['tf','tr'].map(s=>`<p>${parts[s]} · <b>${unit('bar',base[s].bar)}</b> · ${esc(a[s].source||'base personnelle')}<br>Min. ${unit('bar',g[s+'Min'])} · Max. ${unit('bar',g[s+'Max'])}</p>`).join('')}
- <small>1,5 / 1,7 bar et les clics à mi-course sont des valeurs initiales de l’application. Vérifie le poids, les pneus, les jantes et le montage. Un tiret indique une valeur inconnue.</small>`
+ ${['tf','tr'].map(s=>`<p>${parts[s]} · <b>${unit('bar',a[s].bar)}</b> · ${esc(a[s].source||'aucune référence')}<br>Min. ${unit('bar',g[s+'Min'])} · Max. ${unit('bar',g[s+'Max'])}</p>`).join('')}
+ <small>Les milieux de plage ne sont pas des préconisations. Vérifie le poids, les pneus, les jantes et le montage. Un tiret indique une valeur inconnue.</small>`
+}
+const positions={front:'fork',rear:'shock',tf:'frontTire',tr:'rearTire'}
+const oemURL='https://www.santacruzbicycles.com/en-eu/pages/product-support/vala-1-my25'
+const identity=b=>[b.brand,b.model,b.edition,b.year].filter(Boolean).join(' · ')
+const description=x=>[x.label,x.year,x.casing,x.compound].filter(Boolean).join(' · ')
+let adding=false, chosen=null
+function guide(){
+ const b=chosen
+ if(!b)return `<section class="lean panel guide"><small>1 / 3 · Vélo</small><h1>Quel est ton vélo ?</h1>
+ ${catalogData.bikes.map(x=>btn('model:'+x.id,`<span><b>${esc(x.brand+' '+x.model)}</b><small>${esc([x.edition,x.year].filter(Boolean).join(' · '))}</small><small class="originHint">${x.id==='vala-xx'?'Montage d’origine disponible':'Montage à compléter'}</small></span>${icon('next')}`,'soft modelChoice')).join('')}
+ ${btn('model:custom','Autre vélo','link','plus')}${adding?btn('go:bike','Annuler','link'):btn('backup','Importer mon carnet','link')}</section>`
+ const stock=b.id==='vala-xx'
+ return `<form id="build" class="lean panel guide">${btn('models','Changer de modèle','link','back')}
+ <small>2 / 3 · Montage et profil</small><h1>${stock?'Montage d’origine':'Mon montage'}</h1>
+ <label>Nom du vélo<input required maxlength="80" name="bike" value="${esc(identity(b))}"></label>
+ ${stock?`<p>Vérifie les pièces et change uniquement celles que tu as remplacées. <a href="${oemURL}" target="_blank" rel="noopener">Fiche Santa Cruz</a></p>`:'<p>Montage d’origine non documenté. Choisis les pièces que tu connais.</p>'}
+ ${Object.entries({...positions,motor:'motor'}).map(([s,k])=>{
+ const list=catalogData.parts.filter(x=>x.kind===slots[k])
+ return `<div class="buildPart">${select(k,parts[s]||'Moteur',b.build[k]||'',[['','À identifier'],...list.map(x=>[x.id,[x.model,x.casing||x.edition].filter(Boolean).join(' · ')]),['custom','Autre pièce…']])}
+ <small data-spec="${k}"></small><input hidden name="${k}Custom" maxlength="100" placeholder="Marque et modèle" aria-label="Autre pièce · ${parts[s]||'Moteur'}">
+ ${s==='front'?select('spring','Ressort de la 38', '',[['','Je ne sais pas encore'],['FLOAT','FLOAT'],['FLOAT E-Bike+','FLOAT E-Bike+']]):''}</div>`
+ }).join('')}
+ <label>Poids équipé (kg)<input name="kg" type="number" inputmode="decimal" step="0.1" min="1" max="250" required value="${adding?esc(d.profile.weight):''}" placeholder="Avec protections et sac"></label>
+ ${select('practice','Pratique',d.profile.practice,types.map(x=>[x,x]))}
+ ${adding?'<small>Le profil est partagé entre tes vélos.</small>':''}
+ <button class="primary">Confirmer et voir les réglages</button></form>`
+}
+function updateBuild(form){
+ for(const k of Object.keys(slots)){
+  const value=form.elements[k].value,x=catalogData.parts.find(p=>p.id===value)
+  const custom=form.elements[k+'Custom']
+  custom.hidden=value!=='custom';custom.required=!custom.hidden
+  form.querySelector('[data-spec="'+k+'"]').textContent=x?[(chosen.build[k]===value?'Origine':'Sélection'),description(x),chosen.build[k]===value?(fact(value,'travel')?[fact(value,'length'),fact(value,'travel')].filter(Boolean).join(' × ')+' mm':''):''].filter(Boolean).join(' · '):''
+ }
+ form.elements.spring.parentElement.hidden=form.elements.fork.value!=='f38'
+}
+document.addEventListener('change',e=>{if(e.target.form?.id==='build')updateBuild(e.target.form)})
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='build')return
+ e.preventDefault()
+ const data=new FormData(e.target),b=chosen
+ await commit(f=>{
+  const bike=data.get('bike').trim()
+  if(!bike)throw Error('Indique le nom du vélo.')
+  if(adding){
+   f.parked=copy({w,stage,t,id,auto:!changes(w.set,d.B).length})
+   switchBike(f,0,bike)
+  }else if(f.rev||f.versions.length||f.rides.length)throw Error('Utilise Mes vélos pour ajouter un vélo.')
+  const g=f.garage={bike,catalogId:b.id,brand:b.brand,bikeModel:b.model,bikeYear:b.year,bikeVersion:b.edition,originalBuild:copy(b.build),source:b.id==='vala-xx'?oemURL:''}
+  f.profile.weight=data.get('kg');f.profile.practice=data.get('practice')
+  f.B=blank()
+  for(const [s,k] of Object.entries({...positions,motor:'motor'})){
+   const ref=data.get(k),x=catalogData.parts.find(p=>p.id===ref&&p.kind===slots[k])
+   g[k]=x?.label||(ref==='custom'?data.get(k+'Custom').trim():'')
+   if(ref==='custom'&&!g[k])throw Error('Précise le nom de la pièce.')
+   if(x){
+    g[k+'Ref']=ref
+    for(const a of ['year','model','brand','edition','compound','casing'])if(x[a])g[k+a[0].toUpperCase()+a.slice(1)]=String(x[a])
+    if(ref==='f38')g.variant=data.get('spring')
+    if(b.build[k]===ref&&s==='front')g.forkTravel=fact(ref,'travel')
+    if(b.build[k]===ref&&s==='rear')g.shockTravel=fact(ref,'travel')
+    if(x.casing)f.B[s].casing=[x.casing,x.compound].join(' · ')
+   }
+   if(s!=='motor'&&g[k])f.B[s].model=g[k]
+  }
+ },'',()=>{init();move('settings')})
+})
+const hasReading=set=>Object.keys(parts).some(s=>keys(s).some(k=>!textKey(k)&&k!=='width'&&known(set[s][k])))
+function values(set){
+ return Object.keys(parts).map(s=>{
+ const lines=keys(s).filter(k=>k!=='model'&&(known(set[s][k])||Array.isArray(set[s][k])||textKey(k)&&set[s][k]))
+ if(!lines.length)return ''
+ return `<h4>${parts[s]}${set[s].model?' · '+esc(set[s].model):''}</h4>`+lines.map(k=>row(esc(k==='sag'&&Array.isArray(set[s][k])?'SAG cible':fieldName(s,k)),'<b>'+esc(Array.isArray(set[s][k])?set[s][k].join('–')+' %':unit(k,set[s][k]))+'</b>')).join('')
+ }).join('')
+}
+let config='C'
+function cards(set,mode){
+ const g=d.garage,ref=mode==='A'
+ function metric(s,k,label){
+  const v=ref&&s.startsWith('t')?null:set[s][k]
+  const target=Array.isArray(v)
+  const value=target?v.join('–')+' %':unit(k,v)
+  const type=ref?(target?'Cible constructeur':value==='—'?'Indisponible':s==='rear'&&k==='pressure'?'Estimation au poids':'Préconisation FOX'):''
+  const changed=mode==='C'&&value!==unit(k,d.B[s][k])
+  return `<div class="${changed?'delta':''}"><small>${label}</small><strong>${k==='pressure'?esc(value.replace(' psi','')):esc(value)}</strong>${k==='pressure'&&known(v)?'<small>psi</small>':''}${type?'<small>'+type+'</small>':changed?'<small>B · '+esc(unit(k,d.B[s][k]))+'</small>':''}</div>`
+ }
+ return ['front','rear'].map(s=>{
+ const fork=s==='front',v=set[s]
+ const clicks=(label,k)=>{
+   const pair=fork?[k,k.replace('l','h')]:[k]
+   const diff=mode==='C'&&pair.some(key=>unit(key,v[key])!==unit(key,d.B[s][key]))
+   return `<div class="${diff?'delta':''}"><small>${label}<br>${fork?'BV / HV':k==='lsc'?'BV':'&nbsp;'}</small><strong>${pair.map(key=>known(v[key])?esc(v[key]):'—').join(' / ')}</strong><small>clics</small></div>`
+ }
+ const pic=fork?'fork':'shock'
+ return `<section class="alpineCard"><div class="identity">${g[pic+'Ref']===(fork?'f38':'fx')?'<img alt="" src="./assets/'+pic+'.svg">':part(s)}<div><h3>${parts[s]}</h3><small>${esc(d.B[s].model||'Montage libre')}</small></div></div>
+ <div class="metrics quad">${metric(s,'pressure','Pression')}${metric(s,'sag',ref?'SAG cible':'SAG mesuré')}${clicks('Rebond','lsr')}${clicks('Compression','lsc')}</div>
+ ${ref&&known(v.lsr)?'<small>Clics · préconisation FOX</small>':''}
+ ${!ref&&(known(v.spacers)||v.lever)?'<div class="metrics knobs">'+metric(s,'spacers','Progressivité')+(v.lever?metric(s,'lever','Levier'):'')+'</div>':''}
+ ${mode==='C'?equipment(set,s):''}</section>`
+ }).join('')+`<section class="alpineCard"><h3>${part('tf')}Pneus</h3><div class="metrics">${metric('tf','bar','Avant')}${metric('tr','bar','Arrière')}</div>
+ ${['tf','tr'].map(s=>mode==='C'?equipment(set,s):'<small>'+esc([d.B[s].model,ref?'':set[s].casing,ref?'':set[s].mounting,!ref&&known(set[s].width)?unit('width',set[s].width):''].filter(Boolean).join(' · '))+'</small>').join('')}</section>`
 }
 function settings(){
- return `<div class="head"><h1>Mes réglages</h1>${badge(d.versions.length)}</div><div class="layout"><section class="panel">
- ${d.pending?`<h3>Un essai est en cours</h3><p>Termine-le avant de modifier ton relevé.</p>${btn('go:ride','Reprendre l’essai','primary')}${summaryTable(d.B)}`:`<div id="cockpit">${cockpit(editor)}</div><p>Note les valeurs lues sur ton vélo. Chaque enregistrement crée une version.</p>
- ${essentials(editor)}${Object.keys(parts).map(s=>equipment(editor,s)).join('')}
- <details><summary>Comparer A et B</summary><div id="ab">${abc(editor)}</div></details>
- <div class="savebar">${btn('save-edit','Enregistrer une version','primary','save')}</div>`}</section><aside><section class="panel"><h3>${icon('book')} Documentation</h3>${documentation(editor)}</section></aside></div>`
+ if(d.pending)return `<section class="panel">${btn('go:ride','Reprendre l’essai','primary')}</section>`
+ const g=d.garage,a=references(g,d.profile,d.B),edit=config==='C'
+ const selectVariant=!g.variant&&baseline({...g,variant:'FLOAT'},d.profile)
+ return `<div class="lean"><div class="head"><div><h1>${config==='B'?'Réglages réels':config==='A'?'Références':'Mon essai'}</h1><small>${esc(d.garage.bike)} · ${esc(d.profile.weight)} kg · ${esc(d.profile.practice)}</small></div>${btn('go:rider','Profil','link','user')}</div>
+ <div class="segments">${['A · Référence','B · Mon vélo','C · Essai'].map(t=>btn('config:'+t[0],t,'choice','',`aria-pressed="${config===t[0]}"`)).join('')}</div>
+ <div class="toolbar"><div class="base">${hint('Sources',esc(provenance())+'. Les pressions initiales du FLOAT X sont estimées en convertissant le poids équipé en livres. Un écart à la cible ne constitue pas un diagnostic. Clics en ouvrant depuis fermé. '+foxLink()+' '+foxLink('rear'))}</div>
+ ${compareAccess()}</div>
+ ${selectVariant?btn('variant','Identifier le ressort FOX 38','soft','fork'):''}
+ ${edit&&['front','rear'].some(s=>['pressure','lsr','hsr','lsc','hsc'].some(k=>known(a[s][k])&&!known(editor[s][k])))?btn('aider','Préremplir les champs libres','soft','down'):''}
+ ${edit&&staleDraft()?'<details class="panel"><summary>Ancien essai à vérifier</summary>'+values(staleDraft())+'</details>':''}
+ ${edit?'<div class="manualPanel">':''}
+ ${cards(config==='A'?a:edit?editor:d.B,config)}
+ ${edit?`<div class="savebar">${btn('save-edit','Vérifier sur le vélo','primary','check')}${btn('cancel-draft','Reprendre B','link')}</div></div>`:btn('config:C',hasReading(d.B)?'Préparer un essai':'Saisir mes relevés','primary','tune')}
+ ${hasReading(d.B)?btn('go:ride','Retour à la sortie','soft','trail'):''}</div>`
 }
+function hardware(){
+ const g=d.garage
+ const ready=hasReading(d.B)
+ return `<div class="lean"><section class="journey alpineHome">
+ <img class="ridge" src="./assets/ridge.svg" alt="VTT en montagne">
+ <section class="alpineCard myBike"><small>MON VÉLO</small><h1>${esc(g.bike=== [g.brand,g.bikeModel,g.bikeVersion,g.bikeYear].join(' · ')?[g.brand,g.bikeModel].join(' '):g.bike)}</h1>
+ <div>${esc([g.bikeVersion,g.bikeYear].filter(Boolean).join(' · '))}</div>
+ <div class="riderLine">${icon('user')}${esc([d.profile.weight&&d.profile.weight+' kg',d.profile.practice].filter(Boolean).join(' · '))}</div></section>
+ <div class="duo">${['front','rear'].map(s=>`<section class="alpineCard">${part(s)}<div><small>${parts[s]}</small><b>${known(d.B[s].pressure)?esc(d.B[s].pressure):'—'}</b> psi<small>${esc(d.B[s].model?.replace(' Factory','')||'À identifier')}</small></div></section>`).join('')}</div>
+ ${ready?btn('stage:1','Préparer ma sortie '+icon('next'),'primary','trail'):btn('go:settings','Saisir mes relevés','primary','tune')}
+ <details class="departure"><summary>Mon vélo au départ</summary>${progress(0)}${hero()}${values(d.B)}${btn('go:settings','Modifier mes relevés','soft','tune')}</details></section></div>`
+}
+function recap(){
+ return `<section class="lean panel journey">${progress(3)}<h2>Bilan de sortie</h2>${info(w.context)}${feelingRecap(w.feelings)}
+ <h3>Points à retenir</h3><div class="chips">${[...axes,'Talonnage'].map((x,i)=>btn('tag:'+i,x,selected.includes(x)?'picked':'chip','','aria-pressed="'+selected.includes(x)+'"')).join('')}</div>
+ ${actual?controls('actual',actual,10)+btn('notes','Retirer les notes','link'):btn('notes','Noter les six axes sur 10','soft','radar')}
+ <label>Commentaire facultatif<textarea id="memo" maxlength="500">${esc(memo)}</textarea></label>
+ ${btn('collect','Enregistrer la sortie','primary','save')}${btn('collect:edit','Enregistrer puis modifier mes réglages','soft','tune')}${btn('stage:2','Retour','link','back')}</section>`
+}
+function rideCard(r){
+ return `<section class="lean panel report">${row(btn('go:log','Historique','link','back'),btn('print','Imprimer','link','book'))}
+ <h1>${esc(r.context.place)}</h1><h3>${terrains[r.t]} · ${esc(r.bike)}</h3>${info(r.context)}${feelingRecap(r.feelings)}
+ <p>${esc(r.tags.join(' · '))}</p><p>${esc(r.note)}</p>
+ ${r.actual?axes.map((x,i)=>row(x,r.actual[i]+'/10')).join(''):''}
+ ${r.followUp?'<h3>Après la sortie</h3>'+summaryTable(r.before,r.followUp.set,true):''}
+ <details open><summary>B · Réglages au départ</summary>${values(r.before)}</details>
+ <details><summary>A · Repères à la date de sortie</summary><p>${esc(r.edition)} · ${esc(r.weight)} kg</p>${values(r.A)||'Aucun repère'}</details>
+ ${btn('reuse:'+view,'Réutiliser le réglage de départ','soft','undo')}</section>`
+}
+
 function controls(group,values,max){
  return `<div class="axes">${axes.map((name,i)=>`<div class="axis"><div><b>${name}</b><small>${hints[i]}</small></div>
  <div class="points">${btn('adjust:'+group+':'+i+':-1','','square','minus','aria-label="Diminuer '+name+'"')}<output data-value="${group}${i}">${values[i]}</output>${btn('adjust:'+group+':'+i+':1','','square','plus','aria-label="Augmenter '+name+'"')}</div>
@@ -476,7 +756,7 @@ function feedback(){
  const opts=s==='tires'?Object.entries(tireFeel):symptoms[t].filter(i=>i===9||cases[i][1]===s).sort((a,b)=>relevance(w.points,b)-relevance(w.points,a)).map(i=>[i,cases[i][0]])
  return select('feel-'+s,name,w.feelings[s]||'',[['','Choisir un ressenti'],['ok','Top'],...opts,['na','Non évalué']])
  }).join('')}
- <div class="actions">${btn('stage:1','Retour','plain back','back')}${btn('advise','Voir le conseil','primary','check')}</div>
+ <div class="actions">${btn('stage:1','Retour','plain back','back')}${btn('review','Voir le bilan','primary','check')}</div>
  </section>`
 }
 function chooseConcern(s){
@@ -516,7 +796,7 @@ function delta(p,reverse=false){
  const a=p.before[s][k],b=p.after[s][k]
  return `<div class="delta"><small>${refName(s,k)}</small><b>${unit(k,reverse?b:a)} <em>à</em> ${unit(k,reverse?a:b)}</b></div>`
 }
-const summaryTable=(a,b=null,only=false,full=false)=>`<div class="table"><div><b>Réglage</b><b>${b?'Départ':'Valeur'}</b>${b?'<b>Essai</b>':''}</div>
+const summaryTable=(a,b=null,only=false,full=false)=>`<div class="table"><div><b>Réglage</b><b>${b?'Départ':'Valeur'}</b>${b?'<b>Après</b>':''}</div>
  ${Object.keys(parts).map(s=>{
  const rows=keys(s).map(k=>{
  const v=a[s]?.[k],v2=b?.[s]?.[k],diff=b&&unit(k,v)!==unit(k,v2)
@@ -662,6 +942,7 @@ function finalRadar(p,post){
  return p.legacy06||!p.points?'<p>Ancien essai sans radar</p>':`<h3>${icon('radar')} Profil de conduite</h3>${radar(p.points,p.current,p.id===12?null:p.proposed,post,p.rated)}`
 }
 function sheet(){
+ if(d.rides[view].collection)return rideCard(d.rides[view])
  const r=d.rides[view],g=r.garage||{}
  return `<div class="head"><h1>Fiche d’essai</h1><div class="row">${btn('go:log','Historique','soft','history')}${btn('print','Imprimer','soft','book')}</div></div>
  <div class="layout report"><section class="panel">
@@ -673,7 +954,7 @@ function sheet(){
  ${delta(r)}
  <p>Départ ${num(r.from)} · ${r.keep?'Conservé en '+num(r.to):r.id===12?'Référence':'Retour à '+num(r.from)}</p>
  <p>${esc(r.tags.join(' · '))}</p><p class="note">${esc(r.note)}</p>
- ${r.A?abc(r.before,r.id===12?null:r.after,r.A,g):''}
+ <p class="fine">${esc(r.edition||'Édition non enregistrée')}</p>${r.A?abc(r.before,r.id===12?null:r.after,r.A,g):''}
  ${Number.isInteger(r.origin)?'<p>Ressenti initial · '+esc(cases[r.origin]?.[0])+(r.origin===9?" · "+esc(parts[r.impactSide||r.s]):"")+'</p>':''}
  ${summaryTable(r.before,r.after,false,true)}
  <small>— Valeur non relevée · Enregistré le ${dt(r.end)}</small>
@@ -686,19 +967,19 @@ function history(){
  const places=[...new Set(d.rides.map(r=>r.context?.place).filter(Boolean))]
  const rows=d.rides.map((r,i)=>({r,i})).filter(({r})=>(!spot||r.context?.place===spot)&&(!surface||r.context?.ground===surface)&&(kind==='all'||r.context?.type===kind)&&(terrainFilter==='all'||r.t===+terrainFilter)&&(filter==='all'||r.outcome===filter))
  return `<div class="head"><h1>Historique</h1>${btn('backup','Sauvegarde','soft','downfile')}</div>
- <div class="layout"><section class="panel"><h2>Mes essais</h2>
- ${d.rides.length?`<div class="filters logfilter">${select('spot','Lieu',spot,[['','Tous les lieux'],...places.map(x=>[x,esc(x)])])}${select('surface','Sol',surface,[['','Tous les sols'],...ground.map(x=>[x,x])])}${select('kind','Pratique',kind,[['all','Toutes'],...types.map(x=>[x,x])])}${select('terrainFilter','Terrain',terrainFilter,[['all','Tous les terrains'],...terrains.map((x,i)=>[i,x])])}${select('filter','Résultat',filter,[['all','Tous les résultats'],...['Mieux','Pareil','Moins bien','Interrompu','Référence'].map(x=>[x,x])])}</div>
+ <div class="layout"><section class="panel"><h2>Mes sorties</h2>
+ ${d.rides.length?`<details><summary>Filtrer les sorties</summary><div class="filters logfilter">${select('spot','Lieu',spot,[['','Tous les lieux'],...places.map(x=>[x,esc(x)])])}${select('surface','Sol',surface,[['','Tous les sols'],...ground.map(x=>[x,x])])}${select('kind','Pratique',kind,[['all','Toutes'],...types.map(x=>[x,x])])}${select('terrainFilter','Terrain',terrainFilter,[['all','Tous les terrains'],...terrains.map((x,i)=>[i,x])])}${select('filter','Résultat',filter,[['all','Tous les résultats'],...['Mieux','Pareil','Moins bien','Interrompu','Référence'].map(x=>[x,x])])}</div></details>
  ${rows.map(({r,i})=>`<article>
- <div class="row"><img alt="" src="./t${r.t}.webp"><div class="grow"><h3>${esc(r.context?.place||terrains[r.t])}</h3><small>${r.context?esc(frDate(r.context.date)+' · '+r.context.type+' · '+terrains[r.t]):dt(r.end)}</small></div><b class="badge ${r.outcome==='Mieux'?'green':''}">${esc(r.outcome)}</b></div>
- <h4>${cases[r.id][0]}</h4>${delta(r)}<p>${r.keep?num(r.to)+' conservée':r.id===12?'Référence':'Retour à '+num(r.from)} ${r.tags.length?'· '+esc(r.tags.join(' · ')):''}</p>
+ <div class="row"><img alt="" src="./t${r.t}.webp"><div class="grow"><h3>${esc(r.context?.place||terrains[r.t])}</h3><small>${r.context?esc(frDate(r.context.date)+' · '+r.context.type+' · '+terrains[r.t]):dt(r.end)}</small></div><b class="badge ${r.outcome==='Mieux'?'green':''}">${r.collection?'Sortie':esc(r.outcome)}</b></div>
+ ${r.collection?feelingRecap(r.feelings)+(r.followUp?summaryTable(r.before,r.followUp.set,true):''):`<h4>${cases[r.id][0]}</h4>${delta(r)}`}
  ${r.note?`<p class="note">${esc(r.note)}</p>`:''}
  <div class="row flex">${btn('inspect:'+i,'Voir la fiche','link','compare')}${btn('reuse:'+i,'Réutiliser','soft','undo')}</div></article>`).join('')||'<p>Aucun essai pour cette sélection.</p>'}`:
  `<div class="empty">${icon('history')}<h3>Ton premier essai</h3><p>Indique les conditions puis note le résultat de ton passage. Les essais écartés restent aussi accessibles ici.</p>${btn('go:ride','Commencer','primary')}</div>`}</section>
- <aside><section class="panel"><h3>${icon('book')} Versions du réglage</h3>
+ <aside><section class="panel"><details><summary>Journal des réglages</summary>
  ${versions.length?`<p>Ouvre une version pour la consulter ou la réutiliser.</p>
  ${versions.length>1?btn('compare','Comparer deux versions','soft','compare'):''}
  ${versions.map(v=>btn('version:'+v.n,`${badge(v.n)}<span class="grow">${esc(v.reason)}<small>${dt(v.date)}${v.n===d.versions.length?' · Actif':''}</small></span>${icon('next')}`,'version')).join('')}`:`<p>Relève les valeurs de ton vélo ou lance un essai pour créer la première version.</p>${btn('go:settings','Relever mes réglages','soft')}`}
- </section></aside></div>`
+ </details></section></aside></div>`
 }
 function compare(){
  const [a,b]=pair.map(n=>d.versions[n-1])
@@ -714,6 +995,7 @@ function block(){
 }
 function propose(set,reason){
  if(block())return
+ if(Object.keys(parts).some(s=>set[s].model!==d.B[s].model||set[s].casing!==d.B[s].casing))return toast("Le montage a changé. Consulte la fiche historique.")
  if(invalidEquipment(d.garage,set))return toast('Cette version dépasse les limites du matériel actuel.')
  if(!changes(d.B,set).length){modal('Réglage déjà actif','<p>Ces valeurs sont déjà celles de ton vélo.</p>');return}
  restore={set,reason}
@@ -742,6 +1024,7 @@ function editValue(input){
  const [s,k]=key.split('-')
  const set=page==='settings'?editor:w.set
  const value=input.value
+ input.closest('.setting')?.classList.remove('firstMeasure')
  if(k==='pressure'&&known(set[s].pressure)&&(+value!==+set[s].pressure||value==='')&&known(set[s].sag)){
    delete set[s].sag
    const inputSag=$('[data-key="'+s+'-sag"]')
@@ -760,6 +1043,16 @@ function editValue(input){
  refreshValues(s)
 }
 function refreshValues(s){
+ if(page==='settings'){
+   rememberDraft()
+   const card=$('[data-component="'+s+'"]')?.closest('.alpineCard')
+   if(card){
+    const box=document.createElement('div');box.innerHTML=cards(editor,'C')
+    const src=box.querySelector('[data-component="'+s+'"]').closest('.alpineCard')
+    card.querySelectorAll(':scope > .metrics').forEach(x=>x.remove())
+    src.querySelectorAll(':scope > .metrics').forEach(x=>card.insertBefore(x,card.querySelector('details')))
+   }
+ }
  const set=page==='settings'?editor:w.set
  const summary=$('[data-summary="'+s+'"]')
  const key=s.startsWith('t')?'bar':'pressure'
@@ -767,7 +1060,7 @@ function refreshValues(s){
  if($('#hint-'+s))$('#hint-'+s).innerHTML=sagHint(set,s)
  if($('#sag-advice'))$('#sag-advice').innerHTML=advice()
  if($('#cockpit'))$('#cockpit').innerHTML=cockpit(set)
- if($('#ab'))$('#ab').innerHTML=abc(set)
+ if($('#ab'))$('#ab').innerHTML=abc(d.B)
  if($('#bike-now'))$('#bike-now').innerHTML=active(set)
  if($('#action-plan'))$('#action-plan').innerHTML=actionPlan()
  if($('#preview')&&eligible())$('#preview').innerHTML=preview()
@@ -775,14 +1068,21 @@ function refreshValues(s){
 }
 function step(input,dir){
  const val=input.value
- if(!val&&input.dataset.key==='quick'&&input.step!=='1'){input.focus();return}
- if(!val&&(input.dataset.key.endsWith('sag')||+input.max>=140||input.step==='0.01')&&!['weight','quick'].includes(input.dataset.key)){
-   targetInput=input
-   modal('Valeur relevée',`<p>${esc(input.getAttribute('aria-label'))} · ${esc(input.nextElementSibling.textContent)}</p><div id="psi" class="delta"><b>—</b></div><div class="digits">${['1','2','3','4','5','6','7','8','9','effacer','0','.'].map(x=>btn('digit:'+x,x==='effacer'?'Effacer':x==='.'?',':x,'pad')).join('')}</div>${btn('psi','Valider','primary','check','disabled')}`)
-   return
+ if(!val){
+   const [s,k]=input.dataset.key.split('-')
+   const a=page==='settings'?references(d.garage,d.profile,editor)[s]?.[k]:null
+   if(known(a)&&a>=+input.min&&a<=+input.max){
+     input.value=a;editValue(input);toast(s==='rear'&&k==='pressure'?'Estimation au poids reprise':'Repère repris · ajuste la valeur avec − ou +');return
+   }
+   if(['pressure','bar','sag','width'].includes(k)){
+     input.closest('.setting').classList.add('firstMeasure')
+     return toast('Touche la case centrale pour saisir ta première mesure.')
+   }
+   else if(dir<0)return toast('Indique une première valeur ou touche +.')
+   else {input.value=Math.max(+input.min,k==='bar'?0.05:1);editValue(input);return}
  }
  const inc=input.step==='0.01'?0.05:1
- input.value=Math.max(+input.min,Math.min(+input.max,Math.round((+val+inc*dir)*100)/100))
+ input.value=Math.max(+input.min,Math.min(+input.max,Math.round((+input.value+inc*dir)*100)/100))
  editValue(input)
 }
 function checkInputs(){
@@ -802,6 +1102,22 @@ document.addEventListener('click',async e=>{
  if(!button||busy)return
  const [action,arg,dir,amount]=button.dataset.a.split(':')
  const n=+arg
+ if(action==='bubble'){
+   e.preventDefault()
+   const note=button.nextElementSibling,open=note.hidden
+   note.hidden=!open;button.setAttribute('aria-expanded',String(open))
+   if(open)note.scrollIntoView({block:'nearest'})
+   return
+ }
+ if(action==='benchmark'){if(page==='settings'&&!checkInputs())return;return benchmark()}
+ if(action==='cancel-draft'){
+   modal('Annuler les modifications ?',`${btn('reset-draft','Reprendre B','primary')}${btn('close','Continuer la saisie','soft')}`);return
+ }
+ if(action==='reset-draft'){editor=copy(d.B);rememberDraft();dialog.close();render();return}
+ if(action==='config'&&checkInputs()){
+   config=arg;render();return
+ }
+ if(action==='manual-weather'){requestId++;delete w.context.forecast;refresh();return}
  if(action==='close')dialog.close()
  if(action==='ready'||action==='use-saved'){
     if(action==='use-saved')w.set=copy(d.B)
@@ -809,9 +1125,27 @@ document.addEventListener('click',async e=>{
     dialog.close();stage=1;id=null;refresh(true)
  }
  if(action==='all-good'){w.feelings={front:'ok',rear:'ok',tires:'ok'};refresh()}
- if(action==='advise'){
-    if(Object.keys(groups).some(s=>!w.feelings[s]))return toast('Choisis un ressenti ou « Non évalué » pour chaque équipement.')
-    chooseConcern(concerns()[0]);stage=3;refresh(true)
+ if(action==='models'||action==='model'||action==='new-bike'&&!block()){
+   if(action==='new-bike')adding=true
+   chosen=action==='model'?catalogData.bikes.find(x=>x.id===arg)||{id:'',build:{}}:null
+   move('guide');return
+ }
+ if(action==='review'){
+   if(Object.keys(groups).some(s=>!w.feelings[s]))return toast('Choisis un ressenti par équipement.')
+   stage=3;refresh(true)
+ }
+ if(action==='collect'){
+   await commit(f=>{
+     if(!w.context.place||!w.context.date||!w.context.weather||!w.context.ground||stage!==3||!hasReading(f.B))throw Error('Complète les données de départ.')
+     if(changes(w.set,f.B).length)throw Error('Vérifie le réglage de départ.')
+     begin(f,t,12,null,{...w,origin:null,collection:true})
+     Object.assign(f.pending,w.startSnapshot||{},{collection:true})
+     finish(f,'Référence',false,memo,selected,actual)
+   },'Sortie enregistrée',()=>{
+     init();filter=terrainFilter=kind='all';spot=surface='';view=0
+     move(arg==='edit'?'settings':'sheet')
+     if(arg==='edit'){followUp=d.rides[0].end;config='C';render()}
+   })
  }
  if(action==='concern'){chooseConcern(arg);refresh(true)}
  if(action==='record'){
@@ -826,8 +1160,8 @@ document.addEventListener('click',async e=>{
     modal('Ressort de la FOX 38',`<p>Vérifie la variante sur ta fourche ou avec le FOX ID. Le moteur du vélo ne suffit pas à la déterminer.</p>${['FLOAT','FLOAT E-Bike+'].map((v,j)=>btn('choose-variant:'+j,v+' · '+unit('pressure',baseline({...d.garage,variant:v},d.profile)?.pressure),'soft')).join('')}${foxLink()}`)
  }
  if(action==='choose-variant'){
-    await commit(f=>{f.garage.variant=['FLOAT','FLOAT E-Bike+'][n]},'Variante enregistrée',()=>{
-      w.set=preload({...d,B:w.set});stash()
+    await commit(f=>{f.garage.variant=['FLOAT','FLOAT E-Bike+'][n]},'',()=>{
+      editor=savedDraft();stash()
     })
  }
  if(action==='quick'){
@@ -839,7 +1173,10 @@ document.addEventListener('click',async e=>{
    dialog.close();refresh()
  }
  if(action==='bike')await openBike(n)
- if(action==='active-bike')$('.cockpit').scrollIntoView({block:'center'})
+ if(action==='fleet'){
+   modal('Mes vélos',fleet(d).map((b,j)=>btn(j?'bike:'+b.id:'close',esc(b.name)+(j?'':' · Actif'),j?'soft':'picked',j?'bike':'check')).join('')+btn('new-bike','Ajouter un vélo','primary','plus'))
+ }
+ if(action==='piece'&&!block()){$('.toast').hidden=true;piece=arg;render();window.scrollTo(0,0)}
  if(action==='reset-base')modal('Reprendre le réglage actuel ?',`<p>Seules les valeurs de départ de la sortie seront remplacées. Le lieu, la météo et la pratique restent inchangés.</p>${btn('reset-confirm','Reprendre B','primary','undo')}`)
  if(action==='reset-confirm'){dialog.close();w.set=copy(d.B);w.next=null;w.rated=false;w.current=neutral();refresh(true)}
  if(action==='locate'){
@@ -857,16 +1194,11 @@ document.addEventListener('click',async e=>{
     const input=$('[data-key="'+arg+'-'+dir+'"]')
     if(!input)return
     for(let node=input.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true
-    const target=input.closest('.setting')
+    const target=input.closest('.setting')||input.parentElement
     target.classList.add('located')
     requestAnimationFrame(()=>{target.scrollIntoView({block:'center'});input.focus({preventScroll:true});input.select()})
     setTimeout(()=>target.classList.remove('located'),2200)
  }
- if(action==='new-bike'&&!block()){
-   if(dirty)return toast('Enregistre tes modifications avant de changer de vélo.')
-   modal('Ajouter un vélo',`<label>Nom du vélo<input id="newName" maxlength="80" placeholder="Marque et modèle"></label><p>Tu gardes ton profil. Les composants et les réglages de ce vélo seront vides.</p>${btn('create-bike','Créer et sélectionner','primary','check')}`)
- }
- if(action==='create-bike')await openBike(0,$('#newName').value)
  if(action==='leave'){dirty=false;move(arg)}
  if(action==='edit-c'){
    const a=suggestion()
@@ -929,13 +1261,13 @@ document.addEventListener('click',async e=>{
     if(!c.time){
       try{c.time=new Intl.DateTimeFormat('fr-FR',{timeZone:p.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())}catch{}
     }
-    refresh()
+    refresh();await requestWeather('conditions')
  }
  if(action==='lastplace'){
   const c=d.rides.find(r=>r.context?.place).context
   resetForecast(w.context);w.context.geo=c.geo;w.context.place=c.place;w.context.altitude=c.altitude;refresh()
  }
- if(action==='stage'){delete w.origin;
+ if(action==='stage'){delete w.origin;requestId++;
   if(stage===0&&n===1){
    const error=invalidEquipment(d.garage,w.set)
    if(error)return toast(error+' · vérifie la plage de réglage')
@@ -948,6 +1280,8 @@ document.addEventListener('click',async e=>{
     w.context.place=w.context.place.trim()
     if(invalidEquipment(d.garage,w.set))return toast('Corrige les valeurs hors plage à l’étape Vélo.')
     if(!w.context.weather||!w.context.ground)return toast('Choisis la météo et l’état du sol.')
+    if(!hasReading(d.B)||changes(w.set,d.B).length)return toast('Confirme tes relevés dans Réglages.')
+    w.startSnapshot=copy({garage:d.garage,rider:d.profile,weight:d.profile.weight,edition:catalogue(),A:references(d.garage,d.profile,w.set),date:Date.now()})
    }
   }
   stage=n;id=null;refresh(true)
@@ -1013,17 +1347,54 @@ document.addEventListener('click',async e=>{
    ${btn('end:'+(keep?1:0)+':'+(action==='stop'?1:0),'Confirmer et enregistrer','primary','check')}`)
  }
  if(action==='end')await commit(f=>finish(f,['', 'Interrompu','Référence'][+dir]||outcome,!!n,memo,selected,actual),'Fiche enregistrée',()=>{init();filter=terrainFilter=kind='all';spot=surface='';view=0;page='sheet'})
- if(action==='save-edit'&&!block()){
-   if(invalidEquipment(d.garage,editor))return toast('Vérifie les plages du matériel.')
+
+ if(action==='aider'&&!block()){
    if(!checkInputs())return
-   if(!changes(d.B,editor).length)return toast('Aucun changement à enregistrer.')
-   modal('Enregistrer '+num(d.versions.length+1),`<p>Les versions précédentes restent disponibles.</p>${summaryTable(d.B,editor,true)}<label>Nom facultatif<input id="reason" placeholder="Relevé manuel" maxlength="64"></label>${btn('manual','Valider le relevé','primary','save')}`)
+   const a=references(d.garage,d.profile,editor),prep=copy(editor)
+   for(const s of ['front','rear'])for(const k of ['pressure','lsr','hsr','lsc','hsc']){
+     const [lo,hi]=equipmentBounds(d.garage,editor,s,k)
+     if(!known(editor[s][k])&&known(a[s][k])&&a[s][k]>=lo&&a[s][k]<=hi)prep[s][k]=a[s][k]
+   }
+   if(!changes(editor,prep).length)return toast('Aucun autre repère applicable.')
+   config='C';editor=prep;rememberDraft();render();$('.manualPanel').scrollIntoView({block:'start'})
+   
  }
- if(action==='manual')await commit(f=>version(f,editor,$('#reason').value.trim()||'Relevé manuel'),'Version enregistrée',()=>{page='ride';resetEditor()})
+ if(action==='save-edit'&&!block()){
+   if(!checkInputs())return
+   const liste=changes(d.B,editor)
+   if(!liste.length)return toast('Aucun changement à enregistrer.')
+   modal('Vérifier sur le vélo',`<div class="mass"><label><input id="bulk" data-a="bulk" type="checkbox">Tout sélectionner</label><b id="total" role="status">0/${liste.length}</b>${hint('Validation','Confirme seulement les changements effectués. Mesure à nouveau le SAG après un changement de pression.')}</div>
+   <div class="verifyList">${liste.map(({s,k,from,to},i)=>`<label class="verification"><input type="checkbox" value="${i}"><span>${parts[s]} · ${fieldName(s,k)}</span><b>${unit(k,from)==='—'?'':esc(unit(k,from))+' → '}${esc(unit(k,to))}</b></label>`).join('')}
+   <label>Nom facultatif<input id="reason" placeholder="Relevé manuel" maxlength="64"></label></div>
+   <div class="confirmBar">${btn('manual','Confirmer la sélection','primary','save','disabled')}</div>`)
+   const bulk=$('#bulk')
+   bulk.onchange=()=>{
+     const boxes=dialog.querySelectorAll('.verification input')
+     boxes.forEach(b=>b.checked=bulk.checked);boxes[0].onchange()
+   }
+   for(const box of dialog.querySelectorAll('.verification input'))box.onchange=()=>{
+     const nb=dialog.querySelectorAll('.verification input:checked').length
+     $('#total').textContent=nb+'/'+liste.length
+     bulk.checked=nb===liste.length
+     bulk.indeterminate=nb>0&&nb<liste.length
+     dialog.querySelector('[data-a="manual"]').disabled=!nb
+   }
+ }
+ if(action==='manual'){
+   const choix=[...dialog.querySelectorAll('.verification input:checked')].map(b=>+b.value)
+   await commit(f=>{
+     confirmer(f,editor,choix,$('#reason').value.trim())
+     if(followUp&&f.rides[0]?.end===followUp)f.rides[0].followUp={set:copy(f.B),date:Date.now(),version:f.versions.length}
+   },'',()=>{
+     rememberDraft();resetEditor();page=followUp?'sheet':'ride';followUp=null;benchmark()
+   })
+ }
  if(action==='compare'){pair=[d.versions.length-1,d.versions.length];compare()}
  if(action==='version'){
    const v=d.versions[n-1]
-   modal(num(n)+' · '+esc(v.reason),`<p>${dt(v.date)} · ${esc(v.bike)} · ${esc(v.weight||'—')} kg</p>${summaryTable(v.set)}
+   modal(num(n)+' · '+esc(v.reason),`<p>${dt(v.date)} · ${esc(v.bike)} · ${esc(v.weight||'—')} kg · ${esc(v.edition||'Édition non enregistrée')}</p>
+   ${n>1?'<h3>Écarts avec la version précédente</h3>'+summaryTable(d.versions[n-2].set,v.set,true):'<p>Premier relevé</p>'}
+   <h3>Réglage complet</h3>${summaryTable(v.set)}
    ${n===d.versions.length?'':btn('load:'+n,'Réutiliser cette version','primary','undo')}`)
  }
  if(action==='load')propose(d.versions[n-1].set,'Reprise de '+num(n))
@@ -1064,15 +1435,12 @@ document.addEventListener('input',e=>{
  if(i.id==='memo'){memo=i.value;stash()}
  if(i.dataset.ctx){
   const c=w.context,k=i.dataset.ctx
-  if(k==='place'&&c.geo){delete c.geo;c.altitude='';$('[data-ctx="altitude"]').value=''}
+  if(k==='place'){delete c.geo;c.altitude='';foundPlaces=[]}
   if(['place','date','time'].includes(k)){
-    if(c.forecast){
-      $('[data-ctx="temp"]').value=''
-      for(const b of main.querySelectorAll('[data-a^="pick:weather:"]')){b.className='chip';b.setAttribute('aria-pressed','false')}
-    }
     resetForecast(c)
+    $('#sky').innerHTML=sky(c)
   }
-  if(k==='temp'){requestId++;delete c.forecast}
+  if(k==='temp'||k==='altitude'){requestId++;delete c.forecast}
   c[k]=i.value
   if($('#geo-status'))$('#geo-status').innerHTML=geoStatus(c)
   stash()
@@ -1096,24 +1464,65 @@ function applyCatalog(form,field,value){
  function equip(k,ref){
   const x=catalogData.parts.find(p=>p.id===ref&&p.kind===slots[k])
   put(k+'Ref',x?.id)
-  if(!x)return
-  const old=form.elements.namedItem('g.'+k).value
+  if(!x){
+    for(const suf of ['Year','Brand','Model','Edition','Id','Travel','Casing','Compound','Generation'])put(k+suf,'')
+    if(k==='fork')put('variant','')
+    put(k,'');return
+  }
+  const old=form.elements.namedItem('g.'+k)?.value??d.garage[k]
   put(k,x.label)
   for(const name of ['brand','model','year','edition','compound','casing','generation'])put(k+name[0].toUpperCase()+name.slice(1),x[name])
   if(old!==x.label){
+    if(k==='fork'||k==='shock')put(k+'Travel','')
     if(k==='motor'){put('firmware',x.software);put('torque','')}
     if(k==='fork'||k==='shock'){put(k+'Id','');if(k==='fork')put('variant','')}
     if(slots[k]==='tire')for(const v of ['Bar','Source','Min','Max'])put((k==='frontTire'?'tf':'tr')+v,'')
   }
  }
  if(field==='catalogId'){
+  $('#buildChoice').replaceChildren()
   const b=catalogData.bikes.find(x=>x.id===value)
   if(!b)return
   put('brand',b.brand);put('bikeModel',b.model);put('bikeVersion',b.edition);put('bikeYear',b.year)
   put('bike',[b.brand,b.model,b.edition].join(' '))
-  for(const [k,id] of Object.entries(b.build))equip(k,id)
+  const examples=Object.entries(b.build)
+  if(examples.length){
+   const box=$('#buildChoice')
+   box.innerHTML='<label class="tick"><input type="checkbox" id="takeBuild"> Reprendre les équipements proposés</label><small>'+esc(examples.map(([,id])=>catalogData.parts.find(x=>x.id===id)?.label).join(' · '))+'</small><p class="fine">Exemples à vérifier. Les pièces remplacées perdent leurs relevés actifs. Les versions passées restent disponibles.</p>'
+   box.querySelector('input').onchange=e=>{
+    box.querySelectorAll('input[type=hidden]').forEach(x=>x.remove())
+    if(!e.target.checked)return
+    for(const [k,id] of examples){
+     for(const suffix of ['','Ref','Brand','Model',...(k==='motor'?['Generation']:slots[k]==='tire'?['Compound','Casing']:['Year','Edition','Id'])]){
+       const input=document.createElement('input')
+       input.type='hidden';input.name='g.'+k+suffix;input.value=d.garage[k+suffix]??'';box.append(input)
+     }
+     for(const key of k==='motor'?['firmware','torque']:k==='fork'?['variant']:[]){
+       const input=document.createElement('input')
+       input.type='hidden';input.name='g.'+key;input.value=d.garage[key]??'';box.append(input)
+     }
+     equip(k,id)
+     if(k==='fork'||k==='shock'){
+       const el=document.createElement('input')
+       el.type='hidden';el.name='g.'+k+'Travel';el.value=fact(id,'travel')??'';box.append(el)
+     }
+    }
+   }
+  }
   toast('Modèle repris · vérifie chaque équipement')
- }else if(field.endsWith('Ref'))equip(field.slice(0,-3),value)
+ }else if(field.endsWith('Ref')){
+    form.querySelector('.customPart').hidden=!!value
+    const key=field.slice(0,-3)
+    equip(key,value)
+    if($('#tech'))$('#tech').innerHTML=sheetData(value)
+    $('#overrides')?.remove()
+    if($('#personal')){
+      $('#personal').open=!tech(value)
+      if(fact(value,'travel'))put(key+'Travel',fact(value,'travel'))
+      const side=key==='fork'?'front':'rear'
+      for(const suffix of ['Max','Min',...Object.keys(nominal[side]).map(k=>'Max'+k)])put(side+suffix,'')
+    }
+ }
 }
 document.addEventListener('change',async e=>{
  const i=e.target
@@ -1159,7 +1568,7 @@ document.addEventListener('submit',async e=>{
  const rider=e.target.id==='rider'
  if(!rider&&e.target.id!=='garage'||block())return
  const form=new FormData(e.target)
- const prior=preload(d)
+ const prior=copy(d.B)
  await commit(f=>{
    if(rider){
      if(!known($('[data-key="weight"]').value))throw Error('Indique ton poids équipé.')
@@ -1180,7 +1589,7 @@ document.addEventListener('submit',async e=>{
    if(!f.garage.bike||fleet(f).slice(1).some(x=>x.name.toLowerCase()===f.garage.bike.toLowerCase()))throw Error('Indique un nom de vélo distinct.')
    const next=copy(f.B)
    for(const [s,k] of Object.entries({front:'fork',rear:'shock',tf:'frontTire',tr:'rearTire'})){
-     if((next[s].model||'')!==(f.garage[k]||'')){
+     if((next[s].model||'')!==(f.garage[k]||'')||['Ref','Year','Casing','Compound'].some(x=>(d.garage[k+x]||'')!==(f.garage[k+x]||''))){
        next[s]={model:f.garage[k]||''}
        for(const suffix of ['Max','Min',...Object.keys(nominal[s]||{}).map(x=>'Max'+x)]){
           if(String(f.garage[s+suffix])===String(d.garage[s+suffix]))delete f.garage[s+suffix]
@@ -1194,11 +1603,14 @@ document.addEventListener('submit',async e=>{
      const tire=[f.garage[k+'Casing'],f.garage[k+'Compound']].filter(Boolean).join(' · ')
      if(tire&&tire!==[d.garage[k+'Casing'],d.garage[k+'Compound']].filter(Boolean).join(' · '))next[s].casing=tire
    }
-   if(changes(f.B,next).length)version(f,next,'Mise à jour du matériel')
+   if(changes(f.B,next).length){
+     if(hasReading(f.B))version(f,next,'Mise à jour du matériel')
+     else f.B=next
+   }
  },rider?'Profil enregistré':'Vélo enregistré',()=>{
-   dirty=false;page=rider||d.versions.length?'bike':'settings'
-   if(page==='settings')editor=preload(d)
-   const updated=preload(d)
+   dirty=false;piece=null;page='bike'
+   if(page==='settings')editor=copy(d.B)
+   const updated=copy(d.B)
    for(const s of Object.keys(parts)){
      if(w.set[s].model!==d.B[s].model||w.set[s].casing!==d.B[s].casing)w.set[s]=copy(updated[s])
      else for(const k of keys(s))if(!textKey(k)&&!known(d.B[s][k])&&w.set[s][k]===prior[s][k]){
@@ -1212,6 +1624,7 @@ document.addEventListener('submit',async e=>{
      for(const s of Object.keys(parts))if(w.set[s].model!==d.B[s].model)w.set[s]=copy(d.B[s])
      id=null
    }
+   if(!rider)w.set=copy(d.B)
    stash()
  })
 })
@@ -1221,9 +1634,13 @@ try{
 }catch{
  tmp=true;$('#alert').textContent='Stockage indisponible. Mode temporaire, pense à exporter tes données.'}
 recover()
-if(!d.rev&&!d.versions.length&&!d.pending&&!stage&&t===null){
- try{if(!localStorage.getItem('gravity-intro-11')){page='rider';localStorage.setItem('gravity-intro-11','1')}}catch{}
-}
-render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1201',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if(!d.rev&&!d.versions.length&&!d.rides.length&&!stage&&!d.pending)page='guide'
+else if(!d.pending&&!stage&&t===null)page='bike'
 
+render()
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1503',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+
+
+// La première peinture, les relevés et IndexedDB ne dépendent jamais du réseau.
+synchroniser().then(next=>{if(next){publication=next;utiliser(next)}})
+if(beta)masterData().then(next=>{accept(next);extend(catalogData)}).catch(()=>{})
