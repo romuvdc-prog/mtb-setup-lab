@@ -3,7 +3,7 @@ from urllib.parse import urlparse,parse_qs
 import sys,os
 W=int(sys.argv[1])
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+ b=pw.webkit.launch() if os.getenv('WEBKIT') else pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
  c=b.new_context(viewport={'width':W,'height':640 if W==320 else 844},has_touch=True,is_mobile=True,locale='fr-FR',service_workers='block')
  p=c.new_page();p.set_default_timeout(2500)
  p.route("**/rest/v1/gravity_editions*",lambda route:route.abort())

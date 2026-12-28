@@ -19,3 +19,6 @@
 La version historique à la racine conserve ses données. Utilise le lien Gravity ci-dessus pour accéder aux photos et au garage multivélo.
 
 [Référentiel des fonctionnalités et tests](gravity/FONCTIONNALITES.md)
+
+## Bêta Alpine 0.15.0-rc.1
+[Prévisualisation privée](https://mtb-setup-lab-alpine-rc15.moderndolphin128.chatgpt.site) · [Rapport, comparaisons, données et recette](docs/alpine/README.md)
