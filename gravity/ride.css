@@ -243,3 +243,19 @@ dialog .verification b,#total{color:#174db7}
  .garageTitle button{font-size:.8rem}
  .garageTitle h2{font-size:1rem}
 }
+.choosing header nav,.choosing .avatar{display:none}
+.guide,.base{display:grid;gap:14px}
+.guide small,.base small,.modelChoice small{display:block;color:#546782;line-height:1.45}
+.guide .modelChoice{justify-content:space-between;text-align:left;min-height:74px}
+.guide .buildPart,.base .refBlock{border-top:1px solid #dfe6f2;padding-top:12px}
+.base{margin-bottom:16px;background:linear-gradient(145deg,#fff,#edf4ff)}
+.base strong{color:#1555d9;white-space:nowrap;font-size:1.15rem}
+.base h2,.guide h1{margin:0}
+.base .refBlock div{margin-top:5px}
+.guide [hidden]{display:none}
+.guide select,.guide input,.journey input,.journey label,.journey .placegrid>*{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.guide>*{min-width:0}
+.journey textarea{width:100%;min-height:90px;font:inherit;border:1px solid #ccd9ee;border-radius:12px;padding:12px}
+.journey .progress{display:grid;grid-template-columns:repeat(4,1fr)}
+.lean .savebar{position:static;margin:10px 0;padding:0}
+.report .row b{overflow-wrap:anywhere}
