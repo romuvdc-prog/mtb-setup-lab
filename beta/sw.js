@@ -1,4 +1,4 @@
-const BUILD='1501'
+const BUILD='1502'
 const CACHE='mtb-gravity-shell-'+self.registration.scope+'-'+BUILD
 const files=['FONCTIONNALITES.md','index.html','style.css','alpine.css','technical.js','assets/ridge.svg','assets/fork.svg','assets/shock.svg','assets/topo-crete-alpine-v3-01.svg','ride.css','app.js','radar.js','engine.js','store.js','catalog.js','weather.js','editions.js','manifest.webmanifest','icon-192.png','icon-512.png','vala.webp',...Array.from({length:6},(_,i)=>'t'+i+'.webp')]
 self.addEventListener('install',event=>event.waitUntil((async()=>{
