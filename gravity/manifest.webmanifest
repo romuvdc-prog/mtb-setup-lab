@@ -1,12 +1,12 @@
 {
-  "name": "MTB Setup Lab Gravity 0.12.0",
+  "name": "MTB Setup Lab Gravity 0.15.0",
   "short_name": "MTB Gravity",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6fa",
-  "theme_color": "#f4f6fa",
+  "background_color": "#121414",
+  "theme_color": "#121414",
   "icons": [
     {
       "src": "icon-192.png",
