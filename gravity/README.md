@@ -1,12 +1,16 @@
-# MTB Setup Lab · Gravity 0.12.0
+# MTB Setup Lab · Gravity 0.13.0-rc.1
 
-[Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html?v=1201)
+**Candidat en recette** · La page publique reste sur la version déployée jusqu’à validation. [Procédure et contrôles](../docs/LIV-013.md).
+
+Dans Réglages, prépare les valeurs manquantes et vérifie chaque ligne sur le vélo. Confirme seulement les opérations effectuées. Historique conserve la version, ses écarts et son édition technique. Le catalogue FOX est téléchargé en lecture seule. Les carnets restent locaux.
+
+[Ouvrir Gravity sur GitHub Pages](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html?v=1300)
 
 **Sur iPhone** — Dans Safari, touche Partager → Sur l’écran d’accueil → Ouvrir comme app web → Ajouter. Ouvre l’icône MTB Gravity une première fois avec Internet pour mettre les photos et l’app en cache.
 
 **Sans compte** — Le carnet est local. Si tu as déjà des essais dans Safari, utilise Sauvegarde → Exporter en JSON, puis importe la copie depuis l’app installée si ton carnet y est vide. Conserve une sauvegarde avant de supprimer l’app ou d’effacer les données. La recherche de lieux et la météo nécessitent Internet.
 
-[![Santa Cruz Vala sur sentier](vala.webp)](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html?v=1201)
+[![Santa Cruz Vala sur sentier](vala.webp)](https://romuvdc-prog.github.io/mtb-setup-lab/gravity/ouvrir.html?v=1300)
 
 | Cailloux | Racines | Freinage |
 | --- | --- | --- |
