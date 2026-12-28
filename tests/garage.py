@@ -11,6 +11,7 @@ with sync_playwright() as pw:
  def click(a):p.locator('[data-a="'+a+'"]:visible').first.click()
  def save():p.locator('form#garage button[type=submit]').click();p.wait_for_selector('.partsList')
  p.goto('http://127.0.0.1:8281/beta/#garage')
+ click('model:vala-xx');p.fill('[name=kg]','75');p.click('#build .primary');p.wait_for_selector('.base');click('go:bike')
  p.wait_for_selector('.partsList')
  assert p.locator('.cockpit').count()==0
  for width,h in [(320,640),(375,667),(390,844),(414,896),(1200,820)]:
@@ -27,7 +28,7 @@ with sync_playwright() as pw:
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   save()
  assert 'Assegai' in p.inner_text('.partsList')
- click('fleet');click('new-bike');p.fill('#newName','Trail');click('create-bike')
+ click('fleet');click('new-bike');click('model:custom');p.fill('[name=bike]','Trail');p.click('#build .primary');p.wait_for_selector('.base');click('go:bike')
  p.wait_for_selector('.bikeCard:has-text("Trail")')
  click('piece:frame')
  p.select_option('[name="g.catalogId"]','vala-xx')
@@ -50,7 +51,7 @@ with sync_playwright() as pw:
  print('OK · cinq formats, six fiches, variantes, pneus, ajout, montage, retour, persistance, isolation')
  click('go:settings')
  click('aider')
- p.locator('dialog [data-a=save-edit]').click()
+ click('save-edit')
  p.locator('.verification input').first.check()
  click('manual')
  p.locator('dialog').wait_for(state='hidden')
