@@ -150,9 +150,10 @@ export function begin(d,t,id,value,session={}){
  if(!budget(points)||!six(current,10))throw Error('Profil invalide')
  if(!d.versions.length||changes(d.B,a.before).length)version(d,a.before,'Relevé avant essai')
  const origin=session.origin
- const proposed=projection(current,id,a,origin)
+ const collect=id===12&&session.collection===true
+ const proposed=collect?copy(current):projection(current,id,a,origin)
  d.pending=copy({...a,edition:catalogue(),t,id,feelings:session.feelings,impactSide:origin===9?session.s:null,origin:id===11||origin===9?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
- d.C=copy(a.after)
+ d.C=collect?null:copy(a.after)
 }
 export function finish(d,outcome,keep,note,tags,actual=null){
  if(actual!==null&&!six(actual,10))throw Error('Notes invalides')
@@ -170,11 +171,12 @@ export function finish(d,outcome,keep,note,tags,actual=null){
 // A is a snapshot of starting references, independent of B and C.
 export function references(g,p,set){
  const a=blank()
- const fork=baseline(g,p)
+ const fork=baseline(g,p) || (!g.variant && baseline({...g,variant:"FLOAT"},p))
  if(sagRange(g,set,'front'))a.front.sag=sagRange(g,set,'front')
  if(fork && g.fork===set.front.model){
    const {pressure,lsr,hsr,lsc,hsc}=fork
-   a.front={pressure,lsr,hsr,lsc,hsc,sag:[15,20]}
+   a.front={lsr,hsr,lsc,hsc,sag:[15,20]}
+   if(g.variant)a.front.pressure=pressure
  }
  if(g.shock==='FOX Float X Factory'&&g.shock===set.rear.model&&String(g.shockYear)==='2025'){
    a.rear.sag=copy(edition?.contenu.sag??[25,30])

@@ -1,4 +1,4 @@
-import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1302'
+import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1401'
 const beta=globalThis.location?.pathname?.includes('/beta/')
 const name=beta?'mtb-gravity-beta-013':'mtb-gravity-08'
 const oldName='mtb-lab-v05'
@@ -27,7 +27,7 @@ export function convert(raw){
      }
    }
    const check=set=>set&&Object.keys(parts).every(s=>set[s]&&typeof set[s]==='object'&&keys(s).every(k=>set[s][k]==null||valid(s,k,set[s][k])))
-   const ride=r=>r&&Number.isInteger(r.id)&&cases[r.id]&&Number.isInteger(r.t)&&terrains[r.t]&&check(r.before)&&check(r.after)&&
+   const ride=r=>r&&Number.isInteger(r.id)&&cases[r.id]&&Number.isInteger(r.t)&&terrains[r.t]&&check(r.before)&&check(r.after)&&(!r.collection||r.id===12&&r.context&&r.A&&(!r.followUp||check(r.followUp.set)))&&
       Object.hasOwn(parts,r.s)&&keys(r.s).includes(r.k)&& (r.id===12||changes(r.before,r.after).some(c=>c.s===r.s&&c.k===r.k))&&changes(r.before,r.after).filter(c=>!(r.k==='pressure'&&c.s===r.s&&c.k==='sag')).length===(r.id===12?0:1)&&
       ((r.legacy06===true&&r.id<=10&&r.points==null&&r.current==null&&r.proposed==null&&r!==raw.pending)||budget(r.points)&&six(r.current,10)&&six(r.proposed,10))&&(!r.actual||six(r.actual,10))&&
       (!r.context||typeof r.context.place==='string'&&typeof r.context.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.context.date)&&Object.hasOwn(presets,r.context.type))
