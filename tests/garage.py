@@ -53,10 +53,10 @@ with sync_playwright() as pw:
  click('aider')
  click('save-edit')
  p.locator('.verification input').first.check()
- click('manual')
+ click('manual');p.wait_for_selector('dialog .bench');click('close')
  p.locator('dialog').wait_for(state='hidden')
  click('go:bike')
- click('locate:front:pressure')
+ click('benchmark');assert '89 psi' in p.inner_text('.bench');click('close');click('go:settings')
  assert p.input_value('[data-key="front-pressure"]')=='89'
  assert not errors,errors
- print('OK · raccourci pression')
+ print('OK · comparatif garage')
