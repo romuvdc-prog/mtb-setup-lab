@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvrir Gravity · MTB Lab</title>
+<style>body{font:16px/1.5 system-ui;background:#f2f5fa;color:#10223d;margin:0}main{max-width:430px;margin:10vh auto;background:white;border-radius:20px;overflow:hidden}img{width:100%;display:block}section{padding:24px}b{color:#205add}h1{font-size:24px;margin:10px 0}a{display:block;color:white;text-decoration:none;background:#205add;text-align:center;padding:12px;border-radius:12px;margin-top:12px}a[hidden]{display:none}</style>
+</head><body><main><img src="./vala.webp" alt="Santa Cruz Vala"><section><b>MTB LAB · GRAVITY</b><h1>Ouverture du garage</h1>
+<p role="status">Mise à jour des fichiers de l’application. Tes réglages et tes essais restent sur cet appareil.</p>
+<a href="./" hidden>Ouvrir Gravity</a><noscript>Active JavaScript pour ouvrir le garage.</noscript></section></main>
+<script type="module">
+const status=document.querySelector('[role=status]')
+const fallback=()=>{status.textContent='Mise à jour non confirmée. Vérifie ta connexion et recharge cette page, ou ouvre la version disponible.';document.querySelector('a').hidden=false}
+setTimeout(fallback,30000)
+try{
+ if(!('serviceWorker' in navigator))location.replace('./index.html?build=1302')
+ else{
+   const registration=await navigator.serviceWorker.register('./sw.js?build=1302',{scope:'./',updateViaCache:'none'})
+   const worker=registration.installing||registration.waiting||registration.active
+   const inspect=()=>{
+     if(worker.state==='activated')location.replace('./')
+     if(worker.state==='redundant')fallback()
+   }
+   worker.addEventListener('statechange',inspect)
+   inspect()
+ }
+}catch{fallback()}
+</script></body></html>
