@@ -30,6 +30,7 @@ with sync_playwright() as pw:
  assert p.input_value('[data-key=tf-bar]')==''
  def plus(k):p.locator('[data-key="'+k+'"]').locator('../..').locator('[data-a="step:1"]').click()
  plus('front-sag')
+ assert p.input_value('[data-key=front-sag]')==''
  assert not p.locator('dialog').is_visible()
  plus('front-pressure')
  snap('reading')
@@ -51,3 +52,12 @@ with sync_playwright() as pw:
  p.reload();click('go:log');click('inspect:0')
  assert 'Après la sortie' in p.inner_text('main')
  assert not errors
+ click('go:bike');click('fleet');click('new-bike');click('model:custom')
+ p.fill('[name=bike]','Essai libre');p.click('#build .primary');p.wait_for_selector('.base')
+ for key in ['front-pressure','front-sag','tf-bar']:
+  if key=='tf-bar':p.locator('[data-component=tf] summary').click()
+  plus(key)
+  assert p.input_value('[data-key="'+key+'"]')==''
+  assert not p.locator('dialog').is_visible()
+ assert not errors
+ print('OK · relevés sans valeur inventée')

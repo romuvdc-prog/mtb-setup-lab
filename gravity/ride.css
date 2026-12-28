@@ -259,3 +259,19 @@ dialog .verification b,#total{color:#174db7}
 .journey .progress{display:grid;grid-template-columns:repeat(4,1fr)}
 .lean .savebar{position:static;margin:10px 0;padding:0}
 .report .row b{overflow-wrap:anywhere}
+.manualPanel{scroll-margin-top:94px}
+.guide [data-spec]{margin-top:5px;overflow-wrap:anywhere}
+.base .primary,.manualPanel .primary,.journey>.primary{width:100%}
+.base .refBlock .row,.journey>.row.spread,.report>.row.spread{gap:10px}
+.journey>.row.spread>b,.report>.row.spread>b{text-align:right}
+.toast{pointer-events:none}
+@media(max-width:370px){
+ .base{gap:10px}
+ .base .refBlock{padding-top:6px}
+ .manualPanel .setting{flex-wrap:wrap}
+ .manualPanel .setting>.counter{min-width:160px}
+ .manualPanel .setting>div:first-child{min-width:94px}
+}
+.firstMeasure .counter label{box-shadow:inset 0 0 0 2px var(--blue);background:#edf4ff}
+.guide .originHint{font-size:.8rem;margin-top:3px}
+.guide [data-a="model:vala-xx"] .originHint{color:#154fbc;font-weight:600}
