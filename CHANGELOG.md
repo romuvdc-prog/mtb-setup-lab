@@ -1,5 +1,8 @@
 # Historique
 
+## En préparation
+- DEC-001 — Supabase retenu. Migration interne et modèle Excel en attente de recette.
+
 ## Proposé
 - ADR-001 — Gouvernance et conception du catalogue administrable. Aucun changement de l’application.
 

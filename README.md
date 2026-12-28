@@ -23,3 +23,5 @@ La version historique à la racine conserve ses données. Utilise le lien Gravit
 ## Projet
 
 [Gouvernance](AGENTS.md) · [Catalogue et dictionnaire proposés](docs/ADR-001.md) · [Historique](CHANGELOG.md)
+
+[DEC-001 · Supabase](docs/DEC-001.md) · [Dictionnaire de saisie](docs/DATA-001.md) · [Modèle Excel](imports/Gravity.xlsx)
