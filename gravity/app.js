@@ -1,17 +1,18 @@
-import {synchroniser} from './editions.js?build=1300'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1300'
+import {synchroniser} from './editions.js?build=1302'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1302'
+const beta=location.pathname.includes('/beta/')
 const publication=await synchroniser()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')
-import {lookup,seed,slots} from './catalog.js?build=1300'
-import {locations,conditions} from './weather.js?build=1300'
+import {lookup,seed,slots} from './catalog.js?build=1302'
+import {locations,conditions} from './weather.js?build=1302'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=lookup(seed),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1300'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1300'
+import {switchBike,fleet} from './store.js?build=1302'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1302'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1300'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1300'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1302'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1302'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -77,7 +78,7 @@ function render(){
  <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
  ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user')}`
  main.innerHTML=({ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
- $('footer').innerHTML=`<small>Gravity 0.13.0-rc.1 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>${beta?'Bêta · ':''}Gravity 0.13.0-rc.2 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
 }
 const steps=['Vélo','Sortie','Ressenti','Conseil','Bilan']
 function progress(n){
@@ -92,6 +93,7 @@ function hero(){
 function select(k,label,v,opts){
  return `<label>${label}<select name="${k}">${opts.map(([key,x])=>`<option value="${esc(key)}" ${String(key)===String(v)?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
 }
+let piece=null
 function garage(){
  const g=d.garage,p=d.profile
  const choicesFor=key=>{
@@ -117,36 +119,61 @@ function garage(){
  ${text(p,'expectations','Notes personnelles')}</details>
  <button class="primary" type="submit">${icon('check')}Enregistrer mon profil</button>${btn('go:ride','Retour à la sortie','link','back')}</form>`
  const pressureLimits=s=>`<div class="filters">${['Min','Max'].map(k=>text(g,s+k,k+' ('+(s.startsWith('t')?'bar':'psi')+')','number',s.startsWith('t')?'min="0.01" max="8" step="0.01"':'min="1" max="'+(s==='front'?140:350)+'" step="0.1"')).join('')}</div>`
- const pickPart=k=>select('g.'+k+'Ref','Catalogue',g[k+'Ref'],[['','Autre équipement'],...catalogData.parts.filter(x=>x.kind===slots[k]).map(x=>[x.id,[x.label,x.year,x.compound,x.casing].filter(Boolean).join(' · ')])])
+ const selectedPart=k=>g[k+'Ref']||catalogData.parts.find(x=>x.kind===slots[k]&&x.label===g[k]&&x.year&&String(x.year)===String(g[k+'Year']))?.id
+ const pickPart=k=>{
+   const items=catalogData.parts.filter(x=>x.kind===slots[k])
+   const ref=selectedPart(k)
+   return select('g.'+k+'Ref','Modèle',ref,[['','Saisie personnalisée'],...items.map(x=>[x.id,[x.label,x.year,x.compound,x.casing].filter(Boolean).join(' · ')])])
+ }
  const specs=k=>`<div class="filters">${text(g,k+'Brand','Marque')+text(g,k+'Model','Modèle')+(slots[k]==='tire'?text(g,k+'Compound','Gomme')+text(g,k+'Casing','Carcasse'):k==='motor'?text(g,'motorGeneration','Génération'):text(g,k+'Edition','Version'))}</div>`
- const tire=(s,k,label)=>`<h4>${label}</h4>${pickPart(k)+text(g,k,'Nom affiché')+specs(k)}
- ${text(g,s+'Bar','Pression conseillée (bar)','number','min="0.01" max="8" step="0.01"')}
- ${text(g,s+'Source','Source du conseil (guide, calculateur…)')}${pressureLimits(s)}`
- return `<div class="head"><h1>Mon garage</h1>${btn('new-bike','Ajouter un vélo','soft','plus')}</div>
- <div class="layout"><div><section class="panel riderCard">${row('<h3>'+icon('user')+' '+esc(p.name||'Profil du rider')+'</h3>',btn('go:rider','Modifier','link','next'))}
- <small>${esc([p.weight&&p.weight+' kg équipé',p.height&&p.height+' cm',p.level,p.practice].filter(Boolean).join(' · ')||'Compléter mon profil')}</small></section>
- <section class="panel bikes"><h3>${icon('bike')} Mes vélos</h3>
- ${fleet(d).map((b,j)=>btn(j?'bike:'+b.id:'active-bike',esc(b.name)+(j?'':' · Actif'),j?'soft':'picked',j?'bike':'check')).join('')}</section>
- ${d.versions.length?`<section class="panel">${cockpit(d.B)}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`:''}
- <form id="garage" class="panel">
- <h3>${icon('bike')} Mon vélo</h3>
- ${select('g.catalogId','Modèle du catalogue',g.catalogId,[['','Montage personnalisé'],...catalogData.bikes.map(b=>[b.id,[b.brand,b.model,b.edition,b.year].filter(Boolean).join(' · ')])])}
- ${text(g,'bike','Nom du vélo actif')}
- <details name="tech"><summary>Marque, modèle et version</summary><div class="filters">${text(g,'brand','Marque')+text(g,'bikeModel','Modèle')+text(g,'bikeVersion','Version')+text(g,'bikeYear','Année')}</div></details>
- <h3>${icon('tune')} Partie cycle</h3><p class="fine">Vérifie le montage réel. Les équipements du catalogue sont des exemples modifiables.</p>
- <details name="tech"><summary>Fourche</summary>${pickPart('fork')+text(g,'fork','Nom affiché')+specs('fork')}
- <div class="filters">${choices(g,'forkYear','Année',['2024','2025','2026','Autre'])+choices(g,'variant','Variante',['FLOAT','FLOAT E-Bike+','Autre'])}</div>
- <div class="filters">${text(g,'forkId','FOX ID')+text(g,'forkTravel','Débattement (mm)','number')}</div>
- </details>
- <details name="tech"><summary>Amortisseur</summary>${pickPart('shock')+text(g,'shock','Nom affiché')+specs('shock')+text(g,'shockYear','Année')+text(g,'shockId','FOX ID')+text(g,'shockTravel','Course de la tige (mm)','number')+text(g,'rearTravel','Débattement à la roue (mm)','number')}<p>Le SAG arrière se mesure sur la course de la tige.</p></details>
- <details name="tech"><summary>Pneus</summary><p>Recopie les conseils pour ton poids et ton montage. Une pression maximale ne constitue pas un conseil de départ.</p>${tire('tf','frontTire','Pneu avant')}${tire('tr','rearTire','Pneu arrière')}</details>
- <details name="tech"><summary>Limites du matériel</summary><p>Facultatif · recopie les limites du marquage et les clics réellement disponibles depuis fermé. Les nombres grisés sont indicatifs.</p>
- ${['front','rear'].map(s=>`<h4>${parts[s]}</h4>${pressureLimits(s)}<div class="filters">${Object.entries(nominal[s]).map(([k,v])=>text(g,s+'Max'+k,k.toUpperCase()+' max.','number','min="1" max="32" step="1" placeholder="'+v+'"')).join('')}</div>`).join('')}</details>
- <h3>${icon('bolt')} Assistance</h3><details name="tech"><summary>Moteur et mise à jour</summary>${pickPart('motor')+text(g,'motor','Nom affiché')+specs('motor')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Version du logiciel')}</details>
- <button class="primary" type="submit">${icon('check')}Enregistrer ce vélo</button>
- ${btn('go:ride','Retour à la sortie','link','back')}</form>
- ${d.versions.length?'':`<section class="panel">${cockpit(copy(d.B))}${btn("go:settings","Ouvrir les réglages","soft","tune")}</section>`}</div>
- <aside><section class="tip"><h3>${icon('book')} Mon carnet</h3><p>Chaque vélo garde ses réglages et ses essais. Une sauvegarde contient tout le garage.</p>${btn('backup','Sauvegarde','soft')}</section></aside></div>`
+ const labels={frame:'Mon vélo',fork:'Fourche',shock:'Amortisseur',frontTire:'Pneu avant',rearTire:'Pneu arrière',motor:'Assistance'}
+ const subtitle=(...items)=>items.filter(Boolean).join(' · ')
+ const spec=(n,u)=>known(n)?n+' '+u:''
+ const line=(k,i,info,side)=>{
+   const key=side?.startsWith('t')?'bar':'pressure'
+   const value=side&&d.B[side][key]
+   const shortcut=known(value)?btn('locate:'+side+':'+key,esc(unit(key,value)),'partMeasure','','aria-label="Modifier la pression · '+labels[k]+' · '+esc(unit(key,value))+'"'):''
+   return `<div class="componentLine">${btn('piece:'+k,`<span class="partSymbol">${icon(i)}</span><span class="partLabel"><b>${labels[k]}</b><small>${esc(info||'À renseigner')}</small></span>${k==='motor'&&known(g.torque)?'<strong>'+esc(g.torque)+' Nm</strong>':''}${shortcut?'':icon('next')}`,'partRow')}${shortcut}</div>`
+ }
+ if(!piece){
+   const measured=Object.keys(parts).some(s=>keys(s).some(k=>!textKey(k)&&known(d.B[s][k])))
+   return `<div class="garageHome">
+    <div class="garageTitle"><h1>Mon garage</h1>${btn('fleet','Mes vélos','fleetBtn','down')}</div>
+    ${btn('piece:frame',`<span class="bikeStamp">Vélo actif</span><strong>${esc(g.bike)}</strong><span class="cardSpec">${esc(subtitle(spec(g.forkTravel,'mm AV'),spec(g.rearTravel,'mm AR'))||'Compléter la fiche vélo')}</span><span class="editBike">${icon('edit')}</span>`,'bikeCard'+(/vala/i.test(g.bike)?' valaPhoto':''))}
+    <div class="garageTitle"><h2>Équipements</h2>${btn('go:rider',esc(subtitle(p.weight&&p.weight+' kg',p.practice)||'Profil'),'profileLink','user')}</div>
+    <div class="partsList">
+     ${line('fork','fork',g.fork,'front')}
+     ${line('shock','shock',g.shock,'rear')}
+     ${line('frontTire','wheel',g.frontTire,'tf')}
+     ${line('rearTire','wheel',g.rearTire,'tr')}
+     ${line('motor','bolt',g.motor)}
+    </div>
+    ${btn('go:settings',measured?'Voir mes réglages':'Relever mes réglages','primary garageGo','tune')}
+    </div>`
+ }
+ const more=(title,body)=>`<details><summary>${title}</summary>${body}</details>`
+ const limits=s=>more('Limites et clics disponibles',`<p>Recopie les limites du matériel. Les exemples grisés sont indicatifs.</p>${pressureLimits(s)}
+  <div class="filters">${Object.entries(nominal[s]).map(([k,v])=>text(g,s+'Max'+k,k.toUpperCase()+' max.','number','min="1" max="32" step="1" placeholder="'+v+'"')).join('')}</div>`)
+ const identity=k=>more('Identification détaillée',specs(k)+(k==='shock'||k==='fork'?text(g,k+'Id','FOX ID'):''))
+ const partFields=k=>{
+   const selectHTML=pickPart(k)
+   return selectHTML+'<div class="customPart" '+(selectedPart(k)?'hidden':'')+'>'+text(g,k,'Nom affiché')+'</div>'
+ }
+ const tire=(s,k)=>partFields(k)+identity(k)+more('Pression de référence et limites',
+   text(g,s+'Bar','Pression conseillée (bar)','number','min="0.01" max="8" step="0.01"')+text(g,s+'Source','Source du conseil')+pressureLimits(s))
+ const screens={
+  frame:()=>select('g.catalogId','Modèle du catalogue',g.catalogId,[['','Montage personnalisé'],...catalogData.bikes.map(b=>[b.id,[b.brand,b.model,b.edition,b.year].filter(Boolean).join(' · ')])])+
+    text(g,'bike','Nom du vélo')+'<div id="buildChoice"></div>'+more('Marque, modèle et version',`<div class="filters">${text(g,'brand','Marque')+text(g,'bikeModel','Modèle')+text(g,'bikeVersion','Version')+text(g,'bikeYear','Année')}</div>`),
+  fork:()=>partFields('fork')+`<div class="filters">${choices(g,'forkYear','Année',['2024','2025','2026','Autre'])+choices(g,'variant','Variante',['FLOAT','FLOAT E-Bike+','Autre'])}</div>`+
+    text(g,'forkTravel','Débattement (mm)','number')+identity('fork')+limits('front'),
+  shock:()=>partFields('shock')+text(g,'shockYear','Année')+text(g,'shockTravel','Course de la tige (mm)','number')+text(g,'rearTravel','Débattement à la roue (mm)','number')+
+    '<p class="fine">Pour le SAG, utilise la course de la tige.</p>'+identity('shock')+limits('rear'),
+  motor:()=>partFields('motor')+text(g,'torque','Couple déclaré (Nm)','number')+text(g,'firmware','Version du logiciel')+identity('motor'),
+  frontTire:()=>tire('tf','frontTire'),rearTire:()=>tire('tr','rearTire')
+ }
+ return `<div class="garageHome piecePage">${btn('go:bike','Mon garage','link','back')}
+ <form id="garage" class="panel"><h1>${labels[piece]}</h1>${screens[piece]()}
+ <button class="primary" type="submit">${icon('check')}Enregistrer</button></form></div>`
 }
 
 function openBike(target,name=''){
@@ -205,9 +232,9 @@ function explanation(a){
 function backup(){
  modal('Sauvegarde',`<p>Ton carnet reste dans cette application. Exporte une copie avant de changer d’appareil ou de supprimer l’app. L’import remplace le carnet après confirmation.</p>
  ${btn('export','Exporter en JSON','primary','downfile')}
- <label>Importer une sauvegarde Gravity 0.5 à 0.12<input id="import" type="file" accept=".json,application/json"></label>
+ <label>Importer une sauvegarde Gravity 0.5 à 0.13<input id="import" type="file" accept=".json,application/json"></label>
  ${installed?'':btn('install-guide','Installer sur iPhone','link')}
- <details><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
+ <details ${beta?'hidden':''}><summary>Anciennes données</summary><p>Une copie brute 0.4 peut être conservée si elle se trouve dans ce navigateur. La variante C de la 0.5 reste dans l’archive originale.</p>${btn('legacy','Archiver les données 0.4')}</details>`)
 }
 function download(){
  const url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}))
@@ -215,15 +242,15 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1300'
-import {radar} from './radar.js?build=1300'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1302'
+import {radar} from './radar.js?build=1302'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
 const row=(x,y)=>`<div class="row spread">${x}${y}</div>`
 const opt=(values,selected,key,icons=[])=>`<div class="chips">${values.map((x,i)=>btn('pick:'+key+':'+i,esc(x),selected===x?'picked':'chip',icons[i],'aria-pressed="'+(x===selected)+'"')).join('')}</div>`
 let w,stage=0,partner=-1,view=0,mode='guide',actual=null,spot='',surface='',kind='all',targetInput
-let storeKey='gravity08-form'
+let storeKey=beta?'gravity-beta-form':'gravity08-form'
 const drafts=()=>localStorage
 function init(){
  const last=d.rides.find(r=>r.context)
@@ -258,7 +285,7 @@ function refresh(top=false){stash();render();if(top)window.scrollTo(0,0)}
 function move(dest){
  dialog.close()
  if(dest==='home'){stage=0;t=null;id=null;dest='ride'}
- dirty=false;page=dest;if(dest==='settings'){editor=copy(d.B);side='front'}refresh(true)}
+ dirty=false;piece=null;page=dest;if(dest==='settings'){editor=copy(d.B);side='front'}refresh(true)}
 function navigate(dest){
  if(dirty)return modal('Enregistrer les modifications ?',`<p>Tu as modifié le formulaire.</p><button class="primary" type="submit" form="${page==='rider'?'rider':'garage'}">Enregistrer</button>${btn('leave:'+dest,'Quitter sans enregistrer','soft')}`)
  if(page==='settings'&&changes(d.B,editor).length)return modal('Garder les modifications ?',`<p>Tu as modifié ton relevé.</p>${btn('save-edit','Enregistrer une version','primary','save')}${btn('discard:'+dest,'Quitter sans enregistrer')}`)
@@ -855,7 +882,10 @@ document.addEventListener('click',async e=>{
    dialog.close();refresh()
  }
  if(action==='bike')await openBike(n)
- if(action==='active-bike')$('.cockpit').scrollIntoView({block:'center'})
+ if(action==='fleet'){
+   modal('Mes vélos',fleet(d).map((b,j)=>btn(j?'bike:'+b.id:'close',esc(b.name)+(j?'':' · Actif'),j?'soft':'picked',j?'bike':'check')).join('')+btn('new-bike','Ajouter un vélo','primary','plus'))
+ }
+ if(action==='piece'&&!block()){$('.toast').hidden=true;piece=arg;render();window.scrollTo(0,0)}
  if(action==='reset-base')modal('Reprendre le réglage actuel ?',`<p>Seules les valeurs de départ de la sortie seront remplacées. Le lieu, la météo et la pratique restent inchangés.</p>${btn('reset-confirm','Reprendre B','primary','undo')}`)
  if(action==='reset-confirm'){dialog.close();w.set=copy(d.B);w.next=null;w.rated=false;w.current=neutral();refresh(true)}
  if(action==='locate'){
@@ -873,7 +903,7 @@ document.addEventListener('click',async e=>{
     const input=$('[data-key="'+arg+'-'+dir+'"]')
     if(!input)return
     for(let node=input.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true
-    const target=input.closest('.setting')
+    const target=input.closest('.setting')||input.parentElement
     target.classList.add('located')
     requestAnimationFrame(()=>{target.scrollIntoView({block:'center'});input.focus({preventScroll:true});input.select()})
     setTimeout(()=>target.classList.remove('located'),2200)
@@ -1144,7 +1174,7 @@ function applyCatalog(form,field,value){
   const x=catalogData.parts.find(p=>p.id===ref&&p.kind===slots[k])
   put(k+'Ref',x?.id)
   if(!x)return
-  const old=form.elements.namedItem('g.'+k).value
+  const old=form.elements.namedItem('g.'+k)?.value??d.garage[k]
   put(k,x.label)
   for(const name of ['brand','model','year','edition','compound','casing','generation'])put(k+name[0].toUpperCase()+name.slice(1),x[name])
   if(old!==x.label){
@@ -1154,13 +1184,36 @@ function applyCatalog(form,field,value){
   }
  }
  if(field==='catalogId'){
+  $('#buildChoice').replaceChildren()
   const b=catalogData.bikes.find(x=>x.id===value)
   if(!b)return
   put('brand',b.brand);put('bikeModel',b.model);put('bikeVersion',b.edition);put('bikeYear',b.year)
   put('bike',[b.brand,b.model,b.edition].join(' '))
-  for(const [k,id] of Object.entries(b.build))equip(k,id)
+  const examples=Object.entries(b.build)
+  if(examples.length){
+   const box=$('#buildChoice')
+   box.innerHTML='<label class="tick"><input type="checkbox" id="takeBuild"> Reprendre les équipements proposés</label><small>'+esc(examples.map(([,id])=>catalogData.parts.find(x=>x.id===id)?.label).join(' · '))+'</small><p class="fine">Exemples à vérifier. Les pièces remplacées perdent leurs relevés actifs. Les versions passées restent disponibles.</p>'
+   box.querySelector('input').onchange=e=>{
+    box.querySelectorAll('input[type=hidden]').forEach(x=>x.remove())
+    if(!e.target.checked)return
+    for(const [k,id] of examples){
+     for(const suffix of ['','Ref','Brand','Model',...(k==='motor'?['Generation']:['Year','Edition','Id'])]){
+       const input=document.createElement('input')
+       input.type='hidden';input.name='g.'+k+suffix;input.value=d.garage[k+suffix]??'';box.append(input)
+     }
+     for(const key of k==='motor'?['firmware','torque']:k==='fork'?['variant']:[]){
+       const input=document.createElement('input')
+       input.type='hidden';input.name='g.'+key;input.value=d.garage[key]??'';box.append(input)
+     }
+     equip(k,id)
+    }
+   }
+  }
   toast('Modèle repris · vérifie chaque équipement')
- }else if(field.endsWith('Ref'))equip(field.slice(0,-3),value)
+ }else if(field.endsWith('Ref')){
+    form.querySelector('.customPart').hidden=!!value
+    equip(field.slice(0,-3),value)
+ }
 }
 document.addEventListener('change',async e=>{
  const i=e.target
@@ -1243,7 +1296,7 @@ document.addEventListener('submit',async e=>{
    }
    if(changes(f.B,next).length)version(f,next,'Mise à jour du matériel')
  },rider?'Profil enregistré':'Vélo enregistré',()=>{
-   dirty=false;page=rider||d.versions.length?'bike':'settings'
+   dirty=false;piece=null;page='bike'
    if(page==='settings')editor=copy(d.B)
    const updated=copy(d.B)
    for(const s of Object.keys(parts)){
@@ -1268,9 +1321,10 @@ try{
 }catch{
  tmp=true;$('#alert').textContent='Stockage indisponible. Mode temporaire, pense à exporter tes données.'}
 recover()
-if(!d.rev&&!d.versions.length&&!d.pending&&!stage&&t===null){
- try{if(!localStorage.getItem('gravity-intro-11')){page='rider';localStorage.setItem('gravity-intro-11','1')}}catch{}
+if(!d.pending&&(location.hash==='#garage'||(beta&&!stage&&t===null)))page='bike'
+else if(!beta&&!d.rev&&!d.versions.length&&!stage&&t===null){
+ try{if(!localStorage.getItem((beta?'gravity-beta-intro':'gravity-intro-11'))){page='rider';localStorage.setItem((beta?'gravity-beta-intro':'gravity-intro-11'),'1')}}catch{}
 }
 render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1300',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1302',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 

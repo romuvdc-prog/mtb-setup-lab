@@ -1,4 +1,6 @@
 # Historique
+## 0.13.0-rc.2 · Garage mobile
+- LIV-013B — Fiches par équipement, pressions confirmées et carnet bêta séparé.
 
 ## 0.13.0-rc.1 · En recette technique
 - DEC-002 / LIV-013 — Édition 1 FOX publiée en lecture seule. Cache indépendant du carnet.

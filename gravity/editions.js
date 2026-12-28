@@ -1,7 +1,7 @@
 // Uniquement une clé publiable. Aucun droit d’écriture ou accès au schéma interne.
 const endpoint='https://lbwpjgsqmlhfpnembxvz.supabase.co/rest/v1/gravity_editions?select=edition,contenu&order=edition.desc&limit=1'
 const publishable='sb_publishable_7fdYzprn6z2I6yyhqCmGAA_A6sRkF2g'
-const slot='mtb-fox-v1'
+const slot=globalThis.location?.pathname?.includes('/beta/')?'mtb-beta-fox-v1':'mtb-fox-v1'
 export function verifier(doc){
  const c=doc?.contenu
  if(!Number.isSafeInteger(doc?.edition)||doc.edition<1||c?.format!==1||

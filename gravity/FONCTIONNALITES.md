@@ -1,4 +1,4 @@
-# MTB LAB Gravity · Référentiel fonctionnel 0.13.0-rc.1
+# MTB LAB Gravity · Référentiel fonctionnel 0.13.0-rc.2
 
 ## Atelier
 - REG-05 · Dans Réglages, préparer puis cocher trois changements. Vérifier que seules ces lignes entrent dans la version. Recommencer pour les autres.
@@ -36,11 +36,11 @@ Copie cette ligne et complète les colonnes. Utilise **OK**, **Écart**, **Bloqu
 | PRO-01 | Ouvrir pour la première fois puis enregistrer le profil | Poids équipé, taille et pratique sont conservés. Le garage s’ouvre. |
 | PRO-02 | Modifier les préférences et la pratique | Les priorités de départ totalisent 100 points. |
 | GAR-01 | Ajouter un vélo puis revenir au premier | Le profil est partagé. Les composants, versions et fiches restent distincts. |
-| GAR-02 | Déplier Fourche puis Amortisseur | Un seul tiroir reste ouvert. Débattement à la roue et course de tige sont distincts. |
+| GAR-02 | Ouvrir Fourche puis revenir et choisir Amortisseur | Une seule fiche est visible. Débattement à la roue et course de tige sont distincts. |
 | GAR-03 | Changer le modèle d’un pneu | Les anciennes valeurs liées au modèle ne servent pas de recommandation constructeur. |
 | GAR-04 | Enregistrer moteur, couple et version du logiciel | Les caractéristiques restent attachées au vélo actif. |
 | GAR-05 | Renseigner une butée et des limites de pression | Les valeurs personnelles s’appliquent aux composants correspondants. Une plage inversée est refusée. |
-| GAR-06 | Toucher une valeur du tableau du garage | Le champ correspondant s’ouvre dans Réglages, sauf essai en cours ou modifications à sauvegarder. |
+| GAR-06 | Toucher une pression relevée dans le garage | Le champ correspondant s’ouvre dans Réglages, sauf essai en cours ou modifications à sauvegarder. |
 
 ## Documentation et réglages
 
