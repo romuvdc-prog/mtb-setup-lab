@@ -1,7 +1,8 @@
+import {fact,revision} from './technical.js?build=1501'
 export const source='https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm';
 const embedded=[[120,130,72,81,9,8],[130,140,76,85,8,7],[140,150,80,89,7,7],[150,160,84,93,7,6],[160,170,89,98,7,6],[170,180,93,102,7,5],[180,190,97,106,6,4],[190,200,102,111,5,4],[200,210,106,115,4,3],[210,220,110,119,3,2],[220,230,114,123,3,1],[230,240,119,128,2,0],[240,250,123,132,1,0]];
 let edition=null
-export const catalogue=()=>edition?'FOX 2025 · édition '+edition.edition:'FOX 2025 · base embarquée'
+export const catalogue=()=>('Technique '+revision()+' · ')+(edition?'FOX 2025 · édition '+edition.edition:'FOX 2025 · base embarquée')
 export function utiliser(doc){edition=doc}
 export function baseline(g,p){const w=Number(p.weight)*2.2046226218;const r=(edition?.contenu.rows??embedded).find((r,i)=>w>=r[0]&&(w<r[1]||(i===12&&w<=r[1])));if(g.fork!=='FOX 38 Factory GRIP X2'||g.forkYear!=='2025'||!['FLOAT','FLOAT E-Bike+'].includes(g.variant)||!r)return null;return {pressure:r[g.variant==='FLOAT'?2:3],lsr:r[4],hsr:r[5],lsc:edition?.contenu.compression[0]??10,hsc:edition?.contenu.compression[1]??5,sag:'15–20 %',source,weight:p.weight,variant:g.variant};}
 
@@ -181,7 +182,7 @@ export function references(g,p,set){
  if(g.shock==='FOX Float X Factory'&&g.shock===set.rear.model&&String(g.shockYear)==='2025'){
    a.rear.sag=copy(edition?.contenu.sag??[25,30])
    const psi=Math.round(+p.weight*2.2046226218)
-   if(psi>0&&psi<=350)a.rear.pressure=psi
+   if(psi>0&&psi<=fact('fx','max'))a.rear.pressure=psi
  }
  for(const s of ['tf','tr']){
    const tire=g[s==='tf'?'frontTire':'rearTire']
@@ -246,17 +247,26 @@ export function diagnose(g,set,s){
 
 
 // Nominal click counts for these two assemblies. A verified physical stop takes precedence.
-export const nominal={front:{lsr:16,hsr:8,lsc:18,hsc:8},rear:{lsr:16,lsc:11}}
+export const nominal={front:{lsr:true,hsr:true,lsc:true,hsc:true},rear:{lsr:true,lsc:true}}
 export function clickMax(g,set,s,k){
- if(!nominal[s]?.[k]||!sagRange(g,set,s))return null
+ if(!nominal[s]?.[k])return null
+ const part=s==='front'?'fork':'shock'
+ if(g[part]!==set[s].model)return null
  const v=Number(g[s+'Max'+k])
- return Number.isInteger(v)&&v>0&&v<=32?v:nominal[s][k]
+ const limit=fact(g[part+'Ref']||(sagRange(g,set,s)?(s==='front'?'f38':'fx'):null),k)??null
+ return Number.isInteger(v)&&v>0&&v<=32?v:limit
 }
 export function equipmentBounds(g,set,s,k){
  const max=clickMax(g,set,s,k)
  if(max)return [0,max]
  const limits=bounds(s,k)
- if((k==='pressure'&&sagRange(g,set,s))||k==='bar'&&(set[s].model||'')===(g[s==='tf'?'frontTire':'rearTire']||'')){
+ const fork=s==='front',ref=g[fork?'forkRef':'shockRef']||(sagRange(g,set,s)?(fork?'f38':'fx'):null)
+ if((fork||s==='rear')&&set[s].model===g[fork?'fork':'shock']){
+  if(k==='pressure'&&fact(ref,'max'))limits[1]=Math.min(limits[1],fact(ref,'max'))
+  if(k==='spacers'&&fact(ref,'travel')===+g.forkTravel&&fact(ref,k))limits[1]=fact(ref,k)
+  if(fact(ref,k)&&['lsr','lsc','hsr','hsc'].includes(k))limits[1]=fact(ref,k)
+ }
+ if((k==='pressure'&&set[s].model===g[fork?'fork':'shock'])||k==='bar'&&(set[s].model||'')===(g[s==='tf'?'frontTire':'rearTire']||'')){
   if(+g[s+'Min']>0)limits[0]=+g[s+'Min']
   if(+g[s+'Max']>0)limits[1]=Math.min(limits[1],+g[s+'Max'])
  }
