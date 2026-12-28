@@ -1,4 +1,9 @@
-# MTB LAB Gravity · Référentiel fonctionnel 0.12.0
+# MTB LAB Gravity · Référentiel fonctionnel 0.13.0-rc.1
+
+## Atelier
+- REG-05 · Dans Réglages, préparer puis cocher trois changements. Vérifier que seules ces lignes entrent dans la version. Recommencer pour les autres.
+- REG-06 · Contrôler que la première saisie sans valeur antérieure ne produit aucun écart chiffré.
+- REF-01 · Vérifier l’édition dans Réglages et Historique puis redémarrer hors connexion.
 
 ## Application installable sans compte
 
@@ -45,7 +50,7 @@ Copie cette ligne et complète les colonnes. Utilise **OK**, **Écart**, **Bloqu
 | DOC-02 | Choisir le FLOAT X Factory 2025 et 75 kg | A affiche 165 psi, un repère de rebond de 7 clics et 25–30 % de SAG. |
 | DOC-03 | Ouvrir Repères et limites | Consulter les plages, les milieux, les valeurs FOX disponibles et les liens vers les notices. Les minimums inconnus sont indiqués. |
 | DOC-04 | Sélectionner une autre année ou un autre modèle de suspension | Aucun préréglage FOX spécifique n’est calculé pour ce composant. |
-| REG-01 | Partir sans relevé de clics pour les deux FOX | Milieux AV de 8 / 4 / 9 / 4 clics pour LSR / HSR / LSC / HSC. Milieux AR de 8 / 6 pour rebond et compression. |
+| REG-01 | Partir sans relevé de clics pour les deux FOX | Préparer le brouillon. Priorité aux références applicables, sinon milieux indicatifs. Aucun transfert automatique dans B. |
 | REG-02 | Déclarer 11 clics de rebond réellement disponibles à l’arrière | La plage devient 0–11 et le milieu passe à 6 si la valeur est libre. |
 | REG-03 | Ouvrir une base sans pression de pneu relevée | 1,5 bar AV et 1,7 bar AR sont proposés si les limites saisies le permettent. Une référence compatible et sourcée prime sur ces valeurs. |
 | REG-04 | Saisir zéro clic puis enregistrer | Le zéro est conservé dans B et ne devient pas un milieu. |

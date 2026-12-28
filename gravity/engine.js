@@ -1,6 +1,9 @@
 export const source='https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm';
-const rows=[[120,130,72,81,9,8],[130,140,76,85,8,7],[140,150,80,89,7,7],[150,160,84,93,7,6],[160,170,89,98,7,6],[170,180,93,102,7,5],[180,190,97,106,6,4],[190,200,102,111,5,4],[200,210,106,115,4,3],[210,220,110,119,3,2],[220,230,114,123,3,1],[230,240,119,128,2,0],[240,250,123,132,1,0]];
-export function baseline(g,p){const w=Number(p.weight)*2.2046226218;const r=rows.find((r,i)=>w>=r[0]&&(w<r[1]||(i===12&&w<=r[1])));if(g.fork!=='FOX 38 Factory GRIP X2'||g.forkYear!=='2025'||!['FLOAT','FLOAT E-Bike+'].includes(g.variant)||!r)return null;return {pressure:r[g.variant==='FLOAT'?2:3],lsr:r[4],hsr:r[5],lsc:10,hsc:5,sag:'15–20 %',source,weight:p.weight,variant:g.variant};}
+const embedded=[[120,130,72,81,9,8],[130,140,76,85,8,7],[140,150,80,89,7,7],[150,160,84,93,7,6],[160,170,89,98,7,6],[170,180,93,102,7,5],[180,190,97,106,6,4],[190,200,102,111,5,4],[200,210,106,115,4,3],[210,220,110,119,3,2],[220,230,114,123,3,1],[230,240,119,128,2,0],[240,250,123,132,1,0]];
+let edition=null
+export const catalogue=()=>edition?'FOX 2025 · édition '+edition.edition:'FOX 2025 · base embarquée'
+export function utiliser(doc){edition=doc}
+export function baseline(g,p){const w=Number(p.weight)*2.2046226218;const r=(edition?.contenu.rows??embedded).find((r,i)=>w>=r[0]&&(w<r[1]||(i===12&&w<=r[1])));if(g.fork!=='FOX 38 Factory GRIP X2'||g.forkYear!=='2025'||!['FLOAT','FLOAT E-Bike+'].includes(g.variant)||!r)return null;return {pressure:r[g.variant==='FLOAT'?2:3],lsr:r[4],hsr:r[5],lsc:edition?.contenu.compression[0]??10,hsc:edition?.contenu.compression[1]??5,sag:'15–20 %',source,weight:p.weight,variant:g.variant};}
 
 export const terrains=['Cailloux','Racines','Freinage','Compressions','Sauts','Gaps']
 export const parts={front:'Fourche',rear:'Amortisseur',tf:'Pneu avant',tr:'Pneu arrière'}
@@ -124,7 +127,8 @@ export function version(d,set,reason){
  const n=d.versions.length+1
  d.B=copy(set)
  syncModels(d)
- d.versions.push({n,date:Date.now(),set:copy(set),reason,bike:d.garage.bike,weight:d.profile.weight,garage:copy(d.garage)})
+ d.versions.push({n,edition:d.pending?.edition??catalogue(),rider:copy(d.pending?.rider??d.profile),
+   A:copy(d.pending?.A??references(d.garage,d.profile,set)),date:Date.now(),set:copy(set),reason,bike:d.garage.bike,weight:d.profile.weight,garage:copy(d.garage)})
  return n
 }
 export function manual(set,s,k,value){
@@ -147,7 +151,7 @@ export function begin(d,t,id,value,session={}){
  if(!d.versions.length||changes(d.B,a.before).length)version(d,a.before,'Relevé avant essai')
  const origin=session.origin
  const proposed=projection(current,id,a,origin)
- d.pending=copy({...a,t,id,feelings:session.feelings,impactSide:origin===9?session.s:null,origin:id===11||origin===9?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
+ d.pending=copy({...a,edition:catalogue(),t,id,feelings:session.feelings,impactSide:origin===9?session.s:null,origin:id===11||origin===9?origin:null,A:references(d.garage,d.profile,a.before),rider:d.profile,bikeId:d.bikeId||1,date:Date.now(),from:d.versions.length,bike:d.garage.bike,weight:d.profile.weight,garage:d.garage,context,points,current,rated,proposed})
  d.C=copy(a.after)
 }
 export function finish(d,outcome,keep,note,tags,actual=null){
@@ -173,9 +177,9 @@ export function references(g,p,set){
    a.front={pressure,lsr,hsr,lsc,hsc,sag:[15,20]}
  }
  if(g.shock==='FOX Float X Factory'&&g.shock===set.rear.model&&String(g.shockYear)==='2025'){
-   a.rear.sag=[25,30]
+   a.rear.sag=copy(edition?.contenu.sag??[25,30])
    const psi=Math.round(+p.weight*2.2046226218)
-   if(psi>0&&psi<=350){a.rear.pressure=psi;if(psi<=300)a.rear.lsr=Math.max(1,Math.min(10,15-Math.floor(psi/20)))}
+   if(psi>0&&psi<=350)a.rear.pressure=psi
  }
  for(const s of ['tf','tr']){
    const tire=g[s==='tf'?'frontTire':'rearTire']
@@ -201,7 +205,7 @@ export function impact(points,current,proposed){
 export function saveSetup(d,type,set,points){
  if(!Object.hasOwn(presets,type)||!budget(points))throw Error('Profil de sortie invalide')
  d.setups??={}
- d.setups[type]=copy({set,points})
+ d.setups[type]=copy({set,points,edition:catalogue(),rider:d.profile,garage:d.garage})
 }
 export function compatibleSetup(d,type,set){
  const preset=d.setups?.[type]
@@ -222,7 +226,7 @@ export function projection(current,id,a,origin){
 
 export function sagRange(g,set,s){
  if(s==='front'&&g.fork===set.front.model&&g.fork==='FOX 38 Factory GRIP X2'&&String(g.forkYear)==='2025')return [15,20]
- if(s==='rear'&&g.shock===set.rear.model&&g.shock==='FOX Float X Factory'&&String(g.shockYear)==='2025')return [25,30]
+ if(s==='rear'&&g.shock===set.rear.model&&g.shock==='FOX Float X Factory'&&String(g.shockYear)==='2025')return copy(edition?.contenu.sag??[25,30])
  return null
 }
 export function diagnose(g,set,s){
@@ -280,3 +284,25 @@ export function invalidEquipment(g,set){
  return ''
 }
 
+
+// Une validation partielle ne touche jamais les lignes restantes.
+export function confirmer(d,cible,indices,nom){
+ if(d.pending)throw Error('Termine ton essai en cours.')
+ const next=copy(d.B),diff=changes(d.B,cible)
+ if(!indices.length||indices.some(i=>!Number.isInteger(i)||!diff[i]))throw Error('Sélectionne les réglages vérifiés.')
+ for(const i of indices){
+   const {s,k,to}=diff[i]
+   if(known(to)||textKey(k)&&to)next[s][k]=to
+   else delete next[s][k]
+ }
+ for(const s of Object.keys(parts)){
+   const retenu=k=>indices.some(i=>diff[i].s===s&&diff[i].k===k)
+   if(diff.some(x=>x.s===s&&x.k==='model')&&indices.some(i=>diff[i].s===s))
+     throw Error('Modifie le modèle dans Mon garage avant le relevé.')
+   if(retenu('pressure')&&!retenu('sag'))delete next[s].sag
+   if(retenu('sag')&&!retenu('pressure')&&diff.some(x=>x.s===s&&x.k==='pressure'))
+     throw Error('Vérifie aussi la nouvelle pression avant le SAG.')
+ }
+ if(invalidEquipment(d.garage,next))throw Error('Vérifie les limites du matériel.')
+ version(d,next,nom||'Relevé confirmé')
+}

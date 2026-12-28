@@ -244,7 +244,7 @@ import {preload,clickMax,equipmentBounds,invalidEquipment} from './gravity/engin
  assert.deepEqual([base.front.pressure,base.rear.pressure,base.tf.bar,base.tr.bar],[89,165,1.5,1.7])
  assert.deepEqual([base.front.lsr,base.front.hsr,base.front.lsc,base.front.hsc,base.rear.lsr,base.rear.lsc],[8,4,9,4,8,6])
  assert.equal(base.rear.sag,undefined)
- assert.equal(references(x.garage,x.profile,base).rear.lsr,7)
+ assert.equal(references(x.garage,x.profile,base).rear.lsr,undefined)
  assert.equal(references(x.garage,x.profile,base).tf.bar,undefined)
  x.garage.rearMaxlsr='11'
  assert.equal(preload(x).rear.lsr,6)
