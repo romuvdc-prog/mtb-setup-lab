@@ -2,7 +2,7 @@
   "name": "MTB Setup Lab Gravity 0.13.0-rc.2",
   "short_name": "MTB Bêta",
   "id": "./",
-  "start_url": "./#garage",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f6fa",
