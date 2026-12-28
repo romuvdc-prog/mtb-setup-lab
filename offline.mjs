@@ -15,7 +15,7 @@ runInNewContext(readFileSync('gravity/sw.js','utf8'),{self,caches,URL,fetch,Prom
 let work
 for(const e of ['install','activate']){events[e]({waitUntil:p=>work=p});await work}
 online=false
-for(const path of ['','editions.js?build=1300','app.js?build=1300','catalog.js?build=1300','weather.js?build=1300','engine.js?build=1300','ride.css?build=1300','manifest.webmanifest','t5.webp','vala.webp']){
+for(const path of ['','#garage','editions.js?build=1300','app.js?build=1300','catalog.js?build=1300','weather.js?build=1300','engine.js?build=1300','ride.css?build=1300','manifest.webmanifest','t5.webp','vala.webp']){
  work=null;events.fetch({request:{url:scope+path,method:'GET'},respondWith:p=>work=p})
  assert((await work).ok)
 }
