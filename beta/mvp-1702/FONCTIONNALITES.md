@@ -28,3 +28,6 @@ Bouton Google avec logo couleur de la documentation officielle ; action sans com
 
 ## Build 1705 — démarrage après connexion
 Connexion Google réelle réussie en base le 29 décembre 2026 ; ouverture du carnet bloquée sur iPhone. Ajout de délais bornés et diagnostic local, sans suppression de données. Synchronisation distante toujours désactivée. Le test iPhone du correctif reste nécessaire.
+
+## Build 1706
+Retour OAuth isolé du démarrage : session confirmée et persistée avant navigation propre vers le carnet. Diagnostic distinct SDK, échange, persistance, redirection. Tests simulés du SDK réel ; recette iPhone restante.

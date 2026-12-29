@@ -1,0 +1,34 @@
+{
+  "build": 1706,
+  "method": "SDK auth.js version 2.121.0 réellement évalué ; navigateur, stockage et HTTP simulés ; appels initializeAccount concurrents testés ; pas de Safari réel",
+  "tests": [
+    "success",
+    "refused",
+    "timeout",
+    "not-persisted",
+    "missing-verifier",
+    "cached",
+    "guest",
+    "return-success",
+    "cancelled"
+  ],
+  "syntax": [
+    "account.js",
+    "app.js",
+    "store.js",
+    "sw.js",
+    "appearance.js",
+    "engine.js",
+    "radar.js",
+    "sync.js",
+    "theme.js",
+    "boot.js"
+  ],
+  "checks": [
+    "PKCE et vérificateur conservés",
+    "session persistée avant redirection",
+    "pas de rendu en cas d'échec callback",
+    "clé stockage inchangée",
+    "synchronisation verrouillée"
+  ]
+}
