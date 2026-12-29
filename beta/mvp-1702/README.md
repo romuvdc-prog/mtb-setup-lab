@@ -16,3 +16,12 @@ BUG-AUTH-002 : échanges serveur HTTP 200 réitérés le 29/12/2026 à 16h33 ; d
 
 ## Build 1707 — synchronisation privée (recette propriétaire)
 Périmètre : carnet enregistré (profil, garage multiple, historique, A/B/C enregistré, brouillons C par vélo et thème). Brouillon de sortie non enregistré : local seulement. Activation explicite, contrôle serveur par UUID approuvé et RLS, révision optimiste, reprise réseau, restauration sur demande avec archive locale exportable. Aucun écrasement automatique en cas de conflit. Aucun changement de clés locales ni de production. Données fictives uniquement. Tests SQL hébergés avec deux identités fictives, rollback vérifié ; 7 scénarios de logique client avec doubles, pas de recette multi-appareils réelle. Revue A4 requise avant ouverture à d’autres pilotes.
+
+## Build 1708 — stabilisation de la recette privée
+BUG-SYNC-001 : états du bouton de synchronisation basés sur les tokens du thème, sans survol sombre. BUG-SYNC-002 : statut du journal partagé entre paramètres, onboarding et pied de page, état hors ligne/conflit, archive affichée si disponible. UX-SYNC-003 : consentement et restauration via dialogue intégré, annulation sans écriture ; contrôle de la révision confirmée. Aucune nouvelle fonctionnalité, aucun changement de clés locales ni de schéma/production. 11 contrôles ciblés (doubles de test et vérifications statiques) ; tests RLS transactionnels avec deux identités fictives, dont révocation ; rollback confirmé : 0 comptes de test, 1 carnet existant, 1 pilote approuvé. Recette Safari, contrastes rendus et deux identités Google réelles non testés. Revue indépendante A4 avant fusion/publication ; données fictives uniquement.
+
+## Build 1709 — correctifs ciblés A4, NON PUBLIÉ
+BUG-SYNC-004 : contrôle distant authentifié juste avant restauration, révision et mutation liées à la confirmation ; archive vérifiée, CAS du carnet, rollback local si échec, blocage persistant de la synchronisation si restauration interrompue. BUG-SYNC-002 : statut/live regions préservés dans l’onboarding, états du journal cohérents. Aucun changement de schéma, de clés locales ni de production ; aucun élargissement de la recette. GO A4 requis.
+
+## Build 1710 — BUG-SYNC-005, candidat NON PUBLIÉ
+Annuler, Fermer et Escape restent opérationnels pendant la vérification distante ; un jeton annule la confirmation avant toute écriture. À partir du premier écrit local, commandes désactivées et Escape neutralisé jusqu’à fin ou rollback. Aucun changement de fonctionnalité, de stockage ou de schéma. Revue A4 obligatoire.

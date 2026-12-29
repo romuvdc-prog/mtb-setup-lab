@@ -34,3 +34,12 @@ Retour OAuth isolé du démarrage : session confirmée et persistée avant navig
 
 ## Build 1707 — synchronisation privée facultative
 Activation dans Paramètres après connexion Google. Lecture et restauration du carnet existant sur un autre appareil après confirmation, archive avant restauration, révisions et conflits protégés. Données de test uniquement. Brouillon de sortie non enregistré local. Recette réelle avec deux appareils et deux identités à effectuer.
+
+## Build 1708 — finition synchronisation
+Statut commun, contraste du bouton, consentement et restauration dans un dialogue Gravity. Tests ciblés documentés dans TEST-SYNC-1708.json. Revue A4, recette mobile et isolation de deux comptes Google réels restent nécessaires avant ouverture.
+
+## Build 1709 — correctifs A4, candidat non publié
+Confirmer une copie distante exige la même révision et la même mutation après une lecture authentifiée fraîche. Si le serveur a changé, une nouvelle confirmation est nécessaire ; si la lecture échoue, aucune modification du carnet. Le statut de synchronisation reste visible dans l’accueil, les paramètres et le pied de page. L’archive locale est conservée et la synchronisation bloquée en cas de restauration partielle non récupérée. Recette avec fixtures uniquement ; aucune ouverture avant GO A4.
+
+## Build 1710 — annulation de restauration
+Annuler, Fermer ou Escape pendant le contrôle distant laisse carnet et consentement inchangés. Pendant l’archivage et la restauration locale, l’annulation est explicitement indisponible jusqu’à fin ou rollback. Aucun changement du périmètre de recette.

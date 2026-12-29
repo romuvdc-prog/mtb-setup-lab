@@ -1,4 +1,4 @@
-import {suffix} from './account.js?build=1707'
+import {suffix} from './account.js?build=1710'
 export const themes=[
  {id:'copper',name:'Gravity Cuivre',bg:'#111313',surface:'#202221',accent:'#dca578'},
  {id:'forest',name:'Forêt alpine',bg:'#0c1715',surface:'#192d27',accent:'#94dbab'},
@@ -77,3 +77,16 @@ export function save(t){
  saved={...t};apply(saved);dispatchEvent(new Event('gravity-change'));return true
 }
 apply(saved)
+
+// Restauration du carnet : conserver le stockage exact et la préférence en mémoire.
+export function checkpointLook(){return {raw:localStorage.getItem(key),value:{...saved}}}
+export function rollbackLook(checkpoint,attempted){
+ const current=localStorage.getItem(key)
+ const written=JSON.stringify({...attempted,version:2})
+ if(current!==checkpoint.raw&&current!==written)throw Error('Apparence modifiée dans un autre onglet.')
+ if(current!==checkpoint.raw){
+  if(checkpoint.raw===null)localStorage.removeItem(key)
+  else localStorage.setItem(key,checkpoint.raw)
+ }
+ saved={...checkpoint.value};apply(saved)
+}
