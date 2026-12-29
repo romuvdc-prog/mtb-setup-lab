@@ -37,3 +37,6 @@ Activation dans Paramètres après connexion Google. Lecture et restauration du 
 
 ## Build 1708 — finition synchronisation
 Statut commun, contraste du bouton, consentement et restauration dans un dialogue Gravity. Tests ciblés documentés dans TEST-SYNC-1708.json. Revue A4, recette mobile et isolation de deux comptes Google réels restent nécessaires avant ouverture.
+
+## Build 1709 — correctifs A4, candidat non publié
+Confirmer une copie distante exige la même révision et la même mutation après une lecture authentifiée fraîche. Si le serveur a changé, une nouvelle confirmation est nécessaire ; si la lecture échoue, aucune modification du carnet. Le statut de synchronisation reste visible dans l’accueil, les paramètres et le pied de page. L’archive locale est conservée et la synchronisation bloquée en cas de restauration partielle non récupérée. Recette avec fixtures uniquement ; aucune ouverture avant GO A4.

@@ -1,6 +1,6 @@
 // Initialisation explicite, sans attente au niveau du module.
 // Le retour OAuth est isolé du carnet : aucune autre fonctionnalité ne démarre avant sa fin.
-import {root,publishable} from './account-config.js?build=1708'
+import {root,publishable} from './account-config.js?build=1709'
 export const beta=location.pathname.includes('/beta/')
 const storageKey='gravity.auth.beta.1702.demo'
 const redirectTo=new URL('./',location.href).href
@@ -20,7 +20,7 @@ function readSession(){
  try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}
 }
 function auth(){
- if(!clientPromise)clientPromise=import('./vendor/auth.js?build=1708').then(({AuthClient})=>new AuthClient({
+ if(!clientPromise)clientPromise=import('./vendor/auth.js?build=1709').then(({AuthClient})=>new AuthClient({
   url:root+'/auth/v1',headers:{apikey:publishable,Authorization:'Bearer '+publishable},
   storageKey,persistSession:true,autoRefreshToken:!new URLSearchParams(location.search).has('code'),
   flowType:'pkce',detectSessionInUrl:false
@@ -113,9 +113,14 @@ export async function remote(method='GET',revision,mutation,snapshot){
   current=result.data.session
  }
  if(!validSession(current)||current.user.id!==owner)throw Error('Session expirée')
+ const assertOwner=()=>{
+  const active=readSession()
+  if(!validSession(active)||active.user.id!==owner)throw Error('Session expirée')
+ }
  const headers={apikey:publishable,Authorization:'Bearer '+current.access_token}
  const allowed=await fetch(root+'/rest/v1/rpc/gravity_access_beta',{headers,cache:'no-store',signal:AbortSignal.timeout(6000)})
  if(!allowed.ok||await allowed.json()!==true)throw Error('Accès pilote non confirmé')
+ assertOwner()
  if(method!=='GET'&&(!Number.isSafeInteger(revision)||revision<0||(method==='POST')!==(revision===0)||!mutation||!snapshot))throw Error('Révision invalide')
  const url=new URL('/rest/v1/gravity_notebooks_beta',root)
  url.searchParams.set('select','revision,mutation,snapshot')
@@ -127,6 +132,7 @@ export async function remote(method='GET',revision,mutation,snapshot){
   headers:{...headers,Prefer:'return=representation','Content-Type':'application/json'},body})
  if(!response.ok)throw Error(response.status===409?'Conflit de révision':'Synchronisation indisponible')
  const rows=await response.json()
+ assertOwner()
  if(!Array.isArray(rows)||rows.length>1)throw Error('Réponse distante invalide')
  return rows[0]
 }

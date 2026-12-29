@@ -1,24 +1,24 @@
-import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1708'
-import {journal} from './sync.js?build=1708'
+import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1709'
+import {journal} from './sync.js?build=1709'
 const scenes={Enduro:'assets/ridge.svg',DH:'t2.webp',Trail:'t3.webp','Bike Park':'t4.webp'}
-import {appearance} from './appearance.js?build=1708'
-import {floatXRebound} from './engine.js?build=1708'
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1708'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1708'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1708'
+import {appearance} from './appearance.js?build=1709'
+import {floatXRebound} from './engine.js?build=1709'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1709'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1709'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1709'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1708'
-import {locations,conditions} from './weather.js?build=1708'
+import {lookup,seed,slots} from './catalog.js?build=1709'
+import {locations,conditions} from './weather.js?build=1709'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1708'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1708'
+import {switchBike,fleet} from './store.js?build=1709'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1709'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1708'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1708'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1709'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1709'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -86,7 +86,7 @@ const hint=(label,content)=>`<span class="hint"><button type="button" class="inf
 const titleHelp=(label,content)=>`<div class="helpHead"><h2>${label}</h2>${hint(label,content)}</div>`
 function helpBubbles(scope){
  for(const el of scope.querySelectorAll('form p,.empty p,.journey>p,.installTip p,.axes .axis small,aside details>p')){
-  if(el.querySelector('button,input,select')||el.closest('.hint,.report')||el.classList.contains('note'))continue
+  if(el.closest('[data-sync-status],[aria-live],[role="status"],[role="alert"],[role="log"]')||el.querySelector('[data-sync-status],[aria-live],[role="status"],[role="alert"],[role="log"],button,input,select')||el.closest('.hint,.report')||el.classList.contains('note'))continue
   const head=el.previousElementSibling
   const label=head?.matches('h1,h2,h3,h4,b')?head.textContent.slice(0,40):'En savoir plus'
   const html=hint(label,el.innerHTML)
@@ -387,7 +387,7 @@ function preferences(){
  <p data-sync-status role="status">${esc(sync.status)}</p>
  ${owner?btn('sync',sync.enabled?'Synchroniser maintenant':'Activer la synchronisation','primary sync-action','',sync.busy?'disabled':'')+btn('restore-cloud','Ouvrir mon carnet distant','soft','downfile',sync.conflict?'':'hidden')+btn('sync-archive','Exporter l’archive locale','link','',sync.hasArchive?'':'hidden'):''}
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
- <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1708</a></section>`)
+ <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1709</a></section>`)
 }
 
 function backup(){
@@ -403,8 +403,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1708'
-import {radar} from './radar.js?build=1708'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1709'
+import {radar} from './radar.js?build=1709'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -1242,14 +1242,19 @@ document.addEventListener('click',async e=>{
  }
  if(action==='restore-cloud'||action==='restore-consent'){
   if(!owner||tmp||busy||dirty||d.pending||stage>=2)return toast('Termine ou enregistre ton essai avant de restaurer.')
-  if(sync.busy||!sync.conflict)return
+  if(sync.busy)return
   if(action==='restore-cloud'){
-   modal('Ouvrir mon carnet distant',`<section class="preferences"><p id="sync-restore-copy">Archiver le carnet actuel, activer la synchronisation privée et ouvrir la version distante ${sync.incomingRevision} ? Aucune modification locale n’est envoyée par cette action.</p>${btn('restore-consent:'+sync.incomingRevision,'Archiver et ouvrir','primary sync-action')}${btn('preferences','Annuler','soft','','id="sync-cancel"')}</section>`)
+   if(!sync.conflict)return
+   modal('Ouvrir mon carnet distant',`<section class="preferences"><p id="sync-restore-copy">Archiver le carnet actuel, activer la synchronisation privée et ouvrir la version distante ${sync.incomingRevision} ? Aucune modification locale n’est envoyée par cette action.</p>${btn('restore-consent:'+sync.incomingRevision,'Archiver et ouvrir','primary sync-action','','data-sync-mutation="'+esc(sync.incomingMutation)+'"')}${btn('preferences','Annuler','soft','','id="sync-cancel"')}</section>`)
    dialog.setAttribute('aria-describedby','sync-restore-copy')
    $('#sync-cancel')?.focus();return
   }
   busy=true
-  try{await sync.restore(n)}catch(e){modal('Restauration non terminée',`<p>${esc(e.message)}</p>${btn('sync-archive','Exporter l’archive locale')}`)}finally{busy=false}
+  try{await sync.restore(n,button.dataset.syncMutation,()=>dialog.open&&dialog.contains(button))}
+  catch(e){
+   if(dialog.open)modal('Restauration non terminée',`<p role="status">${esc(e.message)}</p>${sync.conflict?btn('restore-cloud','Vérifier la copie distante','soft'):''}${sync.hasArchive?btn('sync-archive','Exporter l’archive locale','soft'):''}${btn('preferences','Retour aux paramètres','soft')}`)
+   else toast(e.message)
+  }finally{busy=false}
   return
  }
  if(action==='sync-archive'){
@@ -1824,7 +1829,7 @@ async function startCarnet(){
  }catch{
   globalThis.gravityBoot?.fail('RENDER');return
  }
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1708',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1709',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
  // Lecture seule avant consentement ; aucun blocage de l’affichage.
  if(owner)void sync.discover()
  synchroniser().then(next=>{if(next){publication=next;utiliser(next)}}).catch(()=>{})
