@@ -13,7 +13,7 @@ server=$!
 trap 'kill "$server" 2>/dev/null || true; rm -rf "$work"' EXIT
 sleep 1
 kill -0 "$server"
-for test in gravity/test-controls.py gravity/test-ui.py tests/mvp/accounts.py tests/mvp/partial.py tests/mvp/backup.py tests/mvp/zeb.py; do
+for test in gravity/test-controls.py gravity/test-ui.py tests/mvp/oauth.py tests/mvp/accounts.py tests/mvp/transfer.py tests/mvp/partial.py tests/mvp/backup.py tests/mvp/zeb.py; do
  python "$test"
 done
 for width in 320 375 390 414 430 768; do

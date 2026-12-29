@@ -1,11 +1,13 @@
 # MANDAT-MVP-001 · décision DEC-MVP-001 du 29 décembre 2026
 
+[DEC-MVP-002 · 1702](DEC-MVP-002.md) complète le mandat. Google prioritaire, GitHub secondaire, mode local maintenu. Gel de la direction artistique. Cette décision remplace les anciennes consignes d’activation de la recette 1701.
+
 Référence unique du MVP. Base 964d867 (#20). Lot 1 sur feature/mvp-1701 (#26), après feature/signature-1610 (#25). Gel des extensions. Ni fusion ni production avant validation finale. Le mandat actualise le budget à zéro et autorise le compte privé. Le transfert du carnet existant reste soumis au consentement du pilote. La migration universelle reste suspendue.
 
 |ID|Statut et critère de sortie|Dépendances et référence|Preuves et réserves|
 |---|---|---|---|
 |MVP-001|En recette · thèmes sans couleurs parasites|ARCH-UI-001–003, BUG-UI-005, #25 et build 1701|Chromium et WebKit, 5 thèmes et 2 palettes, contraste exhaustif en attente|
-|MVP-002|En cours · compte, reprise de session et profil commun|Auth, #20|Profil simulé, GitHub OAuth choisi, activation par le titulaire requise|
+|MVP-002|En cours · compte, reprise de session et profil commun|Auth, #20|Profil simulé, Google et GitHub simulés, voir DEC-MVP-002, activation par le titulaire requise|
 |MVP-003|En développement · reprise sur second appareil sans écrasement|002,012|Deux appareils simulés, conflit et retour réseau testés, transfert réel bloqué|
 |MVP-004|En recette · commandes accessibles sur six largeurs|UX-UI-010/012, 1610|Parcours Chromium et WebKit, iPhone physique à vérifier|
 |MVP-005|En recette · 4 univers locaux par pratique|Profil, #20|Photos locales, scène Trail testée, revue visuelle des quatre à faire|
@@ -15,7 +17,7 @@ Référence unique du MVP. Base 964d867 (#20). Lot 1 sur feature/mvp-1701 (#26),
 |MVP-009|Partiel · références selon poids et variante|QA-046, #20|Tests FOX, ZEB 160 mm, voir matrice|
 |MVP-010|En recette · validation sélective et SAG actualisé|UX-043/044/047, #20|Comparatif et sélection globale testés, validation partielle et conservation de C réussies|
 |MVP-011|Partiel · sortie, filtres et historique figé|#20,010|Sortie et relecture testées, filtres à compléter|
-|MVP-012|Partiel · isolation, effacement et hors ligne|002,003|Démarrage sans serveur sur les deux moteurs, réserve WebKit, isolation RLS locale testée, deux comptes réels requis|
+|MVP-012|Partiel · isolation, effacement et hors ligne|002,003|Démarrage sans serveur sur les deux moteurs, réserve WebKit, isolation RLS locale et Supabase testée par rôles, deux comptes réels requis|
 |MVP-013|En cours · contrôles avant fusion|1610, tests/mvp|Node, Chromium et WebKit, voir QA-1701, revue A4 ouverte|
 |MVP-014|Bloqué · candidate complète isolée|001 à 013|Bêta intermédiaire uniquement. Aucun accord de production v1|
 

@@ -1,4 +1,4 @@
-import {axes,weighted} from './engine.js?build=1701'
+import {axes,weighted} from './engine.js?build=1702'
 const color=['var(--chart-a)','var(--chart-b)','var(--chart-c)']
 const fmt=n=>n.toFixed(2).replace('.',',')
 const labels=[[188,16],[296,81],[296,211],[188,276],[80,211],[80,81]]

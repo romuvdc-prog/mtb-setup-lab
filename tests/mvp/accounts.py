@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  rows={};writes=[]
  def route(r):
   req=r.request
+  if 'rpc/gravity_access_beta' in req.url:return r.fulfill(json=True)
   if 'gravity_notebooks_beta' not in req.url:
    if '/auth/v1/settings' in req.url:return r.fulfill(json={'external':{'github':False}})
    return r.fulfill(json=[])
@@ -27,7 +28,7 @@ with sync_playwright() as pw:
   p.evaluate("x=>localStorage.setItem('gravity.auth.beta.1',JSON.stringify(x))",dict(user=dict(id=user),access_token='mock'+letter,refresh_token='mock',expires_at=int(time.time())+3600,token_type='bearer'))
   p.reload(wait_until='domcontentloaded');p.wait_for_selector('footer')
  p.goto(base,wait_until='domcontentloaded')
- click('preferences');click('login');p.wait_for_selector('dialog:has-text("activer")')
+ click('login');p.wait_for_selector('dialog:has-text("activer")')
  login('A')
  p.fill('#onboarding [name=name]','Pilote A')
  p.fill('[name=weight]','75')

@@ -1,6 +1,6 @@
-import {owner,remote,suffix} from './account.js?build=1701'
-import {saved,save as saveLook,issue} from './theme.js?build=1701'
-import {convert,save,fleet} from './store.js?build=1701'
+import {owner,remote,suffix} from './account.js?build=1702'
+import {saved,save as saveLook,issue} from './theme.js?build=1702'
+import {convert,save,fleet} from './store.js?build=1702'
 
 // Même état métier sur deux appareils, même empreinte malgré la révision IndexedDB locale.
 async function fingerprint(snapshot){
@@ -41,6 +41,14 @@ export function journal(get,form){
   show('Modifications en attente')
   timer=setTimeout(()=>run(),900)
  }
+ // Lecture seule sur nouvel appareil, avant toute saisie ou autorisation d’écriture.
+ async function discover(){
+  if(!owner||state.enabled||!navigator.onLine)return
+  try{
+   incoming=await remote()
+   show(incoming?'Carnet trouvé · ouvre ta copie avant de saisir ton profil.':'Aucun carnet distant · configure ton profil.')
+  }catch(e){show(e.message==='Accès pilote non confirmé'?e.message:'Recherche indisponible · réessaie avant de créer un profil.')}
+ }
  async function run(consent=false){
   if(!owner||running||(!state.enabled&&!consent))return
   running=true;changed=false
@@ -71,7 +79,7 @@ export function journal(get,form){
     persist({enabled:true,revision:row.revision,ack:digest})
    }
    show('Synchronisé · version '+state.revision)
-  }catch{show('Synchronisation en attente · réessayer en ligne')}
+  }catch(e){show(e.message==='Accès pilote non confirmé'?e.message:'Synchronisation en attente · réessayer en ligne')}
   finally{running=false;if(changed)schedule()}
  }
  async function restore(){
@@ -79,7 +87,7 @@ export function journal(get,form){
   const {book,look,drafts}=incoming.snapshot
   const next=convert(book)
   if(issue(look)||!drafts)throw Error('Copie incompatible')
-  if(!confirm('Archiver le carnet actuel sur cet appareil et ouvrir la version distante '+incoming.revision+' ?'))return
+  if(!confirm('Archiver le carnet actuel, activer la synchronisation privée et ouvrir la version distante '+incoming.revision+' ?'))return
   running=true
   try{
    const previous=snapshot()
@@ -100,5 +108,5 @@ export function journal(get,form){
  }
  addEventListener('gravity-change',schedule)
  addEventListener('online',()=>run())
- return {run,restore,schedule,get status(){return status},get enabled(){return state.enabled},get conflict(){return !!incoming}}
+ return {discover,run,restore,schedule,get status(){return status},get enabled(){return state.enabled},get conflict(){return !!incoming}}
 }

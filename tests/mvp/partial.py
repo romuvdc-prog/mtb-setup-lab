@@ -7,6 +7,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:print(e))
  def click(a):p.locator('[data-a="'+a+'"]:visible').first.click()
  p.goto('http://127.0.0.1:8281/beta/',wait_until='domcontentloaded')
+ click('local')
  click('model:vala-xx');p.fill('[name=kg]','75');p.select_option('[name=spring]','FLOAT');p.click('#build .primary')
  click('aider');click('save-edit')
  assert p.is_disabled('[data-a=manual]')

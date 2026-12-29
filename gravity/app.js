@@ -1,24 +1,24 @@
-import {owner,suffix,connect,disconnect,notice} from './account.js?build=1701'
-import {journal} from './sync.js?build=1701'
+import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1702'
+import {journal} from './sync.js?build=1702'
 const scenes={Enduro:'assets/ridge.svg',DH:'t2.webp',Trail:'t3.webp','Bike Park':'t4.webp'}
-import {appearance} from './appearance.js?build=1701'
-import {floatXRebound} from './engine.js?build=1701'
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1701'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1701'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1701'
+import {appearance} from './appearance.js?build=1702'
+import {floatXRebound} from './engine.js?build=1702'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1702'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1702'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1702'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1701'
-import {locations,conditions} from './weather.js?build=1701'
+import {lookup,seed,slots} from './catalog.js?build=1702'
+import {locations,conditions} from './weather.js?build=1702'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1701'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1701'
+import {switchBike,fleet} from './store.js?build=1702'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1702'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1701'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1701'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1702'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1702'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -186,7 +186,7 @@ function render(){
  helpBubbles(main)
  document.body.classList.toggle('choosing',page==='guide')
  if($('#build'))updateBuild($('#build'))
- $('footer').innerHTML=`<small>${beta?'Bêta · ':''}Gravity 0.17.0-rc.1 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>${beta?'Bêta · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
 }
 const steps=['Vélo','Sortie','Ressenti','Bilan']
 function progress(n){
@@ -364,20 +364,27 @@ function explanation(a){
  <small>Chaque variation de note est multipliée par tes points sur cet axe, puis divisée par 100. Les points orientent les choix et ne déterminent pas le nombre de clics.</small></div>`
 }
 
+function providers(){
+ return `<p>Le compte permet de retrouver ton carnet sur un autre appareil. Utilise la même adresse vérifiée pour les deux services.</p>
+ ${btn('google','Continuer avec Google','primary')}
+ ${btn('login','Continuer avec GitHub')}
+ ${btn('local','Découvrir sans compte','plain')}
+ <a href="./confidentialite.html" target="_blank" rel="noopener">Confidentialité et suppression</a>`
+}
 function preferences(){
- const account=owner?btn('logout','Déconnexion'):beta?btn('login','Créer un compte ou se connecter avec GitHub','primary'):''
+ const account=owner?btn('logout','Déconnexion')+'<a href="./confidentialite.html" target="_blank" rel="noopener">Confidentialité et suppression</a>':beta?providers():''
  modal('Paramètres',`<section class="preferences">
  ${btn('appearance','Apparence et thèmes','soft','next')}
  ${page==='guide'?'':btn('profile','Profil du pilote','soft','user')}
  <h3>Compte utilisateur</h3>
- <p>${owner?'Session GitHub ouverte':esc(notice||'Ton carnet reste sur cet appareil.')}</p>
+ <p>${owner?'Compte connecté':esc(notice||'Ton carnet reste sur cet appareil. Avant de te connecter, exporte-le dans Sauvegarde pour le transférer ensuite.')}</p>
  ${account}
- ${beta&&!owner?'<a href="https://github.com/password_reset" target="_blank" rel="noopener noreferrer">Récupérer mon accès GitHub</a>':''}
+ ${beta&&!owner?'<a href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener noreferrer">Récupérer mon accès Google</a><a href="https://github.com/password_reset" target="_blank" rel="noopener noreferrer">Récupérer mon accès GitHub</a>':''}
  <h3>Synchronisation privée</h3>
  <p data-sync-status role="status">${esc(sync.status)}</p>
  ${owner?btn('sync',sync.enabled?'Synchroniser maintenant':'Activer la synchronisation')+btn('restore-cloud','Ouvrir la copie distante','soft','',sync.conflict?'':'hidden'):''}
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
- <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.1</a></section>`)
+ <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2</a></section>`)
 }
 
 function backup(){
@@ -393,8 +400,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1701'
-import {radar} from './radar.js?build=1701'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1702'
+import {radar} from './radar.js?build=1702'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -1224,12 +1231,13 @@ document.addEventListener('click',async e=>{
   try{await sync.restore()}catch{toast('Restauration impossible. Vérifie le stockage et la copie.')}
   return
  }
- if(action==='login'||action==='logout'){
+ if(action==='local'){dialog.close();return}
+ if(action==='google'||action==='login'||action==='logout'){
   if(dirty)return toast('Enregistre les modifications du formulaire avant de continuer.')
   if(page==='settings'&&!d.pending){if(!checkInputs())return;rememberDraft()}
   stash()
-  try{if(action==='logout')await disconnect();else await connect()}
-  catch(e){modal('Compte',`<p>${esc(e.message)}</p>`)}
+  try{if(action==='logout')await disconnect();else await connect(action==='google'?'google':'github')}
+  catch(e){modal('Compte',`<section class="preferences"><p role="alert">${esc(e.message)}</p>${providers()}</section>`)}
   return
  }
  if(action==='appearance')return appearance(dialog,modal,toast,d.B?.front?.pressure)
@@ -1774,7 +1782,17 @@ if(!d.rev&&!d.versions.length&&!d.rides.length&&!stage&&!d.pending)page='guide'
 else if(!d.pending&&!stage&&t===null)page='bike'
 
 render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1701',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if(beta&&!owner&&page==='guide'&&!d.rev&&!stage){
+ modal('Bienvenue dans MTB Lab',`<section class="preferences"><p role="status">${esc(notice)}</p>${providers()}</section>`)
+}else if(owner&&signedIn&&!d.rev&&!sync.enabled){
+ modal('Mon carnet','<p role="status">Recherche du profil…</p>')
+ await sync.discover()
+ if(dialog.open){
+  if(sync.conflict)preferences()
+  else {dialog.close();toast(sync.status)}
+ }
+}else if(notice)toast(notice)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1702',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 
 
 // La première peinture, les relevés et IndexedDB ne dépendent jamais du réseau.
