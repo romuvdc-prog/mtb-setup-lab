@@ -7,3 +7,6 @@ Activation du bouton Google uniquement, avec la configuration publique de recett
 
 ## Build 1704 — correctif visuel de connexion
 BUG-UX-002 / BUG-UX-003 : bouton Google blanc, logo couleur fourni par la documentation Google (URL officielle, chargement réseau, texte conservé si indisponible), action locale pleine largeur et suppression du paragraphe vide. Style limité à la boîte de connexion. Aucun changement de compte, de règles RLS, de flux PKCE ou de synchronisation. BUG-AUTH-001 (401 invalid_client) reste à résoudre dans la configuration du client OAuth. Contrôles statiques uniquement ; recette navigateur et OAuth réel non exécutés.
+
+## Build 1705 — ouverture du carnet après OAuth
+Recette réelle du 29/12/2026 : OAuth Google, hook et échange de code réussis (HTTP 200) ; compte créé et confirmé. BUG-AUTH-002 : écran d’ouverture bloqué, cause exacte côté navigateur non démontrée. Attentes Auth et IndexedDB bornées ; diagnostic de démarrage et relance non destructive ; conservation des paramètres de retour jusqu’à l’échange ; versionnement uniforme du graphe des modules ; en cas d’échec du stockage du compte, arrêt sans bascule silencieuse vers un carnet invité. Aucun changement de clés de stockage, de droits, de synchronisation ou de production. Tests ciblés avec doubles de test, recette réelle iPhone à effectuer.
