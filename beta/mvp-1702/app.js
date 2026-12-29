@@ -186,7 +186,7 @@ function render(){
  helpBubbles(main)
  document.body.classList.toggle('choosing',page==='guide')
  if($('#build'))updateBuild($('#build'))
- $('footer').innerHTML=`<small>${beta?'Démo publique · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>${beta?'Recette Google · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
 }
 const steps=['Vélo','Sortie','Ressenti','Bilan']
 function progress(n){
@@ -365,8 +365,9 @@ function explanation(a){
 }
 
 function providers(){
- return `<p>Démonstration publique · utilise uniquement des données fictives. Les comptes Google et GitHub restent désactivés jusqu'à validation de la sécurité et de la recette OAuth.</p>
- ${btn('local','Découvrir sans compte','primary')}
+ return `<p>Recette Google réservée au propriétaire invité. Utilise uniquement des données fictives ; la synchronisation distante reste désactivée.</p>
+ ${btn('google','Continuer avec Google','primary')}
+ ${btn('local','Découvrir sans compte','plain')}
  <a href="./confidentialite.html" target="_blank" rel="noopener">Confidentialité et suppression</a>`
 }
 function preferences(){
@@ -375,14 +376,13 @@ function preferences(){
  ${btn('appearance','Apparence et thèmes','soft','next')}
  ${page==='guide'?'':btn('profile','Profil du pilote','soft','user')}
  <h3>Compte utilisateur</h3>
- <p>${owner?'Compte connecté':esc(notice||'Ton carnet reste sur cet appareil. Avant de te connecter, exporte-le dans Sauvegarde pour le transférer ensuite.')}</p>
+ <p>${owner?'Compte Google connecté · recette en cours':esc(notice||'Ton carnet reste sur cet appareil. Avant de te connecter, exporte-le dans Sauvegarde pour le transférer ensuite.')}</p>
  ${account}
  
  <h3>Synchronisation privée</h3>
- <p data-sync-status role="status">${esc(sync.status)}</p>
- ${owner?btn('sync',sync.enabled?'Synchroniser maintenant':'Activer la synchronisation')+btn('restore-cloud','Ouvrir la copie distante','soft','',sync.conflict?'':'hidden'):''}
+ <p data-sync-status role="status">Synchronisation désactivée pendant le test de connexion.</p>
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
- <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2</a></section>`)
+ <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1703</a></section>`)
 }
 
 function backup(){
@@ -1221,14 +1221,8 @@ document.addEventListener('click',async e=>{
  if(action==='manual-weather'){requestId++;delete w.context.forecast;refresh();return}
  if(action==='preferences')return preferences()
  if(action==='profile'){dialog.close();return navigate('rider')}
- if(action==='sync'){
-  if(!sync.enabled&&!confirm('Synchroniser le profil, les vélos, les réglages, les essais, les sorties et le thème de ce compte avec Supabase ?'))return
-  return sync.run(true)
- }
- if(action==='restore-cloud'){
-  try{await sync.restore()}catch{toast('Restauration impossible. Vérifie le stockage et la copie.')}
-  return
- }
+ if(action==='sync')return toast('Synchronisation désactivée pendant la recette OAuth.')
+ if(action==='restore-cloud')return toast('Restauration distante désactivée pendant la recette OAuth.')
  if(action==='local'){dialog.close();return}
  if(action==='google'||action==='login'||action==='logout'){
   if(dirty)return toast('Enregistre les modifications du formulaire avant de continuer.')
@@ -1782,15 +1776,10 @@ else if(!d.pending&&!stage&&t===null)page='bike'
 render()
 if(beta&&!owner&&page==='guide'&&!d.rev&&!stage){
  modal('Bienvenue dans MTB Lab',`<section class="preferences"><p role="status">${esc(notice)}</p>${providers()}</section>`)
-}else if(owner&&signedIn&&!d.rev&&!sync.enabled){
- modal('Mon carnet','<p role="status">Recherche du profil…</p>')
- await sync.discover()
- if(dialog.open){
-  if(sync.conflict)preferences()
-  else {dialog.close();toast(sync.status)}
- }
+}else if(owner&&signedIn){
+ modal('Connexion Google réussie',`<section class="preferences"><p role="status">Ton compte est connecté. La synchronisation reste désactivée pendant la recette. Utilise uniquement des données fictives.</p>${btn('close','Continuer','primary')}${btn('logout','Déconnexion')}</section>`)
 }else if(notice)toast(notice)
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1702',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1703',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 
 
 // La première peinture, les relevés et IndexedDB ne dépendent jamais du réseau.

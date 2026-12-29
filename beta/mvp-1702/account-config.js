@@ -1,3 +1,3 @@
-// Démo publique locale : OAuth désactivé. Configuration originale de recette conservée dans la PR #26.
-export const root=''
-export const publishable=''
+// Configuration publique de recette isolée. Autorisations contrôlées par RLS.
+export const root='https://djnvwibwzenxiceeddqh.supabase.co'
+export const publishable='sb_publishable_SgKLGLki-pcYEvTg8zY4nA_lSQV8ZcN'
