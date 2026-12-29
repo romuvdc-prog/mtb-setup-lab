@@ -1,0 +1,49 @@
+{
+  "JSON": {
+    "ok": true,
+    "files": 23
+  },
+  "A2/A3/A5": {
+    "ok": true,
+    "routes": {
+      "mapped": 114,
+      "property only": 15,
+      "unmapped": 31
+    }
+  },
+  "mutations": {
+    "ok": true,
+    "detail": "",
+    "exit": 0
+  },
+  "M0 synthetic": {
+    "ok": true,
+    "detail": "5/5",
+    "exit": 0
+  },
+  "L1 synthetic": {
+    "ok": true,
+    "detail": "32/32 PASS",
+    "exit": 0
+  },
+  "1711 sync": {
+    "ok": true,
+    "detail": "61/61",
+    "exit": 0
+  },
+  "1711 docs": {
+    "ok": true,
+    "detail": "12/12",
+    "exit": 0
+  },
+  "stable": {
+    "ok": false,
+    "detail": "test.mjs:247",
+    "exit": 1
+  },
+  "stable diagnostic only": {
+    "ok": true,
+    "detail": "",
+    "exit": 0
+  }
+}
