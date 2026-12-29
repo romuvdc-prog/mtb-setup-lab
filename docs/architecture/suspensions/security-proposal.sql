@@ -19,7 +19,7 @@ select n.nspname,c.relname,c.relkind,c.relacl from pg_class c join pg_namespace 
 select defaclrole::regrole,defaclnamespace,defaclobjtype,defaclacl from pg_default_acl;
 select rolname,rolbypassrls,rolsuper from pg_roles where rolname in ('anon','authenticated','service_role');
 -- Contrôles pré-commit. Une exception annule la transaction.
-do $
+do $a3_qa$
 declare role_name text;
 begin
  if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
@@ -37,7 +37,8 @@ begin
    if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='gravity' and c.relkind in ('r','p','v','m') and has_table_privilege(role_name,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')) then raise exception 'Internal privilege remains for %',role_name; end if;
    if has_table_privilege(role_name,'public.gravity_editions','INSERT,UPDATE,DELETE,TRUNCATE') or has_table_privilege(role_name,'public.gravity_catalog_beta','INSERT,UPDATE,DELETE,TRUNCATE') then raise exception 'Legacy write granted to %',role_name; end if;
  end loop;
-end $;
+end;
+$a3_qa$;
 -- Restants : tests effectifs SET ROLE / REST GET et DML négatifs, test DDL event_trigger
 -- sur clone. Ne pas appeler la fonction privilégiée. Défauts de grants à traiter par rôle créateur
 -- après inventaire, pas de REVOKE global aveugle. Voir publication-protocol.md.
