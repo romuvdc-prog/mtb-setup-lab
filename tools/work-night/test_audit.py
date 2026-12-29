@@ -7,8 +7,8 @@ source = inputs(Path(sys.argv.pop(1)))
 class Audit(unittest.TestCase):
     def test_baseline(self):
         r = audit(*source)
-        self.assertEqual(r['routes'], {'mapped':114,'property only':15,'unmapped':31})
-        self.assertEqual((r['staged_metadata'],r['replay_additions'],r['released']),(160,0,0))
+        self.assertEqual(r['routes'], {'mapped':114,'property only':18,'unmapped':36})
+        self.assertEqual((r['staged_metadata'],r['replay_additions'],r['released']),(168,0,0))
         self.assertEqual(sum(r['unknown'].values()),7)
 
     def test_json(self):

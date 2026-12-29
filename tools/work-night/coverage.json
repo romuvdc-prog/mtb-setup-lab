@@ -32,17 +32,26 @@
       },
       "sources": 12,
       "no_document_hash": 12
+    },
+    "4": {
+      "facts": 8,
+      "variants": 0,
+      "states": {
+        "documented": 8
+      },
+      "sources": 1,
+      "no_document_hash": 1
     }
   },
   "routes": {
     "mapped": 114,
-    "property only": 15,
-    "unmapped": 31
+    "property only": 18,
+    "unmapped": 36
   },
   "missing_rules": {
     "air_to_coil_frame_approval_required": 1,
     "compression_click_bounds": 4,
-    "compression_start": 6,
+    "compression_start": 8,
     "damper_options": 1,
     "hbo_positions": 1,
     "lever_positions": 2,
@@ -53,7 +62,7 @@
     "pressure_start_range": 4,
     "pressure_start_rule": 1,
     "rebound_advertised_clicks": 1,
-    "rebound_start": 1
+    "rebound_start": 4
   },
   "unknown": {
     "compression_click_bounds": 4,
@@ -61,7 +70,7 @@
     "lsc_click_bounds": 2
   },
   "sku_candidates": 20,
-  "staged_metadata": 160,
+  "staged_metadata": 168,
   "replay_additions": 0,
   "released": 0
 }

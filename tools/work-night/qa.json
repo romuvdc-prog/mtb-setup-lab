@@ -1,14 +1,14 @@
 {
   "JSON": {
     "ok": true,
-    "files": 23
+    "files": 24
   },
   "A2/A3/A5": {
     "ok": true,
     "routes": {
       "mapped": 114,
-      "property only": 15,
-      "unmapped": 31
+      "property only": 18,
+      "unmapped": 36
     }
   },
   "mutations": {

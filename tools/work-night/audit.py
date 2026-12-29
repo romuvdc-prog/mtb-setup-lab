@@ -9,11 +9,13 @@ FILES = [
     '21/data/kb-suspensions/lot1/evidence-candidates.json',
     '21/data/kb-suspensions/lot2/fox-evidence-2024-2027.json',
     '21/data/kb-suspensions/mvp/fox-rockshox-candidates.json',
+    '21/data/kb-suspensions/mvp/fox38-my26-confirmations.json',
     '22/docs/architecture/suspensions/mvp-attribute-mapping.json',
     '24/docs/architecture/suspensions/l1/a5_preflight.mjs']
 PINS = ['67375966a59083807db4e4197a69d3730711cf80',
         '93cfeafaebd74a13f386c7f38556e401aba3d9e6',
         '3644eca87cbba7ccb317f132988a5eb75d0f5166',
+        'b7433c4e214c3f14f3208e8add90317b313e2b35',
         'cb4df857455a2dbd61269bff917c5476abfc1586',
         'd26728dd86156262cb2177dfe2a1cdd862d5ce5e']
 
@@ -39,7 +41,7 @@ def inputs(base):
         check(hashlib.sha1(b'blob %d\0' % len(raw) + raw).hexdigest() == pin, 'changed '+path.name)
     a3 = strict(subprocess.check_output(['node', paths[-1], *paths[:2]]))
     check(len(a3['tests']) == 10 and all(t['pass'] for t in a3['tests']), 'A3 tests')
-    return [strict(p.read_bytes()) for p in paths[:3]], strict(paths[3].read_bytes()), a3['results']
+    return [strict(p.read_bytes()) for p in paths[:-2]], strict(paths[-2].read_bytes()), a3['results']
 
 def unique(items, key):
     index = {}
@@ -87,7 +89,7 @@ def audit(data, mapping, prior):
             check(s and urlparse(s['url']).scheme=='https' and urlparse(s['url']).hostname and x['locator'].strip(), 'source')
             datetime.date.fromisoformat(s.get('checked_on') or s['collected_on'])
         for v in models.values():
-            if lot == 3:
+            if lot >= 3:
                 check(v['sku'] is None and v['model_year'] is None, 'inferred identity')
                 continue
             r = variants.pop((lot,v['id']))
@@ -95,7 +97,7 @@ def audit(data, mapping, prior):
             check(sku not in skus and all(sku),'duplicate SKU')
             skus.add(sku)
             check((*sku,v['model_year'],False)==(r['manufacturer'],r['manufacturerRef'],r['modelYear'],r['publishable']), 'SKU mismatch')
-        codes = unique(models.values(),lambda v:v['model_code']) if lot==3 else {}
+        codes = unique(models.values(),lambda v:v['model_code']) if lot>=3 else {}
         for f in facts.values():
             p,state = f['property'],f['evidence_state']
             check(f['unit']==unit(f, lot),'unit '+f['id'])
