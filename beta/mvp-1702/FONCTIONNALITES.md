@@ -22,3 +22,6 @@ Les tests OAuth réels et la recette physique restent à effectuer. Source : com
 
 ## Build 1703 — recette Google du propriétaire
 Google activé dans le client pour un test de connexion sur invitation. Synchronisation et restauration distante désactivées. Aucun test OAuth réel ni recette indépendante déclarés réussis.
+
+## Build 1704 — correctif UX OAuth
+Bouton Google avec logo couleur de la documentation officielle ; action sans compte en pleine largeur. Connexion Google en recette : 401 invalid_client à diagnostiquer côté configuration. Synchronisation toujours désactivée. Aucun test navigateur déclaré réussi.

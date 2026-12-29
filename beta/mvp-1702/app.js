@@ -366,8 +366,10 @@ function explanation(a){
 
 function providers(){
  return `<p>Recette Google réservée au propriétaire invité. Utilise uniquement des données fictives ; la synchronisation distante reste désactivée.</p>
- ${btn('google','Continuer avec Google','primary')}
- ${btn('local','Découvrir sans compte','plain')}
+ <div class="auth-actions">
+  ${btn('google','<img class="google-brand" src="https://developers.google.com/static/identity/images/g-logo.png?hl=fr" width="18" height="18" alt="" referrerpolicy="no-referrer"><span>Continuer avec Google</span>','google-auth')}
+  ${btn('local','Découvrir sans compte','soft auth-local')}
+ </div>
  <a href="./confidentialite.html" target="_blank" rel="noopener">Confidentialité et suppression</a>`
 }
 function preferences(){
@@ -382,7 +384,7 @@ function preferences(){
  <h3>Synchronisation privée</h3>
  <p data-sync-status role="status">Synchronisation désactivée pendant le test de connexion.</p>
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
- <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1703</a></section>`)
+ <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1704</a></section>`)
 }
 
 function backup(){
@@ -1779,7 +1781,7 @@ if(beta&&!owner&&page==='guide'&&!d.rev&&!stage){
 }else if(owner&&signedIn){
  modal('Connexion Google réussie',`<section class="preferences"><p role="status">Ton compte est connecté. La synchronisation reste désactivée pendant la recette. Utilise uniquement des données fictives.</p>${btn('close','Continuer','primary')}${btn('logout','Déconnexion')}</section>`)
 }else if(notice)toast(notice)
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1703',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1704',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 
 
 // La première peinture, les relevés et IndexedDB ne dépendent jamais du réseau.

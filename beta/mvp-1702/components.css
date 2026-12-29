@@ -50,3 +50,13 @@ body .lookActions button{margin:0;min-width:0;padding:8px;font-size:14px}
 .preferences :is(button,a){margin:0;min-height:var(--touch-target);display:flex;align-items:center;text-align:left}
 .preferences [hidden]{display:none}
 .preferences p{font-size:14px}
+
+/* Connexion OAuth : seul ce bouton conserve la palette de la marque Google, indépendamment du thème du carnet. Source : https://developers.google.com/identity/branding-guidelines?hl=fr */
+body dialog .auth-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;margin:12px 0}
+body dialog .auth-actions button{width:100%;min-width:0;min-height:44px;margin:0;box-sizing:border-box;justify-content:center;text-align:center;white-space:normal}
+body dialog .auth-actions button.google-auth{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #747775;border-radius:20px;background:#fff;color:#1f1f1f;box-shadow:none;font:500 14px/20px Roboto,Arial,sans-serif}
+body dialog .auth-actions .google-brand{display:block;width:18px;height:18px;flex:0 0 18px;object-fit:contain;filter:none;background:#fff}
+body dialog .auth-actions .google-auth span{min-width:0;text-align:center}
+body dialog .auth-actions .google-auth:active{background:#eee}
+body dialog .auth-actions button.auth-local{padding:10px 12px;color:var(--text);font-size:14px}
+body dialog .preferences p:empty{display:none}
