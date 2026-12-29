@@ -1,4 +1,4 @@
-# Gravity Alpine · 0.15.0
+# Gravity Alpine · 0.15.1
 
 1. Choisis un modèle et vérifie les cinq pièces. Le Vala 2025 est proposé avec son montage de série. Remplace chaque pièce qui diffère, indique le poids équipé et choisis le ressort uniquement si tu connais la variante.
 2. Dans Garage, ouvre une suspension puis Fiche constructeur. Les valeurs personnelles se trouvent dans Préparation ou montage personnalisé.
