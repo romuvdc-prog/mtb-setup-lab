@@ -78,7 +78,7 @@ create table gravity_susp_candidate.command_evidence (
 );
 -- Append-only registries. Normal operation no grants to public roles.
 create function gravity_susp_candidate.reject_mutation() returns trigger language plpgsql set search_path=pg_catalog as $$
-begin raise exception 'Immutable registry/revision'; end $$;
+begin raise exception 'Immutable registry/revision'; end; $;
 create trigger registry_immutable before update or delete on gravity_susp_candidate.registry
 for each row execute function gravity_susp_candidate.reject_mutation();
 -- Child edit checks parent seal and locks row to serialize with future seal procedure.
@@ -92,14 +92,14 @@ begin
  select sealed_digest into d from gravity_susp_candidate.revision where variant_id=v and rev=r for update;
  if not found or d is not null then raise exception 'Missing or sealed revision'; end if;
  if tg_op='DELETE' then return old; else return new; end if;
-end $$;
+end; $;
 create function gravity_susp_candidate.guard_revision() returns trigger language plpgsql set search_path=pg_catalog as $$
 begin
  if old.sealed_digest is not null then raise exception 'Sealed revision'; end if;
  if tg_op='DELETE' then return old; end if;
  if (old.variant_id,old.rev) is distinct from (new.variant_id,new.rev) then raise exception 'No identity move'; end if;
  return new;
-end $$;
+end; $;
 create trigger revision_guard before update or delete on gravity_susp_candidate.revision for each row execute function gravity_susp_candidate.guard_revision();
 do $$ declare t text; begin
  foreach t in array array['instance','command','option_value','dependency','evidence','command_evidence'] loop
@@ -109,7 +109,7 @@ do $$ declare t text; begin
  execute format('alter table gravity_susp_candidate.%I enable row level security',t);
  execute format('create trigger no_truncate before truncate on gravity_susp_candidate.%I for each statement execute function gravity_susp_candidate.reject_mutation()',t);
  end loop;
-end $$;
+end; $;
 revoke all on all tables in schema gravity_susp_candidate from public,anon,authenticated;
 revoke all on all functions in schema gravity_susp_candidate from public,anon,authenticated;
 -- A3 doit compléter : aliases, bundle registry refs, fact snapshots, all evidence links,
