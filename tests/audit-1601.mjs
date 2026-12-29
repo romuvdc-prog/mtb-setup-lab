@@ -61,8 +61,8 @@ try{
    await p.locator('header .brand').click();await p.locator('.alpineHome').waitFor();await layout(p,w,'accueil')
    await p.locator('header nav [data-a="go:settings"]').click();await p.locator('.segments').waitFor()
    await layout(p,w,'B')
-   await p.locator('[data-a="config:A"]').click();await layout(p,w,'A')
-   await p.locator('[data-a="config:C"]').click();await layout(p,w,'C')
+   await p.locator('[data-a="config:A"]').click();await layout(p,w,'A');await run(w+' référence FLOAT X 165 psi / 7 clics',async()=>{const rear=p.locator('.alpineCard').nth(1);assert.match(await rear.locator('.origin').textContent(),/Rebond · repère FOX à 165 psi/);assert.match(await rear.locator('.metrics > div').nth(2).textContent(),/7clics|7\s*clics/)})
+   await p.locator('.segments [data-a="config:C"]').click();await layout(p,w,'C');if(w===390)await p.screenshot({path:out+'/C-390.png',fullPage:true})
    await run(w+' C abandon sans modifier B',async()=>{
     const input=p.locator('input[data-key="front-lsr"]');const v=Number(await input.inputValue())
     await input.locator('xpath=../..').locator('[data-a="step:1"]').click();assert.equal(Number(await input.inputValue()),v+1)
