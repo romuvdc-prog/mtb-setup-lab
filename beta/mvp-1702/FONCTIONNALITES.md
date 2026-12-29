@@ -25,3 +25,6 @@ Google activé dans le client pour un test de connexion sur invitation. Synchron
 
 ## Build 1704 — correctif UX OAuth
 Bouton Google avec logo couleur de la documentation officielle ; action sans compte en pleine largeur. Connexion Google en recette : 401 invalid_client à diagnostiquer côté configuration. Synchronisation toujours désactivée. Aucun test navigateur déclaré réussi.
+
+## Build 1705 — démarrage après connexion
+Connexion Google réelle réussie en base le 29 décembre 2026 ; ouverture du carnet bloquée sur iPhone. Ajout de délais bornés et diagnostic local, sans suppression de données. Synchronisation distante toujours désactivée. Le test iPhone du correctif reste nécessaire.

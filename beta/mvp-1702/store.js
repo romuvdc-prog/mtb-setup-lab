@@ -1,4 +1,4 @@
-import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1702'
+import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1705'
 const beta=globalThis.location?.pathname?.includes('/beta/')
 const name=beta?'mtb-gravity-beta-1702-demo':'mtb-gravity-08'
 const oldName='mtb-lab-v05'
@@ -61,22 +61,30 @@ export function convert(raw){
 function open(name,readOld=false){
  return new Promise((ok,fail)=>{
    const req=indexedDB.open(name)
-   req.onupgradeneeded=()=>{if(readOld)req.transaction.abort();else req.result.createObjectStore('workspace')}
-   req.onsuccess=()=>ok(req.result)
-   req.onerror=()=>readOld?ok(null):fail(req.error)
-   req.onblocked=()=>fail(Error('Ferme les autres onglets Gravity.'))
+   let settled=false
+   const done=(fn,value)=>{if(settled)return false;settled=true;clearTimeout(timer);fn(value);return true}
+   const timer=setTimeout(()=>done(fail,Error('STORAGE_OPEN_TIMEOUT')),6000)
+   req.onupgradeneeded=()=>{if(readOld||settled)req.transaction.abort();else req.result.createObjectStore('workspace')}
+   req.onsuccess=()=>{if(!done(ok,req.result))req.result.close()}
+   req.onerror=()=>readOld?done(ok,null):done(fail,req.error)
+   req.onblocked=()=>done(fail,Error('Ferme les autres onglets Gravity.'))
  })
 }
 function get(conn){
  return new Promise((ok,fail)=>{
   const req=conn.transaction('workspace').objectStore('workspace').get('current')
-  req.onsuccess=()=>ok(req.result)
-  req.onerror=()=>fail(req.error)
+  let settled=false
+  const done=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)}
+  const timer=setTimeout(()=>done(fail,Error('STORAGE_READ_TIMEOUT')),6000)
+  req.onsuccess=()=>done(ok,req.result)
+  req.onerror=()=>done(fail,req.error)
  })
 }
 export async function load(owner=''){
- db=await open(owner?name+'.'+owner:name)
- const current=await get(db)
+ const conn=await open(owner?name+'.'+owner:name)
+ let current
+ try{current=await get(conn)}catch(error){conn.close();throw error}
+ db=conn
  if(current)return current
  if(beta)return defaults()
  for(const previous of ['mtb-gravity-07','mtb-gravity-06',oldName]){
