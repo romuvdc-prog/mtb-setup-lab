@@ -1,4 +1,4 @@
-import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1610'
+import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1702'
 const beta=globalThis.location?.pathname?.includes('/beta/')
 const name=beta?'mtb-gravity-beta-013':'mtb-gravity-08'
 const oldName='mtb-lab-v05'
@@ -74,8 +74,8 @@ function get(conn){
   req.onerror=()=>fail(req.error)
  })
 }
-export async function load(){
- db=await open(name)
+export async function load(owner=''){
+ db=await open(owner?name+'.'+owner:name)
  const current=await get(db)
  if(current)return current
  if(beta)return defaults()
@@ -113,7 +113,7 @@ export function fleet(d){
 }
 export function switchBike(d,target,name=''){
  if(d.pending)throw Error('Termine d’abord l’essai sur le vélo actif.')
- const {others=[],profile,rev,...active}=d
+ const {others=[],profile,rev,lastBikeId=0,...active}=d
  active.bikeId??=1
  let next
  if(target===0){
@@ -121,11 +121,11 @@ export function switchBike(d,target,name=''){
    next=defaults()
    next.garage={bike:name.trim(),fork:'',shock:'',motor:''}
    next.B=blank()
-   next.bikeId=Math.max(...fleet(d).map(x=>x.id))+1
+   next.bikeId=Math.max(lastBikeId,...fleet(d).map(x=>x.id))+1
  }else next=others.find(x=>x.bikeId===target)
  if(!next)throw Error('Vélo introuvable')
  const remaining=others.filter(x=>x!==next)
  remaining.push(active)
  for(const k of Object.keys(d))delete d[k]
- Object.assign(d,copy(next),{profile,rev,others:remaining})
+ Object.assign(d,copy(next),{profile,rev,lastBikeId:Math.max(lastBikeId,next.bikeId),others:remaining})
 }

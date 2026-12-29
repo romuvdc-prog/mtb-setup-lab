@@ -1,3 +1,4 @@
+import {suffix} from './account.js?build=1702'
 export const themes=[
  {id:'copper',name:'Gravity Cuivre',bg:'#111313',surface:'#202221',accent:'#dca578'},
  {id:'forest',name:'Forêt alpine',bg:'#0c1715',surface:'#192d27',accent:'#94dbab'},
@@ -10,7 +11,7 @@ export const controls=[
  ['border','Bordures',0,20,5,'%'],['zoom','Zoom du relief',150,450,300,'%'],['radius','Rayon des cartes',8,26,16,'px']
 ]
 export const defaults={...themes[0],...Object.fromEntries(controls.map(([k,,,,v])=>[k,v]))}
-const key='gravity.look.1'+(location.pathname.includes('/beta/')?'.beta':'')
+const key='gravity.look.1'+(location.pathname.includes('/beta/')?'.beta':'')+suffix
 export const hex=v=>/^#[a-f0-9]{6}$/i.test(v)
 function luminance(v){
  return [1,3,5].reduce((n,i,j)=>{
@@ -73,6 +74,6 @@ export let saved=read()
 export function save(t){
  if(issue(t))return false
  try{localStorage.setItem(key,JSON.stringify({...t,version:2}))}catch{return false}
- saved={...t};apply(saved);return true
+ saved={...t};apply(saved);dispatchEvent(new Event('gravity-change'));return true
 }
 apply(saved)

@@ -1,4 +1,4 @@
-import {fact,revision} from './technical.js?build=1610'
+import {fact,revision,pressureGuide} from './technical.js?build=1702'
 export const source='https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm';
 const embedded=[[120,130,72,81,9,8],[130,140,76,85,8,7],[140,150,80,89,7,7],[150,160,84,93,7,6],[160,170,89,98,7,6],[170,180,93,102,7,5],[180,190,97,106,6,4],[190,200,102,111,5,4],[200,210,106,115,4,3],[210,220,110,119,3,2],[220,230,114,123,3,1],[230,240,119,128,2,0],[240,250,123,132,1,0]];
 let edition=null
@@ -172,6 +172,8 @@ export function finish(d,outcome,keep,note,tags,actual=null){
 // A is a snapshot of starting references, independent of B and C.
 export function references(g,p,set){
  const a=blank()
+ const guide=pressureGuide(g,p,set)
+ if(guide)a.front.guide=guide
  const fork=baseline(g,p) || (!g.variant && baseline({...g,variant:"FLOAT"},p))
  if(sagRange(g,set,'front'))a.front.sag=sagRange(g,set,'front')
  if(fork && g.fork===set.front.model){

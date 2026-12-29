@@ -34,12 +34,31 @@ export function accept(next){
  doc=next;status='synchronisé'
  try{localStorage.setItem(cache,JSON.stringify(next))}catch{status='sans cache'}
 }
-export const tech=id=>doc.contenu.parts.find(p=>p.id===id)
+export const tech=id=>doc.contenu.parts.find(p=>p.id===id)??additions.find(p=>p.id===id)
 export const fact=(id,k)=>tech(id)?.facts[k]?.value
 export const revision=()=>doc.edition
 export function extend(catalog){
- for(const p of doc.contenu.parts){
+ for(const p of [...doc.contenu.parts,...additions]){
   if(!catalog.parts.some(x=>x.id===p.id))catalog.parts.push({id:p.id,brand:p.brand,model:p.model,kind:kinds[p.slot],label:[p.brand,p.model,p.variant].join(' '),year:p.year,edition:p.variant,manual:p.source})
  }
  return catalog
+}
+
+// Complément documentaire en recette. L'édition distante et son validateur restent intacts.
+const pdf='https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2025-specifications-fourches.pdf'
+const scope='FS-ZEB-ULT-A3 · 29 Boost · DebonAir+ ButterCups · 160 mm'
+const entry=(value,unit,rule,page)=>({value,unit,scope,rule,doc:'SRAM · Spécifications fourches 2025',date:'2026-12-29',status:'documenté · revue en attente',source:pdf+page})
+const additions=[{
+ id:'zeb-ult-a3-29-160',brand:'RockShox',model:'ZEB Ultimate 29 · 160 mm',year:2025,slot:'fourche',
+ variant:scope+' · Charger 3.1 RC2',source:'https://www.sram.com/fr/rockshox/models/fs-zeb-ult-a3',
+ facts:{travel:entry(160,'mm','Débattement de cette déclinaison',''),max:entry(148,'psi','Plafond du ressort pneumatique','#page=12'),spacers:entry(5,'cale','Nombre maximal pour cette course','')},
+ guide:{source:pdf+'#page=12',ranges:[[55,63,45,54],[63,72,54,62],[72,81,62,70],[81,90,70,78],[90,99,78,87]],electric:10}
+}]
+export function pressureGuide(g,profile,set){
+ const p=tech(g.forkRef),w=Number(profile.weight)
+ if(!p?.guide||g.fork!==set.front.model||Number(g.forkYear)!==p.year||Number(g.forkTravel)!==p.facts.travel.value||!(w>0))return
+ const {ranges,electric}=p.guide
+ const band=ranges.find(([min,max],i)=>w>=min&&(w<max||(i===ranges.length-1&&w===max)))
+ const range=offset=>band?(band[2]+offset)+'–'+(band[3]+offset):w<ranges[0][0]?'< '+(ranges[0][2]+offset):'≥ '+(ranges.at(-1)[3]+offset)
+ return {label:range(g.motor?electric:0)+' psi',note:g.motor?'VTTAE · majoration SRAM incluse':'VTT · pour un VTTAE, ajouter '+electric+' psi',source:p.guide.source}
 }

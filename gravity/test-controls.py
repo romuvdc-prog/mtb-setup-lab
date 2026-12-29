@@ -20,8 +20,8 @@ with sync_playwright() as pw:
   p.set_viewport_size(dict(width=width,height=740))
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   assert p.evaluate("""async()=>{
-   const {themes,apply,defaults,issue}=await import('./theme.js?build=1610')
-   const {radar}=await import('./radar.js?build=1610')
+   const {themes,apply,defaults,issue}=await import('./theme.js?build=1701')
+   const {radar}=await import('./radar.js?build=1701')
    const a=Array(6).fill(5),box=document.createElement('div')
    box.innerHTML=radar(a,a,a,a)+'<input type="checkbox"><input type="range"><a>test</a>'
    document.querySelector('main').append(box)

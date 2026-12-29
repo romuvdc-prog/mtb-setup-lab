@@ -45,3 +45,8 @@ body .lookPreview button.primary{font-size:13px;min-height:44px;padding:8px;box-
 .lookActions{flex:none;padding:6px 0 0;grid-template-columns:2fr 3fr}
 body .lookActions button{margin:0;min-width:0;padding:8px;font-size:14px}
 @media(max-height:500px){body.signature dialog[open]:has(.appearance){display:block;overflow:auto}.lookFields{overflow:visible}}
+.preferences{display:grid;gap:var(--space-2)}
+.preferences h3{margin:var(--space-3) 0 0}
+.preferences :is(button,a){margin:0;min-height:var(--touch-target);display:flex;align-items:center;text-align:left}
+.preferences [hidden]{display:none}
+.preferences p{font-size:14px}
