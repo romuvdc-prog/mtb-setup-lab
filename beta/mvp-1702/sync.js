@@ -1,6 +1,6 @@
-import {owner,remote,suffix} from './account.js?build=1710'
-import {saved,save as saveLook,issue,checkpointLook,rollbackLook} from './theme.js?build=1710'
-import {convert,save,fleet} from './store.js?build=1710'
+import {owner,remote,suffix} from './account.js?build=1711'
+import {saved,save as saveLook,issue,checkpointLook,rollbackLook} from './theme.js?build=1711'
+import {convert,save,fleet} from './store.js?build=1711'
 
 // jsonb réordonne les clés ; l’empreinte métier reste identique après lecture.
 function canonical(x){

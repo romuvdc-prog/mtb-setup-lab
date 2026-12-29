@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ouvrir Gravity · MTB Lab</title>
-<link rel="stylesheet" href="./tokens.css?build=1710"><style>body{font:16px/1.5 system-ui;background:var(--surface-input);color:var(--text);margin:0}main{max-width:430px;margin:10vh auto;background:var(--surface);border-radius:20px;overflow:hidden}img{width:100%;display:block}section{padding:24px}b{color:var(--accent)}h1{font-size:24px;margin:10px 0}a{display:block;color:var(--text);text-decoration:none;background:var(--bg);text-align:center;padding:12px;border-radius:12px;margin-top:12px}a[hidden]{display:none}</style>
+<link rel="stylesheet" href="./tokens.css?build=1711"><style>body{font:16px/1.5 system-ui;background:var(--surface-input);color:var(--text);margin:0}main{max-width:430px;margin:10vh auto;background:var(--surface);border-radius:20px;overflow:hidden}img{width:100%;display:block}section{padding:24px}b{color:var(--accent)}h1{font-size:24px;margin:10px 0}a{display:block;color:var(--text);text-decoration:none;background:var(--bg);text-align:center;padding:12px;border-radius:12px;margin-top:12px}a[hidden]{display:none}</style>
 </head><body><main><img src="./vala.webp" alt="Santa Cruz Vala"><section><b>MTB LAB · GRAVITY</b><h1>Ouverture du garage</h1>
 <p role="status">Mise à jour des fichiers de l’application. Tes réglages et tes essais restent sur cet appareil.</p>
 <a href="./" hidden>Ouvrir Gravity</a><noscript>Active JavaScript pour ouvrir le garage.</noscript></section></main>
@@ -10,13 +10,13 @@ const status=document.querySelector('[role=status]')
 const fallback=()=>{status.textContent='Mise à jour non confirmée. Vérifie ta connexion et recharge cette page, ou ouvre la version disponible.';document.querySelector('a').hidden=false}
 setTimeout(fallback,30000)
 try{
- if(!('serviceWorker' in navigator))location.replace('./index.html?build=1710')
+ if(!('serviceWorker' in navigator))location.replace('./index.html?build=1711')
  else{
-   const registration=await navigator.serviceWorker.register('./sw.js?build=1710',{scope:'./',updateViaCache:'none'})
+   const registration=await navigator.serviceWorker.register('./sw.js?build=1711',{scope:'./',updateViaCache:'none'})
    const inspect=()=>{
     const worker=registration.installing||registration.waiting||registration.active
     if(!worker)return
-    if(worker.state==='activated'&&worker.scriptURL.includes('build=1710'))location.replace('./')
+    if(worker.state==='activated'&&worker.scriptURL.includes('build=1711'))location.replace('./')
     if(worker.state==='redundant')fallback()
    }
    const watch=()=>{const worker=registration.installing||registration.waiting||registration.active;worker?.addEventListener('statechange',inspect);inspect()}
