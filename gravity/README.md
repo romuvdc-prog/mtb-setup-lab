@@ -1,5 +1,5 @@
-# Gravity Alpine 0.15.2
+# Gravity Alpine 0.16.0
 
-[Ouvrir Gravity](./ouvrir.html?build=1507) · [Guide](./FONCTIONNALITES.md)
+[Ouvrir Gravity](./ouvrir.html?build=1601) · [Guide](./FONCTIONNALITES.md)
 
 Les fiches techniques de série sont figées dans cette livraison. Les barèmes FOX conservent leur synchronisation indépendante. Le carnet reste local.
