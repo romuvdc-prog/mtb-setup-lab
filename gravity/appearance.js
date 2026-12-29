@@ -36,8 +36,16 @@ export function appearance(dialog,modal,toast){
  const root=dialog.querySelector('.appearance')
  const all=s=>[...root.querySelectorAll(s)]
  const channel=(v,i)=>parseInt(v.slice(i,i+2),16)
+ // La luminosité perçue dépend des trois canaux, pas du plus élevé.
+ function luminance(hex){
+  return [1,3,5].reduce((total,i,j)=>{
+   const v=channel(hex,i)/255
+   return total+[.2126,.7152,.0722][j]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+  },0)
+ }
  function update(){
-  const safe=draft.slice(0,2).every(v=>[1,3,5].every(i=>channel(v,i)<=54))&&[1,3,5].map((i,j)=>channel(draft[2],i)*[.213,.715,.072][j]).reduce((a,b)=>a+b)>=165
+  const surface=Math.max(luminance(draft[0]),luminance(draft[1]))
+  const safe=surface<=luminance('#363636')&&(luminance(draft[2])+.05)/(surface+.05)>=4.5&&luminance(draft[2])>=.35
   root.querySelector('[data-save]').disabled=!safe
   root.querySelector('[role=status]').textContent=safe?'Sur cet appareil, pour tous tes vélos.':'Choisis un fond et des cartes sombres avec un accent plus clair.'
   all('input').forEach((el,i)=>el.value=draft[i])
