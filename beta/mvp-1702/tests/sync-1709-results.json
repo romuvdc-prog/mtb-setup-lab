@@ -1,8 +1,8 @@
 {
   "build": 1709,
-  "code_commit": "d11aac625db0d698b8f29b20f7083360d5397bd6",
+  "code_commit": "e3a5270fb3d7bb744059473f0090cdbf7b12bd38",
   "baseline": "f188a7494d4d05e704f5bc2a54c41f959c875512",
-  "runner": "V8 isolate, sources GitHub exactes ; imports remplacés par doubles ; crypto/IDB/DOM/HTTP/SW simulés. Script Node reproductible.",
+  "runner": "V8 isolate ; sources exactes, imports remplacés par doubles ; crypto/IDB/DOM/HTTP/SW simulés. Script Node reproductible.",
   "results": [
     {
       "id": "BASE-1708-BUG004 reproduction",
@@ -138,6 +138,18 @@
     },
     {
       "id": "R24 annulation avant confirmation : zéro mutation",
+      "pass": true
+    },
+    {
+      "id": "R26 même révision recréée après GET : aucun envoi après rechargement",
+      "pass": true
+    },
+    {
+      "id": "R27 état historique sans mutation : acquittement vérifié, aucune écriture",
+      "pass": true
+    },
+    {
+      "id": "R28 état historique et révision recréée : conflit sûr",
       "pass": true
     },
     {
