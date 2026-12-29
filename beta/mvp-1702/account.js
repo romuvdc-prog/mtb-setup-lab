@@ -104,7 +104,7 @@ addEventListener('storage',e=>{
  if((user||'')!==owner)location.reload()
 })
 // Recette privée seulement ; identité vérifiée côté serveur par RLS et liste pilote.
-export async function remote(method='GET',revision,mutation,snapshot){
+export async function remote(method='GET',revision,mutation,snapshot,expectedMutation){
  if(!beta||!owner||!navigator.onLine||!['GET','POST','PATCH'].includes(method))throw Error('Connexion requise')
  let current=readSession()
  if(!validSession(current)||current.expires_at<Date.now()/1000+60){
@@ -125,7 +125,10 @@ export async function remote(method='GET',revision,mutation,snapshot){
  const url=new URL('/rest/v1/gravity_notebooks_beta',root)
  url.searchParams.set('select','revision,mutation,snapshot')
  if(method!=='POST')url.searchParams.set('owner','eq.'+owner)
- if(method==='PATCH')url.searchParams.set('revision','eq.'+revision)
+ if(method==='PATCH'){
+  url.searchParams.set('revision','eq.'+revision)
+  if(typeof expectedMutation==='string'&&expectedMutation)url.searchParams.set('mutation','eq.'+expectedMutation)
+ }
  const body=method==='GET'?undefined:JSON.stringify({revision:revision+1,mutation,snapshot})
  if(body&&new TextEncoder().encode(body).length>1800000)throw Error('Carnet trop volumineux · exporte une sauvegarde')
  const response=await fetch(url,{method,signal:AbortSignal.timeout(9000),cache:'no-store',

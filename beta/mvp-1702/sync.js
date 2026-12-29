@@ -101,14 +101,21 @@ export function journal(get,form){
    assertState()
    if(current&&!validRow(current))throw Error('Réponse distante invalide')
    if(current&&state.mutation&&current.mutation===state.mutation){
-    persist({enabled:true,revision:current.revision,ack:state.sent,archive:state.archive})
+    persist({enabled:true,revision:current.revision,serverMutation:current.mutation,ack:state.sent,archive:state.archive})
    }
-   if((current?.revision||0)!==state.revision){
+   // Une suppression/recréation peut réutiliser un numéro de révision.
+   // Pour un état 1707/1708 sans mutation acquittée, comparer son empreinte connue.
+   const replaced=!!(current&&state.revision===current.revision&&
+    (state.serverMutation?state.serverMutation!==current.mutation:
+     !state.ack||await fingerprint(current.snapshot)!==state.ack))
+   assertState()
+   if((current?.revision||0)!==state.revision||replaced){
     incoming=current
     const button=document.querySelector('[data-a="restore-cloud"]')
     if(button)button.hidden=!current
     return show(current?'Autre version détectée. Aucune copie écrasée.':'Copie distante absente · aucune recréation automatique.')
    }
+   if(current&&!state.serverMutation)persist({...state,serverMutation:current.mutation})
    incoming=null
    const restoreButton=document.querySelector('[data-a="restore-cloud"]')
    if(restoreButton)restoreButton.hidden=true
@@ -120,9 +127,9 @@ export function journal(get,form){
     if(digest!==state.sent||!state.mutation)persist({...state,mutation:crypto.randomUUID(),sent:digest})
     show('Synchronisation en cours…')
     assertState()
-    const row=await remote(state.revision?'PATCH':'POST',state.revision,state.mutation,data)
+    const row=await remote(state.revision?'PATCH':'POST',state.revision,state.mutation,data,current?.mutation)
     if(!row||row.mutation!==state.mutation||row.revision!==state.revision+1)return show('Conflit · relance la synchronisation pour consulter la copie distante')
-    persist({enabled:true,revision:row.revision,ack:digest,archive:state.archive})
+    persist({enabled:true,revision:row.revision,serverMutation:row.mutation,ack:digest,archive:state.archive})
    }
    show('Synchronisé · version '+state.revision)
   }catch(e){
@@ -191,7 +198,7 @@ export function journal(get,form){
    }
    lookAttempted=true
    if(!saveLook(look))throw Error('Stockage local saturé')
-   persist({enabled:true,revision:fresh.revision,archive,ack})
+   persist({enabled:true,revision:fresh.revision,serverMutation:fresh.mutation,archive,ack})
    finished=true
    show('Synchronisé · version '+fresh.revision)
   }catch(e){
@@ -220,7 +227,7 @@ export function journal(get,form){
     }catch{rollback=false}
    }
    if(rollback)try{persist({enabled:false,revision:0,archive})}catch{rollback=false}
-   const message=rollback?'Restauration annulée · données locales conservées, synchronisation désactivée.':interrupted
+   const message=rollback?'Restauration annulée · données locales conservées, synchronisation désactivée. Recharge cette page.':interrupted
    show(message)
    throw Error(message)
   }finally{running=false;paint()}

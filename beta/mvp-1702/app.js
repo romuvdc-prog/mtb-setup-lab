@@ -189,6 +189,7 @@ function render(){
  document.body.classList.toggle('choosing',page==='guide')
  if($('#build'))updateBuild($('#build'))
  $('footer').innerHTML=`<small>${beta?'Recette Google · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':owner?'<span data-sync-status>'+esc(sync.status)+'</span>':'Carnet local sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ sync.paint()
 }
 const steps=['Vélo','Sortie','Ressenti','Bilan']
 function progress(n){
@@ -388,6 +389,7 @@ function preferences(){
  ${owner?btn('sync',sync.enabled?'Synchroniser maintenant':'Activer la synchronisation','primary sync-action','',sync.busy?'disabled':'')+btn('restore-cloud','Ouvrir mon carnet distant','soft','downfile',sync.conflict?'':'hidden')+btn('sync-archive','Exporter l’archive locale','link','',sync.hasArchive?'':'hidden'):''}
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
  <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1709</a></section>`)
+ sync.paint()
 }
 
 function backup(){
@@ -1254,6 +1256,7 @@ document.addEventListener('click',async e=>{
   catch(e){
    if(dialog.open)modal('Restauration non terminée',`<p role="status">${esc(e.message)}</p>${sync.conflict?btn('restore-cloud','Vérifier la copie distante','soft'):''}${sync.hasArchive?btn('sync-archive','Exporter l’archive locale','soft'):''}${btn('preferences','Retour aux paramètres','soft')}`)
    else toast(e.message)
+   sync.paint()
   }finally{busy=false}
   return
  }
