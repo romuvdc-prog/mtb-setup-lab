@@ -20,7 +20,7 @@ if(beta&&root&&publishable){
   if(params.has('code')){
    history.replaceState(null,'',redirectTo)
    const {data,error}=await (await auth()).exchangeCodeForSession(params.get('code'))
-   if(error)throw error
+   if(error||!data?.session?.user?.id)throw error||Error('Session absente')
    session=data.session
    signedIn=true
   }else if(localStorage.getItem(storageKey)){
@@ -35,7 +35,7 @@ if(beta&&root&&publishable){
 export const owner=beta&&/^[a-f0-9-]{36}$/i.test(session?.user?.id||'')?session.user.id:''
 export const suffix=owner?'.'+owner:''
 export async function connect(provider){
- if(!['google','github'].includes(provider))throw Error('Fournisseur inconnu.')
+ if(provider!=='google')throw Error('Seul Google est autorisé pendant cette recette.')
  const name=provider==='google'?'Google':'GitHub'
  if(!root||!publishable)throw Error(name+' OAuth reste à activer sur le serveur de recette.')
  if(!beta||!navigator.onLine)throw Error('La connexion nécessite le réseau de recette.')
@@ -55,20 +55,5 @@ addEventListener('storage',e=>{
  try{user=JSON.parse(e.newValue)?.user?.id}catch{}
  if((user||'')!==owner)location.reload()
 })
-export async function remote(method='GET',revision,mutation,snapshot){
- if(!owner)throw Error('Connexion requise')
- const current=(await (await auth()).getSession()).data.session
- if(current?.user?.id!==owner)throw Error('Session expirée')
- const headers={apikey:publishable,Authorization:'Bearer '+current.access_token}
- const allowed=await fetch(root+'/rest/v1/rpc/gravity_access_beta',{headers,cache:'no-store',signal:AbortSignal.timeout(6000)})
- if(!allowed.ok||await allowed.json()!==true)throw Error('Accès pilote non confirmé')
- const url=new URL('/rest/v1/gravity_notebooks_beta',root)
- url.searchParams.set('select','revision,mutation,snapshot')
- if(method!=='POST')url.searchParams.set('owner','eq.'+owner)
- if(method==='PATCH')url.searchParams.set('revision','eq.'+revision)
- const response=await fetch(url,{method,signal:AbortSignal.timeout(9000),cache:'no-store',
-  headers:{...headers,Prefer:'return=representation','Content-Type':'application/json'},
-  body:method==='GET'?undefined:JSON.stringify({revision:revision+1,mutation,snapshot})})
- if(!response.ok)throw Error('Synchronisation indisponible')
- return (await response.json())[0]
-}
+// Verrou temporaire : aucune lecture ou écriture de carnet pendant la recette OAuth.
+export async function remote(){throw Error('Synchronisation désactivée pendant la recette OAuth.')}

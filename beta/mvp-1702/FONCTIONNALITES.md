@@ -19,3 +19,6 @@ Les clics sans préconisation utilisent la moitié de la plage connue arrondie a
 
 
 Les tests OAuth réels et la recette physique restent à effectuer. Source : commit 9616be3, PR #26, non fusionnée.
+
+## Build 1703 — recette Google du propriétaire
+Google activé dans le client pour un test de connexion sur invitation. Synchronisation et restauration distante désactivées. Aucun test OAuth réel ni recette indépendante déclarés réussis.

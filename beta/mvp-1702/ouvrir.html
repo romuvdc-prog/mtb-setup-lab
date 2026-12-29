@@ -12,7 +12,7 @@ setTimeout(fallback,30000)
 try{
  if(!('serviceWorker' in navigator))location.replace('./index.html?build=1702')
  else{
-   const registration=await navigator.serviceWorker.register('./sw.js?build=1702',{scope:'./',updateViaCache:'none'})
+   const registration=await navigator.serviceWorker.register('./sw.js?build=1703',{scope:'./',updateViaCache:'none'})
    const worker=registration.installing||registration.waiting||registration.active
    const inspect=()=>{
      if(worker.state==='activated')location.replace('./')
