@@ -1,0 +1,56 @@
+{
+  "build": 1711,
+  "code_commit": "3c703a245316e379905abb56aedbfcaa85eb105f",
+  "baseline": "00ae45e4b5c2c59f122ff61d57287c3bd5f99008",
+  "method": "Fragments exacts modal/providers/preferences/about/dispatch et callback OAuth ; doubles DOM/HTTP ; vérifications statiques CSS et documentation.",
+  "results": [
+    {
+      "id": "DOC01 ancien lien brut 1710 constaté et supprimé du 1711",
+      "pass": true
+    },
+    {
+      "id": "DOC02 pied de page ouvre dialogue puis Retour",
+      "pass": true
+    },
+    {
+      "id": "DOC03 paramètres vers À propos et fermeture X",
+      "pass": true
+    },
+    {
+      "id": "DOC04 confidentialité connecté et invité",
+      "pass": true
+    },
+    {
+      "id": "DOC05 Escape et réouverture répétée hors restauration",
+      "pass": true
+    },
+    {
+      "id": "DOC06 absence de mutation du carnet par le dialogue",
+      "pass": true
+    },
+    {
+      "id": "DOC07 documentation actuelle et historique identifié",
+      "pass": true
+    },
+    {
+      "id": "DOC08 retour hors zone défilante et cible tactile (statique)",
+      "pass": true
+    },
+    {
+      "id": "AUTH08 refus/annulation query sans autorisation ni fuite",
+      "pass": true
+    },
+    {
+      "id": "AUTH09 refus/annulation fragment sans autorisation ni fuite",
+      "pass": true
+    },
+    {
+      "id": "AUTH10 indisponibilité sans autorisation ni fuite",
+      "pass": true
+    },
+    {
+      "id": "AUTH11 code inconnu et description non fiable sans autorisation ni fuite",
+      "pass": true
+    }
+  ]
+}

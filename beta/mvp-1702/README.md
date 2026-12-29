@@ -25,3 +25,6 @@ BUG-SYNC-004 : contrôle distant authentifié juste avant restauration, révisio
 
 ## Build 1710 — BUG-SYNC-005, candidat NON PUBLIÉ
 Annuler, Fermer et Escape restent opérationnels pendant la vérification distante ; un jeton annule la confirmation avant toute écriture. À partir du premier écrit local, commandes désactivées et Escape neutralisé jusqu’à fin ou rollback. Aucun changement de fonctionnalité, de stockage ou de schéma. Revue A4 obligatoire.
+
+## Build 1711 — candidat à la revue A4
+BUG-UX-004/BUG-DOC-001 : documentation et confidentialité intégrées, version et périmètre actualisés. BUG-AUTH-003 : libellés de retour OAuth clarifiés sans changer l’accès. Aucun changement de stockage, de synchronisation, de schéma ou de droits. Aucun déploiement avant GO A4.
