@@ -1,0 +1,279 @@
+{
+  "build": 1711,
+  "code_commit": "3c703a245316e379905abb56aedbfcaa85eb105f",
+  "baseline_1708": "f188a7494d4d05e704f5bc2a54c41f959c875512",
+  "baseline_1709": "07c9953ba957c353d561753c333f762cf527e7f7",
+  "method": "Fonction suite extraite du script versionné, exécutée en V8 avec sources exactes GitHub et doubles ; syntaxe V8 après retrait imports/exports.",
+  "results": [
+    {
+      "id": "BASE-1708-BUG004 reproduction",
+      "pass": true
+    },
+    {
+      "id": "S01 découverte GET seul avant consentement",
+      "pass": true
+    },
+    {
+      "id": "S02 aucun carnet + recherche et statuts",
+      "pass": true
+    },
+    {
+      "id": "S03 activation et no-op",
+      "pass": true
+    },
+    {
+      "id": "S04 hors ligne puis reprise PATCH",
+      "pass": true
+    },
+    {
+      "id": "S05 invité aucun réseau",
+      "pass": true
+    },
+    {
+      "id": "S06 empreinte ordre clés et rev locale",
+      "pass": true
+    },
+    {
+      "id": "S07 POST réponse perdue idempotent",
+      "pass": true
+    },
+    {
+      "id": "S08 PATCH réponse perdue idempotent",
+      "pass": true
+    },
+    {
+      "id": "S09 conflit autre appareil sans écriture",
+      "pass": true
+    },
+    {
+      "id": "R01 révision confirmée périmée en mémoire",
+      "pass": true
+    },
+    {
+      "id": "R02 GET frais avance distante 3 vers 4",
+      "pass": true
+    },
+    {
+      "id": "R03 même révision mutation différente",
+      "pass": true
+    },
+    {
+      "id": "R04 ancienne révision distante / recréation",
+      "pass": true
+    },
+    {
+      "id": "R05 supprimé sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R06 révocation sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R07 session expirée sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R08 timeout sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R09 hors ligne sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R10 annulation pendant GET",
+      "pass": true
+    },
+    {
+      "id": "R11 archive vérifiée avant IDB, restauration et no-op",
+      "pass": true
+    },
+    {
+      "id": "R12 quota archive avant mutation",
+      "pass": true
+    },
+    {
+      "id": "R13 quota état avant mutation",
+      "pass": true
+    },
+    {
+      "id": "R14 échec IDB initial archive préservée",
+      "pass": true
+    },
+    {
+      "id": "R15 CAS autre onglet carnet plus récent préservé",
+      "pass": true
+    },
+    {
+      "id": "R16 échec écriture brouillon rollback",
+      "pass": true
+    },
+    {
+      "id": "R17 échec thème rollback carnet et brouillons",
+      "pass": true
+    },
+    {
+      "id": "R18 échec état final rollback thème exact",
+      "pass": true
+    },
+    {
+      "id": "R19 rollback IDB échoue blocage durable + archive",
+      "pass": true
+    },
+    {
+      "id": "R20 concurrent après GET : aucune écriture, conflit au reload",
+      "pass": true
+    },
+    {
+      "id": "R21 autre onglet état sync changé pendant GET",
+      "pass": true
+    },
+    {
+      "id": "R22 deux onglets : état ancien interdit envoi",
+      "pass": true
+    },
+    {
+      "id": "R23 consentement déjà actif : refus frais conserve état",
+      "pass": true
+    },
+    {
+      "id": "R24 annulation avant confirmation : zéro mutation",
+      "pass": true
+    },
+    {
+      "id": "R26 même révision recréée après GET : aucun envoi après rechargement",
+      "pass": true
+    },
+    {
+      "id": "R27 état historique sans mutation : acquittement vérifié, aucune écriture",
+      "pass": true
+    },
+    {
+      "id": "R28 état historique et révision recréée : conflit sûr",
+      "pass": true
+    },
+    {
+      "id": "R25 copie incompatible refus avant archive",
+      "pass": true
+    },
+    {
+      "id": "SEC01 espaces sync et thèmes A/B même appareil",
+      "pass": true
+    },
+    {
+      "id": "BASE-1708-BUG002 reproduction",
+      "pass": true
+    },
+    {
+      "id": "UI01 statut onboarding intact",
+      "pass": true
+    },
+    {
+      "id": "UI02 région live parente et descendante",
+      "pass": true
+    },
+    {
+      "id": "UI03 aide ordinaire inchangée",
+      "pass": true
+    },
+    {
+      "id": "UI04 trois emplacements et jeton confirmation",
+      "pass": true
+    },
+    {
+      "id": "SEC02 account réel filtrage owner et session A puis B (HTTP simulé)",
+      "pass": true
+    },
+    {
+      "id": "SEC03 révocation RPC aucune requête carnet",
+      "pass": true
+    },
+    {
+      "id": "SEC04 changement compte pendant RPC",
+      "pass": true
+    },
+    {
+      "id": "SEC05 changement compte pendant lecture carnet",
+      "pass": true
+    },
+    {
+      "id": "SEC06 PATCH CAS URL + refus révision invalide",
+      "pass": true
+    },
+    {
+      "id": "SW01 cache 1707 vers 1711 scope isolé (double SW)",
+      "pass": true
+    },
+    {
+      "id": "SW02 marqueur app ancien interdit activation",
+      "pass": true
+    },
+    {
+      "id": "SEC07 scopes Google limités (statique)",
+      "pass": true
+    },
+    {
+      "id": "BASE-1709-BUG005 reproduit clics ignorés pendant GET",
+      "pass": true
+    },
+    {
+      "id": "UI05 cancel pendant GET : aucune écriture ni archive",
+      "pass": true
+    },
+    {
+      "id": "UI05 close pendant GET : aucune écriture ni archive",
+      "pass": true
+    },
+    {
+      "id": "UI05 escape pendant GET : aucune écriture ni archive",
+      "pass": true
+    },
+    {
+      "id": "UI06 annulation puis erreur tardive : pas de modale ni écriture",
+      "pass": true
+    },
+    {
+      "id": "UI07 annulation puis révision différente : conflit actualisé sans mutation",
+      "pass": true
+    },
+    {
+      "id": "UI08 staging verrouille Annuler/X/Escape jusqu’au succès",
+      "pass": true
+    },
+    {
+      "id": "UI08 staging verrouille Annuler/X/Escape jusqu’au rollback",
+      "pass": true
+    },
+    {
+      "id": "UI09 verrou avant première archive, erreur quota sans modification",
+      "pass": true
+    }
+  ],
+  "syntax": [
+    {
+      "path": "sync.js",
+      "pass": true
+    },
+    {
+      "path": "theme.js",
+      "pass": true
+    },
+    {
+      "path": "app.js",
+      "pass": true
+    },
+    {
+      "path": "account.js",
+      "pass": true
+    },
+    {
+      "path": "store.js",
+      "pass": true
+    },
+    {
+      "path": "sw.js",
+      "pass": true
+    }
+  ]
+}
