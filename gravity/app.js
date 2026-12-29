@@ -1,19 +1,19 @@
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1505'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1505'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1505'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1506'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1506'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1506'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1505'
-import {locations,conditions} from './weather.js?build=1505'
+import {lookup,seed,slots} from './catalog.js?build=1506'
+import {locations,conditions} from './weather.js?build=1506'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1505'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1505'
+import {switchBike,fleet} from './store.js?build=1506'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1506'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1505'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1505'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1506'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1506'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -75,7 +75,7 @@ async function commit(fn,message,after){
  }catch(e){modal('Action non enregistrée',`<p>${esc(e.message)}</p>${btn('export','Exporter la dernière sauvegarde')}`)}
  finally{busy=false}
 }
-const hint=(label,content)=>`<span class="hint"><button type="button" class="infoDot" data-a="bubble" aria-label="Aide · ${esc(label)}" aria-expanded="false">i</button><span hidden class="bubble" role="note">${content}</span></span>`
+const hint=(label,content)=>`<span class="hint"><button type="button" class="infoDot" data-a="bubble" aria-label="Aide · ${esc(label)}" aria-expanded="false"></button><span hidden class="bubble" role="note">${content}</span></span>`
 const titleHelp=(label,content)=>`<div class="helpHead"><h2>${label}</h2>${hint(label,content)}</div>`
 function helpBubbles(scope){
  for(const el of scope.querySelectorAll('form p,.empty p,.journey>p,.installTip p,.axes .axis small,aside details>p')){
@@ -156,7 +156,7 @@ function render(){
  <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
  ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user','aria-label="Profil du pilote"')}`
  main.innerHTML=({guide,ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
- document.body.classList.toggle('signature',!!main.querySelector('.alpineHome,.segments'))
+ document.body.classList.add('signature')
  helpBubbles(main)
  document.body.classList.toggle('choosing',page==='guide')
  if($('#build'))updateBuild($('#build'))
@@ -349,8 +349,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1505'
-import {radar} from './radar.js?build=1505'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1506'
+import {radar} from './radar.js?build=1506'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -467,7 +467,7 @@ function start(){
  return `<section class="panel journey lean">${progress(1)}
  ${row(btn('terrain-home','Changer de terrain','link','back'),btn('restart','Effacer le brouillon','link','undo'))}
  <h2 class="pickedTerrain"><img src="./t${t}.webp" alt="">${terrains[t]} · Ta sortie</h2>
- ${opt(types,c.type,'type')}
+ <div class="practiceGrid">${opt(types,c.type,'type')}</div>
  <div class="meteo forestWeather">
  ${titleHelp('Lieu et météo','La recherche envoie la ville à Open-Meteo. En sélectionnant une commune, tu charges sa météo horaire et son altitude. Aucune localisation GPS. Tu peux modifier les données ou tout saisir hors ligne. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>')}
  <div class="town"><input id="place" type="search" aria-label="Ville ou code postal" data-ctx="place" maxlength="100" placeholder="Ville ou code postal" enterkeyhint="search" value="${esc(c.place)}" required>
@@ -709,11 +709,12 @@ function recap(){
 }
 function rideCard(r){
  return `<section class="lean panel report">${row(btn('go:log','Historique','link','back'),btn('print','Imprimer','link','book'))}
- <h1>${esc(r.context.place)}</h1><h3>${terrains[r.t]} · ${esc(r.bike)}</h3>${info(r.context)}${feelingRecap(r.feelings)}
+ <h1>${esc(r.context.place)}</h1><small>${terrains[r.t]}</small>${info(r.context)}
+ <h2>Ressenti</h2>${feelingRecap(r.feelings)}
  <p>${esc(r.tags.join(' · '))}</p><p>${esc(r.note)}</p>
  ${r.actual?axes.map((x,i)=>row(x,r.actual[i]+'/10')).join(''):''}
  ${r.followUp?'<h3>Après la sortie</h3>'+summaryTable(r.before,r.followUp.set,true):''}
- <details open><summary>B · Réglages au départ</summary>${values(r.before)}</details>
+ <h2>Vélo</h2><p>${esc(r.bike)} · ${esc(r.weight)} kg</p><details open><summary>B · Réglages au départ</summary>${values(r.before)}</details>
  <details><summary>A · Repères à la date de sortie</summary><p>${esc(r.edition)} · ${esc(r.weight)} kg</p>${values(r.A)||'Aucun repère'}</details>
  ${btn('reuse:'+view,'Réutiliser le réglage de départ','soft','undo')}</section>`
 }
@@ -1644,9 +1645,9 @@ if(!d.rev&&!d.versions.length&&!d.rides.length&&!stage&&!d.pending)page='guide'
 else if(!d.pending&&!stage&&t===null)page='bike'
 
 render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1505',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1506',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 
 
 // La première peinture, les relevés et IndexedDB ne dépendent jamais du réseau.
 synchroniser().then(next=>{if(next){publication=next;utiliser(next)}})
-if(beta)masterData().then(next=>{accept(next);extend(catalogData)}).catch(()=>{})
+masterData().then(next=>{accept(next);extend(catalogData)}).catch(()=>{})

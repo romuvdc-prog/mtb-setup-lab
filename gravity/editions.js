@@ -35,7 +35,10 @@ export function cachedEdition(){
  try{return {...verifier(JSON.parse(localStorage.getItem(slot))),mode:'en cache'}}catch{return null}
 }
 export async function masterData(){
- const r=await fetch(endpoint.replace('gravity_editions','gravity_catalog_beta'),{
+ // La production reste sur l’édition contrôlée, même si la bêta avance.
+ const url=new URL(endpoint.replace('gravity_editions','gravity_catalog_beta'))
+ if(!location.pathname.includes('/beta/'))url.searchParams.set('edition','eq.1')
+ const r=await fetch(url,{
   headers:{apikey:publishable},credentials:'omit',referrerPolicy:'no-referrer',
   cache:'no-store',signal:AbortSignal.timeout(6000)})
  if(!r.ok)throw Error('Catalogue indisponible')

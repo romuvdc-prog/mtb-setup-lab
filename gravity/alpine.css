@@ -331,3 +331,23 @@ body.signature {
  & .quad>div>small:first-child{min-height:28px}
 }
 }
+
+/* Signature · parcours, garage et historique */
+body.signature :is(.panel,.bikeCard,.partLink,.guide .buildPart,.guide button.model,.garageHome form){
+ background:var(--gravity-surface);border:1px solid var(--border);border-radius:16px;box-shadow:none
+}
+body.signature :is(.panel.journey,.panel.report,.panel.guide,.garageHome form .panel,.panel .panel){
+ background:transparent;border:0;box-shadow:none;padding:0
+}
+body.signature .progress{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;padding:4px 0 12px;border-bottom:1px solid var(--divider)}
+body.signature .progress li{flex:1;min-width:0;font-size:12px}
+body.signature .progress li span{height:24px;width:24px;font-size:12px}
+body.signature .lean.report h2{border-top:1px solid var(--divider);padding-top:16px;margin-top:18px}
+body.signature .lean.report .row{gap:10px;justify-content:space-between}
+body.signature .lean.report .row b{text-align:right}
+body.signature :is(.practiceGrid,.journey) .chips:has([data-a^="pick:type:"],[data-a^="pick:ground:"]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+body.signature .chips :is([data-a^="pick:type:"],[data-a^="pick:ground:"]){grid-column:span 2;min-width:0;min-height:44px;margin:0;padding:4px;font-size:14px;border-radius:12px}
+body.signature .chips :is([data-a^="pick:type:"],[data-a^="pick:ground:"]):nth-child(n+4){grid-column:span 3}
+body.signature .meteo button.infoDot,body.signature button.infoDot{display:inline-grid;place-items:center;min-width:44px;min-height:44px;background:none;color:var(--primary);padding:0}
+body.signature :is(input:not([type=checkbox]),select,textarea){border-radius:11px}
+@media print{body.signature,body.signature .panel{background:none;color:inherit}}
