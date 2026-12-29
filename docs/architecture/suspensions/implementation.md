@@ -36,3 +36,6 @@ Test synthétique simple avec 2 commandes, complexe avec plusieurs, sans modific
 
 ## Amendement r2 normatif
 Les règles de semantic-contract.md et legacy-migration.md remplacent les ambiguïtés du présent document. Registre versionné, identité exacte, AST à 3 états, sécurité et séquence opératoire distinctes, guide XOR, calibration obligatoire, aucun fait hypothèse. Contrat 1.0.0 candidat non déployé. Voir A4-RESPONSE.md S1–S9.
+
+## r3 — Mise en oeuvre minimale
+Voir DELIVERY-MINIMAL.md : réutiliser JS, PWA et CSS existants, un module de domaine/validateur partagé, tests locaux gratuits, script admin local et interface transactionnelle ; aucun backend distinct obligatoire. N1 d'abord, N2/N3 uniquement après preuve. 0 EUR initial et mensuel ; pas de nouvelle dépendance facturable.

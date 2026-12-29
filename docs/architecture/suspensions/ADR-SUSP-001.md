@@ -1,5 +1,5 @@
 # ADR-SUSP-001 — Référentiel universel des suspensions
-Version 0.1.1 — révision 2 | 2026-12-29 | A2 | D1–D7 validées par le PO ; amendements A4 traités en conception, re-revue et approbation PO requises.
+Version 0.1.1 — révision 3 | 2026-12-29 | A2 | D1–D7 validées par le PO ; amendements A4 traités en conception, re-revue indépendante A4 requise ; budget strict 0 EUR.
 Base : main 964d867ee134722da091249da5d48a406d07f0cc. Supabase PostgreSQL existant, PWA Gravity Signature.
 Aucun déploiement, changement SQL distant ni publication de catalogue dans ce lot.
 
@@ -13,7 +13,7 @@ Aucun déploiement, changement SQL distant ni publication de catalogue dans ce l
 - D7 : migrations déjà appliquées archivées sans réexécution; pas de fichier seed brouillon dans ce dépôt public sans arbitrage explicite; corrections proposées hors répertoire automatique. Réconciliation préalable d'un historique complet et baseline de restauration.
 
 ## Architecture logique et données
-Voir data-model.md, contract.schema.json, release.schema.json, implementation.md, audit-and-release.md, security-proposal.sql, test-plan.md et A4-REVIEW-BRIEF.md. Les livrables sont amendés par la révision 2 ; voir A4-RESPONSE.md (S1–S9), semantic-contract.md, publication-protocol.md, legacy-migration.md et ddl-candidate.sql. En cas d'ambiguïté, les règles normatives de la révision 2 priment. Types de ressort et sous-chambres comme instances liées parent/enfant; hydraulique par circuit; butée mécanique, élastomère, hydraulique fixe ou réglable; électronique et semi-actif par nouvelles capacités et conditions firmware. Une chambre autoéquilibrée peut exister sans commande. Une commande d'atelier n'est pas présentée comme action pilote. Aucun champ non applicable n'est généré. Donnée manquante = unknown, jamais zéro, milieu de course ou plage générique. Mode saisie historique distinct et non recommandant.
+Voir data-model.md, contract.schema.json, release.schema.json, implementation.md, audit-and-release.md, security-proposal.sql, test-plan.md et A4-REVIEW-BRIEF.md. Les livrables sont amendés par la révision 2 ; voir A4-RESPONSE.md (S1–S9), semantic-contract.md, publication-protocol.md, legacy-migration.md et ddl-candidate.sql. En cas d'ambiguïté, les règles normatives de la révision 2 priment sur v0.1.0 ; la révision 3 (DELIVERY-MINIMAL.md) prévaut pour budget, organisation, moyens de réalisation et délégation. Types de ressort et sous-chambres comme instances liées parent/enfant; hydraulique par circuit; butée mécanique, élastomère, hydraulique fixe ou réglable; électronique et semi-actif par nouvelles capacités et conditions firmware. Une chambre autoéquilibrée peut exister sans commande. Une commande d'atelier n'est pas présentée comme action pilote. Aucun champ non applicable n'est généré. Donnée manquante = unknown, jamais zéro, milieu de course ou plage générique. Mode saisie historique distinct et non recommandant.
 
 ## Registre des arbitrages PO
 
@@ -35,14 +35,16 @@ La validation des principes n'est pas une validation des données A5, du schéma
 
 - G1 : D1–D7 validés PO — franchi.
 - G2 : revue A4 réalisée sur v0.1.0, favorable sous réserves ; 5 P0 et 4 P1. Re-revue indépendante de la révision 2 attendue, aucune clôture déclarée par A2.
-- G3 : A4 confirme la levée des P0 en conception et PO approuve explicitement les amendements, puis autorise M0/M1 en environnement isolé. NO GO A3 intégré jusque-là. P1 à lever avant lot concerné/publication.
+- G3 : A4 confirme la levée des P0 en conception et la possibilité de préparer M0/M1 isolés à 0 EUR ; les corrections non structurantes sont déléguées par le PO. Aucun GO A3 intégré avant cette re-revue. P1 à lever avant lot concerné/publication ; arbitrage PO uniquement pour décision structurante.
 - G4 : spécifications détaillées, tests A3 et validation documentaire A5 ; revue QA et recette sur staging/bêta autorisée.
 - G5 : autorisation explicite PO de fusion/déploiement et promotion d'édition, avec rollback et contrôles prévus.
 
-Les contraintes de budget (150 EUR supplémentaire au maximum, 5 EUR/mois cible, aucun abonnement sans validation) restent applicables. A5 confirme toutes les capacités et valeurs ; aucun chiffre illustratif n'est une prescription constructeur.
+Le PO fixe désormais RM-SUSP-BUDGET-001 : budget initial 0 EUR et budget mensuel 0 EUR, aucun engagement facturable. Les anciennes enveloppes sont annulées. Voir DELIVERY-MINIMAL.md pour trois lots, conditions de gratuité à vérifier et délégation. Aucun changement de production. A5 confirme toutes les capacités et valeurs ; aucun chiffre illustratif n'est une prescription constructeur.
 
 ## Historique
 - v0.1.0 : proposition A2, revue et arbitrages demandés.
 - v0.1.1 : enregistrement D1–D7 validés par le PO, sans changement des principes ni des contrats techniques ; mandat A4 préparé. Aucune action sur la production.
 
 - v0.1.1 révision 2 : réponse individuelle aux neuf observations A4 (commentaire 8181492776), contrats prépublication et tests amendés ; DDL noyau candidate non exécutée. Voir A4-RESPONSE.md. Aucun changement de production.
+
+- v0.1.1 révision 3 : mandat PO du 29/12/2026, 0 EUR initial/mensuel, maintien D1–D7, réalisation minimale et arbitrages structurants seulement ; neuf réponses r2 conservées, aucune clôture A4 présumée. Re-revue demandée sur le nouveau SHA.
