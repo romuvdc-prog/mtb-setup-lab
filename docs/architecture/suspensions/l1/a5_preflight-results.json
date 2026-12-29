@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-29",
+  "sourceCommit": "9cfd3d75e106df25e639ff351af3027b8cdaf82b",
+  "sourcePaths": [
+    "data/kb-suspensions/lot1/evidence-candidates.json",
+    "data/kb-suspensions/lot2/fox-evidence-2024-2027.json"
+  ],
+  "sourceGitBlobs": [
+    "67375966a59083807db4e4197a69d3730711cf80",
+    "93cfeafaebd74a13f386c7f38556e401aba3d9e6"
+  ],
+  "contractBase": "1cd83cfd8399ec65827dc2eaa862f5738417461a",
+  "method": "Fonctions inspect/selftest exactes évaluées en V8 avec JSON récupérés par SHA ; wrapper Node non exécuté. Aucune écriture de données techniques, aucun import, aucune requête DB.",
+  "summary": {
+    "facts": 114,
+    "skuCandidates": 20,
+    "byEvidence": {
+      "documented": 98,
+      "conditional": 11,
+      "conflict": 5
+    },
+    "byCategory": {
+      "identity": 7,
+      "technology": 13,
+      "procedure": 1,
+      "measurement_guide": 13,
+      "command_evidence": 13,
+      "guide": 8,
+      "safety_evidence": 59
+    },
+    "exactVariantLinks": 0,
+    "releaseEligible": 0,
+    "issues": []
+  },
+  "tests": [
+    {
+      "id": "counts baseline",
+      "pass": true
+    },
+    {
+      "id": "determinism and no mutation",
+      "pass": true
+    },
+    {
+      "id": "draft never eligible",
+      "pass": true
+    },
+    {
+      "id": "reject duplicate fact",
+      "pass": true
+    },
+    {
+      "id": "reject missing provenance",
+      "pass": true
+    },
+    {
+      "id": "reject premature promotion",
+      "pass": true
+    },
+    {
+      "id": "unknown property quarantined",
+      "pass": true
+    },
+    {
+      "id": "conflicts not resolved",
+      "pass": true
+    },
+    {
+      "id": "no automatic link from grouped manuals",
+      "pass": true
+    },
+    {
+      "id": "duplicate SKU rejected",
+      "pass": true
+    }
+  ]
+}
