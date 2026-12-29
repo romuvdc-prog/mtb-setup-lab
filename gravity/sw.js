@@ -1,4 +1,4 @@
-const BUILD='1506'
+const BUILD='1507'
 const CACHE='mtb-gravity-shell-'+self.registration.scope+'-'+BUILD
 const files=['FONCTIONNALITES.md','index.html','style.css','alpine.css','technical.js','assets/ridge.svg','assets/fork.svg','assets/shock.svg','assets/topo-crete-alpine-v3-01.svg','ride.css','app.js','radar.js','engine.js','store.js','catalog.js','weather.js','editions.js','manifest.webmanifest','icon-192.png','icon-512.png','vala.webp',...Array.from({length:6},(_,i)=>'t'+i+'.webp')]
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -7,7 +7,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
    const url=new URL(file,self.registration.scope)
    const response=await fetch(url.href+'?build='+BUILD,{cache:'reload'})
    if(!response.ok)throw Error('Mise à jour impossible · '+file)
-   if(file==='app.js'&&!(await response.clone().text()).includes('Gravity 0.15.1'))throw Error('Ancienne version')
+   if(file==='app.js'&&!(await response.clone().text()).includes('Gravity 0.15.2'))throw Error('Ancienne version')
    await cache.put(url.href,response)
  }))
  await self.skipWaiting()

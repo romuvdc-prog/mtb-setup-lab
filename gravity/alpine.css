@@ -351,3 +351,10 @@ body.signature .chips :is([data-a^="pick:type:"],[data-a^="pick:ground:"]):nth-c
 body.signature .meteo button.infoDot,body.signature button.infoDot{display:inline-grid;place-items:center;min-width:44px;min-height:44px;background:none;color:var(--primary);padding:0}
 body.signature :is(input:not([type=checkbox]),select,textarea){border-radius:11px}
 @media print{body.signature,body.signature .panel{background:none;color:inherit}}
+.tyreSpec{margin-top:12px;padding-top:12px;border-top:1px solid var(--divider)}
+.tyreSpec .row{justify-content:space-between;font-size:14px}
+body .bench tbody td{word-break:normal;overflow-wrap:normal}
+body .bench{font-size:clamp(11px,3vw,14px)}
+body .bench td small{overflow-wrap:anywhere}
+body .bench tbody td{overflow-wrap:break-word}
+@media(max-width:420px){body .bench tbody td{font-size:clamp(10px,2.95vw,12px);padding-inline:1px}}
