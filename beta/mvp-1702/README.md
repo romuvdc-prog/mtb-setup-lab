@@ -22,3 +22,6 @@ BUG-SYNC-001 : états du bouton de synchronisation basés sur les tokens du thè
 
 ## Build 1709 — correctifs ciblés A4, NON PUBLIÉ
 BUG-SYNC-004 : contrôle distant authentifié juste avant restauration, révision et mutation liées à la confirmation ; archive vérifiée, CAS du carnet, rollback local si échec, blocage persistant de la synchronisation si restauration interrompue. BUG-SYNC-002 : statut/live regions préservés dans l’onboarding, états du journal cohérents. Aucun changement de schéma, de clés locales ni de production ; aucun élargissement de la recette. GO A4 requis.
+
+## Build 1710 — BUG-SYNC-005, candidat NON PUBLIÉ
+Annuler, Fermer et Escape restent opérationnels pendant la vérification distante ; un jeton annule la confirmation avant toute écriture. À partir du premier écrit local, commandes désactivées et Escape neutralisé jusqu’à fin ou rollback. Aucun changement de fonctionnalité, de stockage ou de schéma. Revue A4 obligatoire.
