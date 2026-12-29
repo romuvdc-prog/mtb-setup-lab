@@ -1,24 +1,24 @@
-import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1710'
-import {journal} from './sync.js?build=1710'
+import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1711'
+import {journal} from './sync.js?build=1711'
 const scenes={Enduro:'assets/ridge.svg',DH:'t2.webp',Trail:'t3.webp','Bike Park':'t4.webp'}
-import {appearance} from './appearance.js?build=1710'
-import {floatXRebound} from './engine.js?build=1710'
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1710'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1710'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1710'
+import {appearance} from './appearance.js?build=1711'
+import {floatXRebound} from './engine.js?build=1711'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1711'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1711'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1711'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1710'
-import {locations,conditions} from './weather.js?build=1710'
+import {lookup,seed,slots} from './catalog.js?build=1711'
+import {locations,conditions} from './weather.js?build=1711'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1710'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1710'
+import {switchBike,fleet} from './store.js?build=1711'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1711'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1710'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1710'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1711'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1711'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -188,7 +188,7 @@ function render(){
  helpBubbles(main)
  document.body.classList.toggle('choosing',page==='guide')
  if($('#build'))updateBuild($('#build'))
- $('footer').innerHTML=`<small>${beta?'Recette Google · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':owner?'<span data-sync-status>'+esc(sync.status)+'</span>':'Carnet local sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>${beta?'Recette Google · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':owner?'<span data-sync-status>'+esc(sync.status)+'</span>':'Carnet local sur cet appareil'}<br>${btn('about','Fonctionnalités et tests','link about-link')}</small>${btn('backup','Sauvegarde','link','downfile')}`
  sync.paint()
 }
 const steps=['Vélo','Sortie','Ressenti','Bilan']
@@ -368,15 +368,15 @@ function explanation(a){
 }
 
 function providers(){
- return `<p>Bêta privée réservée au propriétaire autorisé. Utilise uniquement des données fictives. La synchronisation est facultative.</p>
+ return `<p>Bêta restreinte sur invitation. Utilise uniquement des données fictives. La synchronisation est facultative.</p>
  <div class="auth-actions">
   ${btn('google','<img class="google-brand" src="https://developers.google.com/static/identity/images/g-logo.png?hl=fr" width="18" height="18" alt="" referrerpolicy="no-referrer"><span>Continuer avec Google</span>','google-auth')}
   ${btn('local','Découvrir sans compte','soft auth-local')}
  </div>
- <a href="./confidentialite.html" target="_blank" rel="noopener">Confidentialité et suppression</a>`
+ ${btn('about:privacy','Confidentialité et suppression','link about-link')}`
 }
 function preferences(){
- const account=owner?btn('logout','Déconnexion')+'<a href="./confidentialite.html" target="_blank" rel="noopener">Confidentialité et suppression</a>':beta?providers():''
+ const account=owner?btn('logout','Déconnexion')+btn('about:privacy','Confidentialité et suppression','link about-link'):beta?providers():''
  modal('Paramètres',`<section class="preferences">
  ${btn('appearance','Apparence et thèmes','soft','next')}
  ${page==='guide'?'':btn('profile','Profil du pilote','soft','user')}
@@ -388,10 +388,24 @@ function preferences(){
  <p data-sync-status role="status">${esc(sync.status)}</p>
  ${owner?btn('sync',sync.enabled?'Synchroniser maintenant':'Activer la synchronisation','primary sync-action','',sync.busy?'disabled':'')+btn('restore-cloud','Ouvrir mon carnet distant','soft','downfile',sync.conflict?'':'hidden')+btn('sync-archive','Exporter l’archive locale','link','',sync.hasArchive?'':'hidden'):''}
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
- <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1710</a></section>`)
+ ${btn('about','À propos · Gravity 0.17.0-rc.2 · Build 1711','link about-link','book')}</section>`)
  sync.paint()
 }
 
+// Documentation locale intégrée : aucune navigation externe ni mutation du carnet.
+function about(privacy=false){
+ const guide=`<ol><li>Renseigne ton profil et vérifie le montage de chaque vélo dans Garage.</li><li>Dans Réglages, A présente les repères et estimations, B les réglages enregistrés et C les essais à préparer. Confirme seulement les réglages réellement appliqués ; remesure le SAG après changement de pression.</li><li>Prépare une sortie à partir de B, relève ton ressenti, puis consulte le bilan et l’historique.</li><li>Dans Apparence et thèmes, personnalise la palette et les détails visuels.</li></ol>`
+ const data=`<p>Le carnet est local par défaut. La synchronisation privée est facultative, après connexion Google et activation explicite, pour les comptes approuvés uniquement. Utilise des données fictives.</p><p>Le carnet, le thème et les brouillons C par vélo peuvent être synchronisés ; une sortie non enregistrée reste locale. L’export JSON standard ne contient pas toutes les préférences et brouillons locaux. Conserve tes sauvegardes et archives ; ne vide pas les données du site.</p>`
+ const policy=`<p>Google transmet à Supabase Auth l’identifiant du compte, l’adresse e-mail et les informations de base du profil (openid, email, profile) ; aucun accès à Gmail ou Drive.</p><p>La session est conservée sur cet appareil. Après activation, ton carnet privé est associé à ton compte. Les comptes et carnets de test peuvent être supprimés sur demande auprès du propriétaire du projet.</p><p>Le référentiel peut contacter Supabase ; la météo et la recherche de lieux peuvent contacter Open-Meteo avec le lieu ou les coordonnées nécessaires. Ne saisis pas d’adresse personnelle. L’effacement des données du site peut aussi effacer les autres versions hébergées sur la même origine.</p>`
+ modal(privacy?'Confidentialité et suppression':'À propos',`<section class="about-content" aria-label="Documentation Gravity">
+ <div class="about-version"><small>GRAVITY ALPINE · 0.17.0-rc.2</small><strong>Build 1711</strong><span>Bêta restreinte · sur invitation</span></div>
+ ${privacy?data+policy:`<details open><summary>Guide d’utilisation</summary>${guide}</details>
+ <details><summary>Fonctionnalités disponibles et sauvegarde</summary>${data}<p>Garage, profil, références et réglages A/B/C, sorties, historique et thèmes. Les références restent indicatives et dépendent du montage.</p></details>
+ <details><summary>Historique des versions</summary><p>1707 : synchronisation facultative. 1708–1709 : statut et contrôle de révision. 1710 : annulation de la restauration et recette propriétaire. 1711 : documentation intégrée et messages de connexion clarifiés.</p><p>61 contrôles automatisés sur fixtures et 13 contrôles déclarés OK par le propriétaire sur 1710 ; la recette multiutilisateur reste à effectuer après autorisation.</p></details>
+ <details><summary>Confidentialité et données</summary>${policy}</details>`}
+ </section><div class="about-return">${btn('close','Retour à Gravity','primary','back')}</div>`)
+ dialog.querySelector('.about-return button')?.focus()
+}
 function backup(){
  modal('Sauvegarde',`<p>Exporte une copie indépendante avant de changer d’appareil ou de supprimer l’app, même si la synchronisation est activée. L’import remplace le carnet après confirmation.</p>
  ${btn('export','Exporter en JSON','primary','downfile')}
@@ -405,8 +419,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1710'
-import {radar} from './radar.js?build=1710'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1711'
+import {radar} from './radar.js?build=1711'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -1249,6 +1263,7 @@ document.addEventListener('click',async e=>{
  }
  if(action==='manual-weather'){requestId++;delete w.context.forecast;refresh();return}
  if(action==='preferences')return preferences()
+ if(action==='about')return about(arg==='privacy')
  if(action==='profile'){dialog.close();return navigate('rider')}
  if(action==='sync'||action==='sync-consent'){
   if(!owner||tmp||busy||dirty)return toast('Enregistre tes modifications avant de synchroniser.')
@@ -1867,7 +1882,7 @@ async function startCarnet(){
  }catch{
   globalThis.gravityBoot?.fail('RENDER');return
  }
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1710',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1711',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
  // Lecture seule avant consentement ; aucun blocage de l’affichage.
  if(owner)void sync.discover()
  synchroniser().then(next=>{if(next){publication=next;utiliser(next)}}).catch(()=>{})

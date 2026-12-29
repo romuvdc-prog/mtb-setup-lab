@@ -1,6 +1,6 @@
 // Initialisation explicite, sans attente au niveau du module.
 // Le retour OAuth est isolé du carnet : aucune autre fonctionnalité ne démarre avant sa fin.
-import {root,publishable} from './account-config.js?build=1710'
+import {root,publishable} from './account-config.js?build=1711'
 export const beta=location.pathname.includes('/beta/')
 const storageKey='gravity.auth.beta.1702.demo'
 const redirectTo=new URL('./',location.href).href
@@ -20,7 +20,7 @@ function readSession(){
  try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}
 }
 function auth(){
- if(!clientPromise)clientPromise=import('./vendor/auth.js?build=1710').then(({AuthClient})=>new AuthClient({
+ if(!clientPromise)clientPromise=import('./vendor/auth.js?build=1711').then(({AuthClient})=>new AuthClient({
   url:root+'/auth/v1',headers:{apikey:publishable,Authorization:'Bearer '+publishable},
   storageKey,persistSession:true,autoRefreshToken:!new URLSearchParams(location.search).has('code'),
   flowType:'pkce',detectSessionInUrl:false
@@ -30,9 +30,17 @@ function auth(){
 async function initialize(){
  if(!beta||!root||!publishable)return true
  const params=new URLSearchParams(location.search)
- if(params.has('error')||new URLSearchParams(location.hash.slice(1)).has('error')){
+ const fragment=new URLSearchParams(location.hash.slice(1))
+ if(params.has('error')||fragment.has('error')){
+  const error=params.get('error')||fragment.get('error')
   history.replaceState(null,'',redirectTo)
-  notice='Connexion annulée ou refusée.'
+  // Les descriptions du fournisseur ne sont ni affichées ni journalisées.
+  // access_denied ne distingue pas annulation et refus d'invitation.
+  notice=error==='server_error'||error==='temporarily_unavailable'
+   ?'Connexion Google momentanément indisponible. Réessaie plus tard.'
+   :error==='access_denied'
+    ?'Connexion annulée ou accès refusé. Vérifie que le compte Google choisi est autorisé pour cette bêta sur invitation.'
+    :'Connexion non terminée. Réessaie avec un compte Google autorisé pour cette bêta.'
   return true
  }
  if(params.has('code')){
