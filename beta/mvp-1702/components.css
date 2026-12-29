@@ -1,0 +1,52 @@
+body.signature :is(.card,.alpineCard,.panel,.bikeCard,.partLink,.guide .buildPart,.guide button.model,.garageHome form,.forestWeather,.component){
+ background:var(--surface-premium);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:none
+}
+.card{position:relative;isolation:isolate;padding:var(--space-4)}
+.card.compact{padding:var(--space-2)}
+body.signature .bench thead th{background:var(--table-heading)}
+body.signature .bench td.changed{font-weight:600;text-decoration:underline dotted;text-underline-offset:3px}
+body.signature nav{background:var(--navigation)}
+body.signature :is(input,textarea,select){font-size:max(16px,1rem);accent-color:var(--control)}
+body.signature select{
+ appearance:none;padding-right:32px;text-overflow:ellipsis;
+ background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);
+ background-position:right 18px center,right 12px center;background-size:6px 6px;background-repeat:no-repeat
+}
+body.signature :is(button,input,select,textarea):disabled{opacity:1;color:var(--text-secondary);background:var(--disabled);border:1px dashed var(--grid);cursor:not-allowed}
+body.signature :is(button.primary,.confirmBar .primary,.savebar .primary):disabled{background:var(--disabled);color:var(--text-secondary);box-shadow:none}
+body.signature input[type=checkbox]{appearance:auto;width:22px;height:22px;flex:none;margin:0;padding:0}
+body.signature input[type=range]{appearance:none;display:block;width:100%;margin:0;padding:0;min-height:var(--touch-target);border:0;background:linear-gradient(var(--grid),var(--grid)) center / 100% 3px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--control);border-radius:50%;width:20px;height:20px}
+input[type=range]::-moz-range-thumb{background:var(--control);border:0;border-radius:50%;width:20px;height:20px}
+body.signature :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media(hover:hover){body.signature button.primary:enabled:hover{background:var(--hover)}}
+html{scroll-padding-block:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-bottom) + 144px)}
+body.signature dialog[open]:has(.appearance){display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.appearance{display:flex;flex-direction:column;min-height:0}
+.lookFields{overflow:auto;min-height:0;padding:4px;overscroll-behavior:contain}
+.appearance h3{margin:var(--space-3) 0 var(--space-2);font-size:16px}
+.appearance output{float:right;color:var(--accent);font-size:13px;font-weight:500}
+[data-preview]{background:var(--bg);color:var(--text);padding:1px 10px;border-radius:var(--radius-card)}
+body.signature .appearance .lookPreview:before{content:''}
+.appearance [data-reset]{margin:0;padding:0 4px;justify-content:flex-start}
+.lookPreview strong{font-size:22px;color:var(--accent);font-weight:550}
+body .lookPreview button.primary{font-size:13px;min-height:44px;padding:8px;box-shadow:none}
+.themes,.lookActions,.palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
+.appearance .themes button{font-size:13px;padding:6px;min-width:0;min-height:44px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--sample);color:var(--text);display:flex;align-items:center;gap:6px}
+.themes button:before{content:'';background:var(--swatch);width:12px;height:12px;flex:none;border-radius:50%}
+.appearance .themes button[aria-pressed=true]{border-color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.appearance .palette{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.appearance label{margin:0;font-size:14px;display:block;text-align:left}
+.appearance .palette input{width:100%;height:44px;padding:2px;letter-spacing:-.5px;text-align:center}
+.appearance summary{line-height:44px}
+.appearance [role=status]{color:var(--error)}
+.appearance [role=status],.appearance [data-fix]{grid-column:1/-1;font-size:13px}
+.appearance [role=status]:empty,.appearance [hidden]{display:none}
+.lookActions{flex:none;padding:6px 0 0;grid-template-columns:2fr 3fr}
+body .lookActions button{margin:0;min-width:0;padding:8px;font-size:14px}
+@media(max-height:500px){body.signature dialog[open]:has(.appearance){display:block;overflow:auto}.lookFields{overflow:visible}}
+.preferences{display:grid;gap:var(--space-2)}
+.preferences h3{margin:var(--space-3) 0 0}
+.preferences :is(button,a){margin:0;min-height:var(--touch-target);display:flex;align-items:center;text-align:left}
+.preferences [hidden]{display:none}
+.preferences p{font-size:14px}

@@ -1,0 +1,25 @@
+:root {
+ color-scheme:dark;
+ --theme-bg:#111313;--theme-surface:#202221;--theme-accent:#dca578;
+ --theme-shine:.08;--theme-border:.05;--theme-topography:.09;--theme-zoom:300%;--theme-radius:16px;
+ --text:#ece7df;--text-secondary:#b4aea5;--on-accent:#000;
+ --topo:url("./assets/topo-crete-alpine-v3-01.svg");
+ --mask:#000;--scrim:rgb(0 0 0/.68);--shadow:rgb(0 0 0/.12);
+ --success:#97dfb6;--warning:#ffd394;--error:#ffadae;
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+ --radius-control:12px;--radius-small:8px;--touch-target:44px;--control-height:48px
+}
+:root,[data-preview] {
+ --bg:var(--theme-bg);--surface:var(--theme-surface);--accent:var(--theme-accent);
+ --radius-card:var(--theme-radius);--border:rgb(236 231 223/var(--theme-border));--divider:rgb(236 231 223/.1);
+ --surface-input:color-mix(in srgb,var(--surface),var(--bg) 60%);
+ --surface-raised:color-mix(in srgb,var(--surface),white 4%);
+ --surface-selected:color-mix(in srgb,var(--surface),var(--accent) 10%);
+ --surface-premium:radial-gradient(ellipse at 10% 0%,rgb(236 220 200/var(--theme-shine)),transparent 55%),var(--surface);
+ --modal:var(--surface-premium);--navigation:var(--bg);--button-bg:var(--accent);--secondary:var(--surface-raised);
+ --disabled:var(--surface-input);--focus:var(--accent);--control:var(--accent);
+ --hover:color-mix(in srgb,var(--accent),var(--text) 10%);
+ --table-heading:var(--surface-input);--reference:var(--text-secondary);--confirmed:var(--text);--modified:var(--accent);
+ --chart-a:var(--text);--chart-b:var(--accent);--chart-c:color-mix(in srgb,var(--text),var(--accent) 45%);
+ --grid:color-mix(in srgb,var(--text),var(--surface) 48%);--axis:var(--grid);
+}
