@@ -1,19 +1,19 @@
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1504'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1504'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1504'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1505'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1505'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1505'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1504'
-import {locations,conditions} from './weather.js?build=1504'
+import {lookup,seed,slots} from './catalog.js?build=1505'
+import {locations,conditions} from './weather.js?build=1505'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1504'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1504'
+import {switchBike,fleet} from './store.js?build=1505'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1505'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1504'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1504'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1505'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1505'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -156,10 +156,11 @@ function render(){
  <nav>${nav.map(([a,b,c])=>btn('go:'+a,b,'tab',c,a===page?'aria-current="page"':'')).join('')}</nav>
  ${btn(page==='rider'?'go:ride':'go:rider',`<span><b>${esc(d.garage.bike)}</b><small>${page==='rider'?'Fermer le profil':esc([d.profile.name||'Rider',d.profile.weight&&d.profile.weight+' kg'].filter(Boolean).join(' · '))}</small></span>`,'avatar','user','aria-label="Profil du pilote"')}`
  main.innerHTML=({guide,ride:home,settings:settings,log:history,bike:garage,rider:garage,sheet:sheet}[page])()
+ document.body.classList.toggle('signature',!!main.querySelector('.alpineHome,.segments'))
  helpBubbles(main)
  document.body.classList.toggle('choosing',page==='guide')
  if($('#build'))updateBuild($('#build'))
- $('footer').innerHTML=`<small>${beta?'Bêta · ':''}Gravity 0.15.0 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>${beta?'Bêta · ':''}Gravity 0.15.1 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
 }
 const steps=['Vélo','Sortie','Ressenti','Bilan']
 function progress(n){
@@ -348,8 +349,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1504'
-import {radar} from './radar.js?build=1504'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1505'
+import {radar} from './radar.js?build=1505'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -509,20 +510,22 @@ function counter(key,v,lo,hi,u,title){
 }
 const labels={front:'FOX 38 Factory GRIP X2',rear:'FOX Float X Factory',tf:'Modèle du pneu avant',tr:'Modèle du pneu arrière'}
 function equipment(set,s){
+ const compact=page==='settings'&&!s.startsWith('t')
  const v=set[s]
  const ref=tech(d.garage[s==='front'?'forkRef':'shockRef'])
  const field=k=>{
   if(!s.startsWith('t')&&ref&&['hsr','hsc','lsr','lsc','lever'].includes(k)&&!ref.facts[k]&&!known(v[k])&&!v[k])return ''
 
   if(k==='lever'||k==='mounting')return select('set-'+s+'-'+k,fields[k][0],v[k]||'',[['','Non précisé'],...(k==='lever'?['Ouvert','Ferme']:['Tubeless','Tubeless + insert','Chambre à air']).map(x=>[x,x])])
+  if(k==='model'&&compact)return ''
   if(k==='model'&&page==='settings')return row('<b>'+esc(v.model||'Modèle inconnu · saisie libre')+'</b>',btn('go:bike','Mon garage','link'))
   if(textKey(k))return `<label>${fields[k][0]} · ${parts[s].toLowerCase()}<input maxlength="120" data-field="${s}-${k}" placeholder="${k==='model'?labels[s]:'Carcasse et gomme'}" value="${esc(v[k])}"></label>`
   const [lo,hi]=equipmentBounds(d.garage,set,s,k)
   return `<div class="setting"><div><b>${fieldName(s,k)}</b> ${btn('help:'+k+':'+s,'','mini','help','aria-label="Aide '+fieldName(s,k)+'"')}<small>${fields[k][1]==='clics'?k.toUpperCase()+' · '+(clickMax(d.garage,set,s,k)?'0–'+hi+' clics':'butée à vérifier'):k==='bar'?'À froid':k==='sag'?'Équipé':k==='pressure'?'À la pompe':''}</small></div>
   ${counter(s+'-'+k,v[k],lo,hi,fields[k][1],parts[s]+' '+fieldName(s,k))}</div>`
  }
- return `<details class="component" name="equipment" data-component="${s}" ${page==='settings'&&s===side?'open':''}><summary><span>${part(s)}${parts[s]}</span><b data-summary="${s}">${unit(s.startsWith('t')?'bar':'pressure',v[s.startsWith('t')?'bar':'pressure'])}</b>${icon('down')}</summary>
- ${keys(s).map(field).join('')}</details>`
+ return `<details class="component" name="equipment" data-component="${s}" ${page==='settings'&&s===side?'open':''}>${page==='settings'?`<summary aria-label="Détails · ${parts[s]}"><span>${s.startsWith('t')?parts[s]:'Réglages détaillés'}</span>${icon('down')}</summary>`:`<summary><span>${part(s)}${parts[s]}</span><b data-summary="${s}">${unit(s.startsWith('t')?'bar':'pressure',v[s.startsWith('t')?'bar':'pressure'])}</b>${icon('down')}</summary>`}
+ ${keys(s).map(field).join('')}${compact?btn('go:bike','Mon garage','link'):''}</details>`
 }
 function sagHint(set,s){
  const range=sagRange(d.garage,set,s)
@@ -646,21 +649,24 @@ function cards(set,mode){
   const v=ref&&s.startsWith('t')?null:set[s][k]
   const target=Array.isArray(v)
   const value=target?v.join('–')+' %':unit(k,v)
-  const type=ref?(target?'Cible constructeur':value==='—'?'Indisponible':s==='rear'&&k==='pressure'?'Estimation au poids':'Préconisation FOX'):''
   const changed=mode==='C'&&value!==unit(k,d.B[s][k])
-  return `<div class="${changed?'delta':''}"><small>${label}</small><strong>${k==='pressure'?esc(value.replace(' psi','')):esc(value)}</strong>${k==='pressure'&&known(v)?'<small>psi</small>':''}${type?'<small>'+type+'</small>':changed?'<small>B · '+esc(unit(k,d.B[s][k]))+'</small>':''}</div>`
+  return `<div class="${changed?'delta':''}"><small>${label}</small><strong>${esc(value.replace(/ (psi|%|bar)$/, ''))}</strong>${/ (psi|%|bar)$/.test(value)?'<small class="measureUnit">'+value.split(' ').pop()+'</small>':''}${changed?'<small>B · '+esc(unit(k,d.B[s][k]))+'</small>':''}</div>`
  }
  return ['front','rear'].map(s=>{
  const fork=s==='front',v=set[s]
  const clicks=(label,k)=>{
    const pair=fork?[k,k.replace('l','h')]:[k]
    const diff=mode==='C'&&pair.some(key=>unit(key,v[key])!==unit(key,d.B[s][key]))
-   return `<div class="${diff?'delta':''}"><small>${label}<br>${fork?'BV / HV':k==='lsc'?'BV':'&nbsp;'}</small><strong>${pair.map(key=>known(v[key])?esc(v[key]):'—').join(' / ')}</strong><small>clics</small></div>`
+   return `<div class="${diff?'delta':''}"><small>${label} ${fork?'BV / HV':k==='lsc'?'BV':'&nbsp;'}</small><strong>${pair.map(key=>known(v[key])?esc(v[key]):'—').join(' / ')}</strong><small class="measureUnit">clics</small></div>`
  }
  const pic=fork?'fork':'shock'
  return `<section class="alpineCard"><div class="identity">${g[pic+'Ref']===(fork?'f38':'fx')?'<img alt="" src="./assets/'+pic+'.svg">':part(s)}<div><h3>${parts[s]}</h3><small>${esc(d.B[s].model||'Montage libre')}</small></div></div>
  <div class="metrics quad">${metric(s,'pressure','Pression')}${metric(s,'sag',ref?'SAG cible':'SAG mesuré')}${clicks('Rebond','lsr')}${clicks('Compression','lsc')}</div>
- ${ref&&known(v.lsr)?'<small>Clics · préconisation FOX</small>':''}
+ ${ref?`<small class="origin">${[
+   known(v.pressure)?(fork?'Pression · préconisation FOX':'Pression · estimation au poids'):'Pression · indisponible',
+   Array.isArray(v.sag)?'SAG · cible constructeur':'',
+   known(v.lsr)?'Clics · préconisation FOX':''
+ ].filter(Boolean).join(' &nbsp; / &nbsp; ')}</small>`:''}
  ${!ref&&(known(v.spacers)||v.lever)?'<div class="metrics knobs">'+metric(s,'spacers','Progressivité')+(v.lever?metric(s,'lever','Levier'):'')+'</div>':''}
  ${mode==='C'?equipment(set,s):''}</section>`
  }).join('')+`<section class="alpineCard"><h3>${part('tf')}Pneus</h3><div class="metrics">${metric('tf','bar','Avant')}${metric('tr','bar','Arrière')}</div>
@@ -670,7 +676,7 @@ function settings(){
  if(d.pending)return `<section class="panel">${btn('go:ride','Reprendre l’essai','primary')}</section>`
  const g=d.garage,a=references(g,d.profile,d.B),edit=config==='C'
  const selectVariant=!g.variant&&baseline({...g,variant:'FLOAT'},d.profile)
- return `<div class="lean"><div class="head"><div><h1>${config==='B'?'Réglages réels':config==='A'?'Références':'Mon essai'}</h1><small>${esc(d.garage.bike)} · ${esc(d.profile.weight)} kg · ${esc(d.profile.practice)}</small></div>${btn('go:rider','Profil','link','user')}</div>
+ return `<div class="lean"><div class="head"><div><h1>${config==='B'?'Réglages réels':config==='A'?'Références':'Mon essai'}</h1><small>${esc(d.garage.bike.replaceAll(' · ',' '))}<br>${esc(d.profile.weight)} kg · ${esc(d.profile.practice)}</small></div></div>
  <div class="segments">${['A · Référence','B · Mon vélo','C · Essai'].map(t=>btn('config:'+t[0],t,'choice','',`aria-pressed="${config===t[0]}"`)).join('')}</div>
  <div class="toolbar"><div class="base">${hint('Sources',esc(provenance())+'. Les pressions initiales du FLOAT X sont estimées en convertissant le poids équipé en livres. Un écart à la cible ne constitue pas un diagnostic. Clics en ouvrant depuis fermé. '+foxLink()+' '+foxLink('rear'))}</div>
  ${compareAccess()}</div>
@@ -1638,7 +1644,7 @@ if(!d.rev&&!d.versions.length&&!d.rides.length&&!stage&&!d.pending)page='guide'
 else if(!d.pending&&!stage&&t===null)page='bike'
 
 render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1504',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1505',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
 
 
 // La première peinture, les relevés et IndexedDB ne dépendent jamais du réseau.
