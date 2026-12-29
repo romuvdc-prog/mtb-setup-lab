@@ -17,7 +17,9 @@
     "facts",
     "guides",
     "evidence",
-    "physicsBindings"
+    "physicsBindings",
+    "identity",
+    "measurementDefinitions"
   ],
   "properties": {
     "schemaVersion": {
@@ -82,6 +84,59 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/binding"
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brandId",
+        "modelId",
+        "label",
+        "year",
+        "manufacturerRef",
+        "configuration"
+      ],
+      "properties": {
+        "brandId": {
+          "$ref": "#/$defs/id"
+        },
+        "modelId": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "manufacturerRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "firmware": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "measurementDefinitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measurementDefinition"
       }
     }
   },
@@ -828,6 +883,52 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "measurementDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "label",
+        "unit",
+        "method",
+        "technologyId",
+        "evidenceIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "technologyId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/proofs"
         }
       }
     }

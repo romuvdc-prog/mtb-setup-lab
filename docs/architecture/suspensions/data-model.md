@@ -29,6 +29,10 @@ erDiagram
  SUSP_COMMAND ||--o{ SUSP_DEPENDENCY : conditionne
  SUSP_COMMAND ||--o{ SUSP_GUIDE : prescrit
  SUSP_GUIDE ||--o{ SUSP_GUIDE_VALUE : valeurs
+ SUSP_REVISION ||--o{ SUSP_MEASUREMENT_DEF : definit
+ SUSP_INSTANCE o|--o{ SUSP_MEASUREMENT_DEF : cible
+ SUSP_MEASUREMENT_DEF ||--o{ SUSP_MEASUREMENT_EVIDENCE : preuve
+ SUSP_EVIDENCE ||--o{ SUSP_MEASUREMENT_EVIDENCE : document
  SUSP_REVISION ||--o{ SUSP_FACT_REF : rattache
  DONNEES ||--o{ SUSP_FACT_REF : fait
  SUSP_INSTANCE o|--o{ SUSP_FACT_REF : cible
@@ -64,6 +68,8 @@ erDiagram
 | susp_dependency | PK(variante_id,rev,command_key,depends_on_key), kind | deux FK command même révision; graphe acyclique; AST référence uniquement ces clés ou contexte déclaré |
 | susp_guide | PK(variante_id,rev,guide_key), command_key FK, nature factory/manufacturer, context AST, priority, status | version et conditions; guides ne remplacent pas valeurs relevées |
 | susp_guide_value | PK(variante_id,rev,guide_key,value_key), value_type, number/bool/option_key ou intervalle, unit | exact XOR, FK option si enum; applicabilité explicite; valeurs dans limites et pas sauf intervalle cible justifié |
+| susp_measurement_def | PK(variante_id,rev,metric_key), instance_key FK nullable, metric_type, label, unit_code FK, method | définition de mesure, jamais une commande; valeurs observées uniquement dans carnet local |
+| susp_measurement_evidence | PK(metric composite,evidence_id,field_path) | FK mesure + preuve |
 | susp_fact_ref | PK(variante_id,rev,fact_id), instance_key nullable, data_id FK | référence donnees (révision et variante correspondantes) sans copie; mesure locale non publiée; faits liés aux commandes éventuelles par preuve/règle de projection |
 | susp_evidence | PK evidence_id, source_id FK, source_title,url,doc_version,locator,checked_at, applicability, digest facultatif | métadonnées immuables, page ou section, pas de copie intégrale non autorisée |
 | susp_instance_evidence | PK(instance composite, evidence_id, field_path) | FK instance + preuve; établit technologie et attributs |

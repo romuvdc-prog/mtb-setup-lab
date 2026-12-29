@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0.0",
+  "releaseId": "fixture-only",
+  "variantId": "synthetic.two-controls",
+  "revision": 1,
+  "domain": "SHOCK",
+  "status": "validated",
+  "completeness": "complete",
+  "identity": {
+    "brandId": "synthetic",
+    "modelId": "two-controls",
+    "label": "FIXTURE SYNTHÉTIQUE — jamais publier",
+    "year": null,
+    "manufacturerRef": null,
+    "configuration": {}
+  },
+  "technologies": [
+    {
+      "id": "coil",
+      "type": "spring.coil",
+      "role": "main",
+      "parentId": null,
+      "params": {},
+      "evidenceIds": [
+        "fixture-evidence"
+      ]
+    },
+    {
+      "id": "damper",
+      "type": "damping.circuit",
+      "role": "main",
+      "parentId": null,
+      "params": {},
+      "evidenceIds": [
+        "fixture-evidence"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "rebound",
+      "type": "rebound.simple",
+      "technologyId": "damper",
+      "label": "Rebond fictif",
+      "description": "Valeurs artificielles pour tester le widget uniquement.",
+      "access": "pilot",
+      "valueType": "integer",
+      "widget": "clickStepper",
+      "unit": "click",
+      "range": {
+        "kind": "bounded",
+        "min": 0,
+        "max": 4,
+        "step": 1
+      },
+      "countingOrigin": "closed",
+      "positiveDirection": "opens",
+      "advertisedClicks": null,
+      "positionsCount": 5,
+      "options": [],
+      "availability": null,
+      "dependsOn": [],
+      "order": 10,
+      "editable": true,
+      "evidenceIds": [
+        "fixture-evidence"
+      ]
+    },
+    {
+      "id": "lever",
+      "type": "lever",
+      "technologyId": "damper",
+      "label": "Levier fictif",
+      "description": "Positions artificielles pour tester la liste.",
+      "access": "pilot",
+      "valueType": "enum",
+      "widget": "positionSelect",
+      "unit": null,
+      "range": {
+        "kind": "notApplicable",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      "countingOrigin": null,
+      "positiveDirection": null,
+      "advertisedClicks": null,
+      "positionsCount": 2,
+      "options": [
+        {
+          "id": "open",
+          "label": "Position A"
+        },
+        {
+          "id": "firm",
+          "label": "Position B"
+        }
+      ],
+      "availability": null,
+      "dependsOn": [],
+      "order": 20,
+      "editable": true,
+      "evidenceIds": [
+        "fixture-evidence"
+      ]
+    }
+  ],
+  "facts": [],
+  "guides": [],
+  "measurementDefinitions": [],
+  "evidence": [
+    {
+      "id": "fixture-evidence",
+      "sourceId": "synthetic-fixture",
+      "url": "https://example.invalid/synthetic-fixture",
+      "title": "FAUSSE PREUVE — test seulement",
+      "documentVersion": null,
+      "locator": "fixture",
+      "checkedAt": "2026-12-29",
+      "applicability": "Données inventées pour tests logiciels, non applicables à un équipement.",
+      "fieldPaths": [
+        "/technologies/0",
+        "/technologies/1",
+        "/commands/0",
+        "/commands/1"
+      ]
+    }
+  ],
+  "physicsBindings": []
+}
