@@ -1,0 +1,204 @@
+{
+  "build": 1709,
+  "code_commit": "d11aac625db0d698b8f29b20f7083360d5397bd6",
+  "baseline": "f188a7494d4d05e704f5bc2a54c41f959c875512",
+  "runner": "V8 isolate, sources GitHub exactes ; imports remplacés par doubles ; crypto/IDB/DOM/HTTP/SW simulés. Script Node reproductible.",
+  "results": [
+    {
+      "id": "BASE-1708-BUG004 reproduction",
+      "pass": true
+    },
+    {
+      "id": "S01 découverte GET seul avant consentement",
+      "pass": true
+    },
+    {
+      "id": "S02 aucun carnet + recherche et statuts",
+      "pass": true
+    },
+    {
+      "id": "S03 activation et no-op",
+      "pass": true
+    },
+    {
+      "id": "S04 hors ligne puis reprise PATCH",
+      "pass": true
+    },
+    {
+      "id": "S05 invité aucun réseau",
+      "pass": true
+    },
+    {
+      "id": "S06 empreinte ordre clés et rev locale",
+      "pass": true
+    },
+    {
+      "id": "S07 POST réponse perdue idempotent",
+      "pass": true
+    },
+    {
+      "id": "S08 PATCH réponse perdue idempotent",
+      "pass": true
+    },
+    {
+      "id": "S09 conflit autre appareil sans écriture",
+      "pass": true
+    },
+    {
+      "id": "R01 révision confirmée périmée en mémoire",
+      "pass": true
+    },
+    {
+      "id": "R02 GET frais avance distante 3 vers 4",
+      "pass": true
+    },
+    {
+      "id": "R03 même révision mutation différente",
+      "pass": true
+    },
+    {
+      "id": "R04 ancienne révision distante / recréation",
+      "pass": true
+    },
+    {
+      "id": "R05 supprimé sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R06 révocation sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R07 session expirée sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R08 timeout sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R09 hors ligne sans mutation locale",
+      "pass": true
+    },
+    {
+      "id": "R10 annulation pendant GET",
+      "pass": true
+    },
+    {
+      "id": "R11 archive vérifiée avant IDB, restauration et no-op",
+      "pass": true
+    },
+    {
+      "id": "R12 quota archive avant mutation",
+      "pass": true
+    },
+    {
+      "id": "R13 quota état avant mutation",
+      "pass": true
+    },
+    {
+      "id": "R14 échec IDB initial archive préservée",
+      "pass": true
+    },
+    {
+      "id": "R15 CAS autre onglet carnet plus récent préservé",
+      "pass": true
+    },
+    {
+      "id": "R16 échec écriture brouillon rollback",
+      "pass": true
+    },
+    {
+      "id": "R17 échec thème rollback carnet et brouillons",
+      "pass": true
+    },
+    {
+      "id": "R18 échec état final rollback thème exact",
+      "pass": true
+    },
+    {
+      "id": "R19 rollback IDB échoue blocage durable + archive",
+      "pass": true
+    },
+    {
+      "id": "R20 concurrent après GET : aucune écriture, conflit au reload",
+      "pass": true
+    },
+    {
+      "id": "R21 autre onglet état sync changé pendant GET",
+      "pass": true
+    },
+    {
+      "id": "R22 deux onglets : état ancien interdit envoi",
+      "pass": true
+    },
+    {
+      "id": "R23 consentement déjà actif : refus frais conserve état",
+      "pass": true
+    },
+    {
+      "id": "R24 annulation avant confirmation : zéro mutation",
+      "pass": true
+    },
+    {
+      "id": "R25 copie incompatible refus avant archive",
+      "pass": true
+    },
+    {
+      "id": "SEC01 espaces sync et thèmes A/B même appareil",
+      "pass": true
+    },
+    {
+      "id": "BASE-1708-BUG002 reproduction",
+      "pass": true
+    },
+    {
+      "id": "UI01 statut onboarding intact",
+      "pass": true
+    },
+    {
+      "id": "UI02 région live parente et descendante",
+      "pass": true
+    },
+    {
+      "id": "UI03 aide ordinaire inchangée",
+      "pass": true
+    },
+    {
+      "id": "UI04 trois emplacements et jeton confirmation",
+      "pass": true
+    },
+    {
+      "id": "SEC02 account réel filtrage owner et session A puis B (HTTP simulé)",
+      "pass": true
+    },
+    {
+      "id": "SEC03 révocation RPC aucune requête carnet",
+      "pass": true
+    },
+    {
+      "id": "SEC04 changement compte pendant RPC",
+      "pass": true
+    },
+    {
+      "id": "SEC05 changement compte pendant lecture carnet",
+      "pass": true
+    },
+    {
+      "id": "SEC06 PATCH CAS URL + refus révision invalide",
+      "pass": true
+    },
+    {
+      "id": "SW01 cache 1707 vers 1709 scope isolé (double SW)",
+      "pass": true
+    },
+    {
+      "id": "SW02 marqueur app ancien interdit activation",
+      "pass": true
+    },
+    {
+      "id": "SEC07 scopes Google limités (statique)",
+      "pass": true
+    }
+  ]
+}
