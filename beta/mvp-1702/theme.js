@@ -1,4 +1,4 @@
-import {suffix} from './account.js?build=1705'
+import {suffix} from './account.js?build=1706'
 export const themes=[
  {id:'copper',name:'Gravity Cuivre',bg:'#111313',surface:'#202221',accent:'#dca578'},
  {id:'forest',name:'Forêt alpine',bg:'#0c1715',surface:'#192d27',accent:'#94dbab'},

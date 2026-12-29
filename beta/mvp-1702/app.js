@@ -1,24 +1,24 @@
-import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1705'
-import {journal} from './sync.js?build=1705'
+import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1706'
+import {journal} from './sync.js?build=1706'
 const scenes={Enduro:'assets/ridge.svg',DH:'t2.webp',Trail:'t3.webp','Bike Park':'t4.webp'}
-import {appearance} from './appearance.js?build=1705'
-import {floatXRebound} from './engine.js?build=1705'
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1705'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1705'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1705'
+import {appearance} from './appearance.js?build=1706'
+import {floatXRebound} from './engine.js?build=1706'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1706'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1706'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1706'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1705'
-import {locations,conditions} from './weather.js?build=1705'
+import {lookup,seed,slots} from './catalog.js?build=1706'
+import {locations,conditions} from './weather.js?build=1706'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1705'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1705'
+import {switchBike,fleet} from './store.js?build=1706'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1706'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1705'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1705'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1706'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1706'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -384,7 +384,7 @@ function preferences(){
  <h3>Synchronisation privée</h3>
  <p data-sync-status role="status">Synchronisation désactivée pendant le test de connexion.</p>
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
- <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1705</a></section>`)
+ <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1706</a></section>`)
 }
 
 function backup(){
@@ -400,8 +400,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1705'
-import {radar} from './radar.js?build=1705'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1706'
+import {radar} from './radar.js?build=1706'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -1790,9 +1790,9 @@ async function startCarnet(){
  }catch{
   globalThis.gravityBoot?.fail('RENDER');return
  }
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1705',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1706',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
  // Synchronisation distante toujours verrouillée pendant la recette.
  synchroniser().then(next=>{if(next){publication=next;utiliser(next)}}).catch(()=>{})
  masterData().then(next=>{accept(next);extend(catalogData)}).catch(()=>{})
 }
-await startCarnet()
+void startCarnet().catch(()=>globalThis.gravityBoot?.fail('RENDER'))

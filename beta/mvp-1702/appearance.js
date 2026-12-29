@@ -1,4 +1,4 @@
-import {apply,controls,correction,defaults,hex,issue,save,saved,themes} from './theme.js?build=1705'
+import {apply,controls,correction,defaults,hex,issue,save,saved,themes} from './theme.js?build=1706'
 
 const fields={bg:'Fond',surface:'Cartes',accent:'Accent'}
 export function appearance(dialog,modal,toast,pressure){

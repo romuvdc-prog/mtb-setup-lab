@@ -1,47 +1,87 @@
-// Le SDK OAuth ne se charge qu’en bêta lors d’une connexion ou d’une reprise.
-import {root,publishable} from './account-config.js?build=1705'
+// Initialisation explicite, sans attente au niveau du module.
+// Le retour OAuth est isolé du carnet : aucune autre fonctionnalité ne démarre avant sa fin.
+import {root,publishable} from './account-config.js?build=1706'
 export const beta=location.pathname.includes('/beta/')
 const storageKey='gravity.auth.beta.1702.demo'
 const redirectTo=new URL('./',location.href).href
-let client,session
-// Attente bornée pendant le démarrage.
-const bootWait=(work,ms=10000)=>new Promise((resolve,reject)=>{
+const successKey=storageKey+'.callback-ok'
+let clientPromise,session,initialization
+const bootWait=(work,ms=12000)=>new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>reject(Error('AUTH_TIMEOUT')),ms)
  Promise.resolve(work).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)})
 })
 export let signedIn=false
 export let notice=''
-async function auth(){
- if(!client){
-  const {AuthClient}=await import('./vendor/auth.js?build=1705')
-  client=new AuthClient({url:root+'/auth/v1',headers:{apikey:publishable,Authorization:'Bearer '+publishable},
-   storageKey,persistSession:true,autoRefreshToken:true,flowType:'pkce',detectSessionInUrl:false})
- }
- return client
+export let owner=''
+export let suffix=''
+const step=name=>globalThis.gravityBoot?.stage(name)
+const validSession=value=>/^[a-f0-9-]{36}$/i.test(value?.user?.id||'')&&typeof value.access_token==='string'&&!!value.access_token&&typeof value.refresh_token==='string'&&!!value.refresh_token&&value.expires_at>Date.now()/1000
+function readSession(){
+ try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}
 }
-if(beta&&root&&publishable){
+function auth(){
+ if(!clientPromise)clientPromise=import('./vendor/auth.js?build=1706').then(({AuthClient})=>new AuthClient({
+  url:root+'/auth/v1',headers:{apikey:publishable,Authorization:'Bearer '+publishable},
+  storageKey,persistSession:true,autoRefreshToken:!new URLSearchParams(location.search).has('code'),
+  flowType:'pkce',detectSessionInUrl:false
+ }))
+ return clientPromise
+}
+async function initialize(){
+ if(!beta||!root||!publishable)return true
  const params=new URLSearchParams(location.search)
- try{
-  if(params.has('code')){
-   globalThis.gravityBoot?.stage('AUTH-CALLBACK')
-   try{
-    // Conserve les paramètres de retour PKCE jusqu’à l’échange.
-    const {data,error}=await bootWait(auth().then(sdk=>sdk.exchangeCodeForSession(params.get('code'))))
-    if(error||!data?.session?.user?.id)throw error||Error('Session absente')
-    session=data.session
-    signedIn=true
-   }finally{history.replaceState(null,'',redirectTo)}
-  }else if(localStorage.getItem(storageKey)){
-   const cached=JSON.parse(localStorage.getItem(storageKey))
-   if(cached?.expires_at>Date.now()/1000)session=cached
-   else if(navigator.onLine){globalThis.gravityBoot?.stage('AUTH-SESSION');session=(await bootWait(auth().then(sdk=>sdk.getSession()))).data.session}
-   if(!session)notice='Session expirée. Reconnecte-toi pour ouvrir ton carnet privé.'
+ if(params.has('error')||new URLSearchParams(location.hash.slice(1)).has('error')){
+  history.replaceState(null,'',redirectTo)
+  notice='Connexion annulée ou refusée.'
+  return true
+ }
+ if(params.has('code')){
+  let phase='AUTH-SDK'
+  try{
+   step(phase)
+   const sdk=await bootWait(auth())
+   phase='AUTH-EXCHANGE';step(phase)
+   const flowId=params.get('sb_flow_id')
+   const {data,error}=await bootWait(sdk.exchangeCodeForSession(params.get('code'),flowId?{flowId}:undefined))
+   if(error||!validSession(data?.session))throw Error('AUTH_EXCHANGE_FAILED')
+   phase='AUTH-PERSIST';step(phase)
+   const stored=readSession()
+   if(!validSession(stored)||stored.user.id!==data.session.user.id||stored.access_token!==data.session.access_token)throw Error('AUTH_PERSIST_FAILED')
+   // Le marqueur ne contient ni jeton ni secret. Il sert uniquement au message de bienvenue.
+   try{sessionStorage.setItem(successKey,stored.user.id)}catch{}
+   phase='AUTH-REDIRECT';step(phase)
+   // Nouvelle navigation, sans le code OAuth à usage unique et sans graphe de modules suspendu.
+   location.replace(redirectTo)
+   return false
+  }catch{
+   // Aucun carnet invité ou authentifié n’est ouvert à la suite d’un échec du callback.
+   try{history.replaceState(null,'',redirectTo)}catch{}
+   globalThis.gravityBoot?.fail(phase)
+   return false
   }
-  if(params.has('error')||new URLSearchParams(location.hash.slice(1)).has('error')){history.replaceState(null,'',redirectTo);notice='Connexion annulée ou refusée.'}
- }catch{notice='Session non ouverte. Réessaie la connexion Google. Aucun carnet distant n’a été modifié.'}
+ }
+ try{
+  const cached=readSession()
+  if(validSession(cached))session=cached
+  else if(cached&&navigator.onLine){
+   step('AUTH-SESSION')
+   const sdk=await bootWait(auth())
+   const result=await bootWait(sdk.getSession())
+   if(!result.error&&validSession(result.data?.session))session=result.data.session
+  }
+  if(cached&&!session)notice='Session expirée. Reconnecte-toi pour ouvrir ton carnet privé.'
+ }catch{notice='Session non ouverte. Réessaie la connexion Google.'}
+ if(session){
+  owner=session.user.id
+  suffix='.'+owner
+  try{signedIn=sessionStorage.getItem(successKey)===owner;sessionStorage.removeItem(successKey)}catch{}
+ }
+ return true
 }
-export const owner=beta&&/^[a-f0-9-]{36}$/i.test(session?.user?.id||'')?session.user.id:''
-export const suffix=owner?'.'+owner:''
+export function initializeAccount(){
+ if(!initialization)initialization=initialize()
+ return initialization
+}
 export async function connect(provider){
  if(provider!=='google')throw Error('Seul Google est autorisé pendant cette recette.')
  const name=provider==='google'?'Google':'GitHub'

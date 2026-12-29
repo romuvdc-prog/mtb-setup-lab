@@ -1,6 +1,6 @@
-import {owner,remote,suffix} from './account.js?build=1705'
-import {saved,save as saveLook,issue} from './theme.js?build=1705'
-import {convert,save,fleet} from './store.js?build=1705'
+import {owner,remote,suffix} from './account.js?build=1706'
+import {saved,save as saveLook,issue} from './theme.js?build=1706'
+import {convert,save,fleet} from './store.js?build=1706'
 
 // Même état métier sur deux appareils, même empreinte malgré la révision IndexedDB locale.
 async function fingerprint(snapshot){

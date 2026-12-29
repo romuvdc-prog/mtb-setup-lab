@@ -8,8 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
 <title>MTB Setup Lab · Gravity Alpine</title>
-<script type="module" blocking="render" src="./theme.js?build=1705"></script>
-<link rel="stylesheet" href="./tokens.css?build=1705"><link rel="stylesheet" href="./style.css?build=1705"><link rel="stylesheet" href="./ride.css?build=1705"><link rel="stylesheet" href="./components.css?build=1705"><link rel="stylesheet" href="./alpine.css?build=1705"></head>
+<link rel="stylesheet" href="./tokens.css?build=1706"><link rel="stylesheet" href="./style.css?build=1706"><link rel="stylesheet" href="./ride.css?build=1706"><link rel="stylesheet" href="./components.css?build=1706"><link rel="stylesheet" href="./alpine.css?build=1706"></head>
 <body><header><div class="shell"></div></header>
 <div id="alert" role="alert"></div><main class="shell">Ouverture du carnet…</main>
 <footer class="shell"></footer>
@@ -19,25 +18,25 @@
 (()=>{
  const main=document.querySelector('main')
  let phase='MODULES',finished=false
- const labels={'MODULES':'Chargement de l’application','AUTH-CALLBACK':'Retour Google','AUTH-SESSION':'Reprise de session','STORAGE':'Lecture du carnet local','RENDER':'Affichage du carnet'}
+ const labels={'MODULES':'Chargement de l’application','AUTH-SDK':'Initialisation Google','AUTH-EXCHANGE':'Échange du code Google','AUTH-PERSIST':'Enregistrement de la session','AUTH-REDIRECT':'Retour vers le carnet','AUTH-SESSION':'Reprise de session','STORAGE':'Lecture du carnet local','RENDER':'Affichage du carnet'}
  const fail=(step)=>{
   if(finished)return
   finished=true;clearTimeout(timer)
   const title=document.createElement('h1'),message=document.createElement('p'),retry=document.createElement('a'),code=document.createElement('p')
   title.textContent='Impossible d’ouvrir le carnet'
   message.textContent='Tes données ne sont pas effacées. Relance l’application ; si le problème persiste, communique le code ci-dessous.'
-  code.textContent='Diagnostic 1705 · '+(labels[step]||labels.MODULES)+' ('+step+')'
-  retry.textContent='Relancer MTB Lab';retry.href='./ouvrir.html?build=1705';retry.className='primary'
+  code.textContent='Diagnostic 1706 · '+(labels[step]||labels.MODULES)+' ('+step+')'
+  retry.textContent='Relancer MTB Lab';retry.href='./ouvrir.html?build=1706';retry.className='primary'
   main.replaceChildren(title,message,retry,code)
  }
- const timer=setTimeout(()=>fail(phase),26000)
+ const timer=setTimeout(()=>fail(phase),30000)
  globalThis.gravityBoot={
   stage(step){if(!finished){phase=step;main.textContent=(labels[step]||labels.MODULES)+'…'}},
   fail,
   ready(){finished=true;clearTimeout(timer)}
  }
- addEventListener('error',()=>fail(phase))
- addEventListener('unhandledrejection',()=>fail(phase))
+ // Seuls le bootstrap et le délai global déclarent un échec fatal.
+ // Une erreur asynchrone indépendante ne doit pas masquer une connexion réussie.
 })()
 </script>
-<script type="module" src="./app.js?build=1705"></script></body></html>
+<script type="module" src="./boot.js?build=1706"></script></body></html>
