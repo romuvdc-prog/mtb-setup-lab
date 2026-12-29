@@ -34,3 +34,6 @@ Retour OAuth isolé du démarrage : session confirmée et persistée avant navig
 
 ## Build 1707 — synchronisation privée facultative
 Activation dans Paramètres après connexion Google. Lecture et restauration du carnet existant sur un autre appareil après confirmation, archive avant restauration, révisions et conflits protégés. Données de test uniquement. Brouillon de sortie non enregistré local. Recette réelle avec deux appareils et deux identités à effectuer.
+
+## Build 1708 — finition synchronisation
+Statut commun, contraste du bouton, consentement et restauration dans un dialogue Gravity. Tests ciblés documentés dans TEST-SYNC-1708.json. Revue A4, recette mobile et isolation de deux comptes Google réels restent nécessaires avant ouverture.

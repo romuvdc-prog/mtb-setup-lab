@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
 <title>MTB Setup Lab · Gravity Alpine</title>
-<link rel="stylesheet" href="./tokens.css?build=1707"><link rel="stylesheet" href="./style.css?build=1707"><link rel="stylesheet" href="./ride.css?build=1707"><link rel="stylesheet" href="./components.css?build=1707"><link rel="stylesheet" href="./alpine.css?build=1707"></head>
+<link rel="stylesheet" href="./tokens.css?build=1708"><link rel="stylesheet" href="./style.css?build=1708"><link rel="stylesheet" href="./ride.css?build=1708"><link rel="stylesheet" href="./components.css?build=1708"><link rel="stylesheet" href="./alpine.css?build=1708"></head>
 <body><header><div class="shell"></div></header>
 <div id="alert" role="alert"></div><main class="shell">Ouverture du carnet…</main>
 <footer class="shell"></footer>
@@ -25,8 +25,8 @@
   const title=document.createElement('h1'),message=document.createElement('p'),retry=document.createElement('a'),code=document.createElement('p')
   title.textContent='Impossible d’ouvrir le carnet'
   message.textContent='Tes données ne sont pas effacées. Relance l’application ; si le problème persiste, communique le code ci-dessous.'
-  code.textContent='Diagnostic 1707 · '+(labels[step]||labels.MODULES)+' ('+step+')'
-  retry.textContent='Relancer MTB Lab';retry.href='./ouvrir.html?build=1707';retry.className='primary'
+  code.textContent='Diagnostic 1708 · '+(labels[step]||labels.MODULES)+' ('+step+')'
+  retry.textContent='Relancer MTB Lab';retry.href='./ouvrir.html?build=1708';retry.className='primary'
   main.replaceChildren(title,message,retry,code)
  }
  const timer=setTimeout(()=>fail(phase),30000)
@@ -39,4 +39,4 @@
  // Une erreur asynchrone indépendante ne doit pas masquer une connexion réussie.
 })()
 </script>
-<script type="module" src="./boot.js?build=1707"></script></body></html>
+<script type="module" src="./boot.js?build=1708"></script></body></html>

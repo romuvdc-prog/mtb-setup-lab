@@ -1,6 +1,6 @@
 // Initialisation explicite, sans attente au niveau du module.
 // Le retour OAuth est isolé du carnet : aucune autre fonctionnalité ne démarre avant sa fin.
-import {root,publishable} from './account-config.js?build=1707'
+import {root,publishable} from './account-config.js?build=1708'
 export const beta=location.pathname.includes('/beta/')
 const storageKey='gravity.auth.beta.1702.demo'
 const redirectTo=new URL('./',location.href).href
@@ -20,7 +20,7 @@ function readSession(){
  try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}
 }
 function auth(){
- if(!clientPromise)clientPromise=import('./vendor/auth.js?build=1707').then(({AuthClient})=>new AuthClient({
+ if(!clientPromise)clientPromise=import('./vendor/auth.js?build=1708').then(({AuthClient})=>new AuthClient({
   url:root+'/auth/v1',headers:{apikey:publishable,Authorization:'Bearer '+publishable},
   storageKey,persistSession:true,autoRefreshToken:!new URLSearchParams(location.search).has('code'),
   flowType:'pkce',detectSessionInUrl:false

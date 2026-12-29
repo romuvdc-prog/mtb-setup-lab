@@ -1,24 +1,24 @@
-import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1707'
-import {journal} from './sync.js?build=1707'
+import {owner,suffix,connect,disconnect,notice,signedIn} from './account.js?build=1708'
+import {journal} from './sync.js?build=1708'
 const scenes={Enduro:'assets/ridge.svg',DH:'t2.webp',Trail:'t3.webp','Bike Park':'t4.webp'}
-import {appearance} from './appearance.js?build=1707'
-import {floatXRebound} from './engine.js?build=1707'
-import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1707'
-import {synchroniser,cachedEdition,masterData} from './editions.js?build=1707'
-import {catalogue,utiliser,confirmer} from './engine.js?build=1707'
+import {appearance} from './appearance.js?build=1708'
+import {floatXRebound} from './engine.js?build=1708'
+import {tech,fact,revision,status as techStatus,extend,accept} from './technical.js?build=1708'
+import {synchroniser,cachedEdition,masterData} from './editions.js?build=1708'
+import {catalogue,utiliser,confirmer} from './engine.js?build=1708'
 const beta=location.pathname.includes('/beta/')
 let publication=cachedEdition()
 utiliser(publication)
 const provenance=()=>catalogue()+' · '+(publication?.mode??'hors synchronisation')+' · Catalogue '+revision()+' '+techStatus
-import {lookup,seed,slots} from './catalog.js?build=1707'
-import {locations,conditions} from './weather.js?build=1707'
+import {lookup,seed,slots} from './catalog.js?build=1708'
+import {locations,conditions} from './weather.js?build=1708'
 const installed=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
 let catalogData=extend(lookup(seed)),foundPlaces=[],requestId=0
-import {switchBike,fleet} from './store.js?build=1707'
-import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1707'
+import {switchBike,fleet} from './store.js?build=1708'
+import {preload,nominal,clickMax,equipmentBounds,invalidEquipment,diagnose,sagRange,lastMatchingRide,projection,references,priorities,impact,saveSetup,compatibleSetup} from './engine.js?build=1708'
 let dirty=false
-import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1707'
-import {load,save,convert,legacyRead,initial} from './store.js?build=1707'
+import {parts,fields,keys,unit,valid,bounds,known,fieldName,terrains,symptoms,cases,changes,copy,blank,trial,begin,finish,version,source,baseline} from './engine.js?build=1708'
+import {load,save,convert,legacyRead,initial} from './store.js?build=1708'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const paths={
  trail:'M2 19 9 5l4 8 3-5 6 11ZM6 12l3 2 2-3',
@@ -65,7 +65,9 @@ function toast(text){
 }
 for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,()=>{$('.toast').hidden=true},true)
 function modal(title,content){
- dialog.innerHTML=`<div class="row spread"><h2>${title}</h2>${btn('close','','plain','x','aria-label="Fermer"')}</div>${content}`
+ dialog.innerHTML=`<div class="row spread"><h2 id="modal-title">${title}</h2>${btn('close','','plain','x','aria-label="Fermer"')}</div>${content}`
+ dialog.setAttribute('aria-labelledby','modal-title')
+ dialog.removeAttribute('aria-describedby')
  dialog.scrollTop=0
  if(!dialog.open)dialog.showModal()
 }
@@ -186,7 +188,7 @@ function render(){
  helpBubbles(main)
  document.body.classList.toggle('choosing',page==='guide')
  if($('#build'))updateBuild($('#build'))
- $('footer').innerHTML=`<small>${beta?'Recette Google · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':'Données sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
+ $('footer').innerHTML=`<small>${beta?'Recette Google · ':''}Gravity 0.17.0-rc.2 · ${tmp?'Mode temporaire':owner?'<span data-sync-status>'+esc(sync.status)+'</span>':'Carnet local sur cet appareil'}<br><a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">Fonctionnalités et tests</a></small>${btn('backup','Sauvegarde','link','downfile')}`
 }
 const steps=['Vélo','Sortie','Ressenti','Bilan']
 function progress(n){
@@ -383,9 +385,9 @@ function preferences(){
  
  <h3>Synchronisation privée</h3>
  <p data-sync-status role="status">${esc(sync.status)}</p>
- ${owner?btn('sync',sync.enabled?'Synchroniser maintenant':'Activer la synchronisation','primary')+btn('restore-cloud','Ouvrir mon carnet distant','soft','downfile',sync.conflict?'':'hidden')+btn('sync-archive','Exporter l’archive locale','link'):''}
+ ${owner?btn('sync',sync.enabled?'Synchroniser maintenant':'Activer la synchronisation','primary sync-action','',sync.busy?'disabled':'')+btn('restore-cloud','Ouvrir mon carnet distant','soft','downfile',sync.conflict?'':'hidden')+btn('sync-archive','Exporter l’archive locale','link','',sync.hasArchive?'':'hidden'):''}
  ${btn('backup','Sauvegarde et restauration','soft','downfile')}
- <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1707</a></section>`)
+ <a href="./FONCTIONNALITES.md" target="_blank" rel="noopener">À propos · Gravity 0.17.0-rc.2 · Build 1708</a></section>`)
 }
 
 function backup(){
@@ -401,8 +403,8 @@ function download(){
  a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
 
-import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1707'
-import {radar} from './radar.js?build=1707'
+import {axes,hints,presets,neutral,allocate,forecast,relevance,manual,textKey,models,six,budget} from './engine.js?build=1708'
+import {radar} from './radar.js?build=1708'
 const types=Object.keys(presets),weather=['Soleil','Nuageux','Pluie','Brouillard','Neige','Orage'],ground=['Sec','Humide','Boueux','Gelé','Meuble']
 const dateNow=()=>{const x=new Date();return new Date(+x-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const frDate=x=>x?.split('-').reverse().join('/')
@@ -1227,15 +1229,27 @@ document.addEventListener('click',async e=>{
  if(action==='manual-weather'){requestId++;delete w.context.forecast;refresh();return}
  if(action==='preferences')return preferences()
  if(action==='profile'){dialog.close();return navigate('rider')}
- if(action==='sync'){
+ if(action==='sync'||action==='sync-consent'){
   if(!owner||tmp||busy||dirty)return toast('Enregistre tes modifications avant de synchroniser.')
-  if(!sync.enabled&&!confirm('Activer la sauvegarde privée Supabase de ton carnet de test, de tes vélos, réglages, sorties et de ton thème ?'))return
-  await sync.run(true);if(dialog.open)preferences();return
+  if(sync.busy)return
+  if(action==='sync'&&!sync.enabled){
+   modal('Activer la synchronisation',`<section class="preferences"><p id="sync-consent-copy">Sauvegarder ton profil, tes vélos, réglages, sorties et ton thème dans ton carnet privé Supabase ? La copie locale est conservée. Utilise uniquement des données fictives.</p>${btn('sync-consent','Activer','primary sync-action')}${btn('preferences','Annuler','soft','','id="sync-cancel"')}</section>`)
+   dialog.setAttribute('aria-describedby','sync-consent-copy')
+   $('#sync-cancel')?.focus();return
+  }
+  if(action==='sync-consent')preferences()
+  await sync.run(action==='sync-consent');return
  }
- if(action==='restore-cloud'){
+ if(action==='restore-cloud'||action==='restore-consent'){
   if(!owner||tmp||busy||dirty||d.pending||stage>=2)return toast('Termine ou enregistre ton essai avant de restaurer.')
+  if(sync.busy||!sync.conflict)return
+  if(action==='restore-cloud'){
+   modal('Ouvrir mon carnet distant',`<section class="preferences"><p id="sync-restore-copy">Archiver le carnet actuel, activer la synchronisation privée et ouvrir la version distante ${sync.incomingRevision} ? Aucune modification locale n’est envoyée par cette action.</p>${btn('restore-consent:'+sync.incomingRevision,'Archiver et ouvrir','primary sync-action')}${btn('preferences','Annuler','soft','','id="sync-cancel"')}</section>`)
+   dialog.setAttribute('aria-describedby','sync-restore-copy')
+   $('#sync-cancel')?.focus();return
+  }
   busy=true
-  try{await sync.restore()}catch(e){modal('Restauration non terminée',`<p>${esc(e.message)}</p>${btn('sync-archive','Exporter l’archive locale')}`)}finally{busy=false}
+  try{await sync.restore(n)}catch(e){modal('Restauration non terminée',`<p>${esc(e.message)}</p>${btn('sync-archive','Exporter l’archive locale')}`)}finally{busy=false}
   return
  }
  if(action==='sync-archive'){
@@ -1804,13 +1818,13 @@ async function startCarnet(){
   if(beta&&!owner&&page==='guide'&&!d.rev&&!stage){
    modal('Bienvenue dans MTB Lab',`<section class="preferences"><p role="status">${esc(notice)}</p>${providers()}</section>`)
   }else if(owner&&signedIn){
-   modal('Connexion Google réussie',`<section class="preferences"><p role="status">Ton compte est connecté. Tu peux activer la synchronisation privée dans Paramètres. Utilise uniquement des données fictives.</p>${btn('close','Continuer','primary')}${btn('logout','Déconnexion')}</section>`)
+   modal('Connexion Google réussie',`<section class="preferences"><p role="status">Ton compte est connecté. ${sync.enabled?'La synchronisation privée est activée.': 'Tu peux activer la synchronisation privée dans Paramètres.'} Utilise uniquement des données fictives.</p>${btn('close','Continuer','primary')}${btn('logout','Déconnexion')}</section>`)
   }else if(notice)toast(notice)
   globalThis.gravityBoot?.ready()
  }catch{
   globalThis.gravityBoot?.fail('RENDER');return
  }
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1707',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?build=1708',{updateViaCache:'none'}).catch(()=>$('#alert').textContent='Mode hors ligne indisponible dans ce navigateur.')
  // Lecture seule avant consentement ; aucun blocage de l’affichage.
  if(owner)void sync.discover()
  synchroniser().then(next=>{if(next){publication=next;utiliser(next)}}).catch(()=>{})

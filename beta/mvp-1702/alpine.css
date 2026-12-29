@@ -333,3 +333,10 @@ body.signature :is(.counter button,.counter label,.counter input,.soft,.chip,.ch
 body.signature .picked{background:var(--surface-selected);color:var(--accent);border-color:var(--accent)}
 body.signature :is(input,select,textarea){accent-color:var(--accent)}
 body.signature .appearanceLink{width:100%;margin-bottom:14px;justify-content:space-between}
+
+/* BUG-SYNC-001 : même couple couleur/texte calculé pour souris, toucher et focus. */
+body.signature dialog .preferences button.sync-action:enabled,
+body.signature dialog .preferences button.sync-action:enabled:hover,
+body.signature dialog .preferences button.sync-action:enabled:focus-visible,
+body.signature dialog .preferences button.sync-action:enabled:active{background:var(--button-bg);color:var(--on-accent);filter:none;opacity:1}
+body.signature dialog .preferences button.sync-action:disabled{background:var(--disabled);color:var(--text);border:1px dashed var(--grid);box-shadow:none;opacity:1}

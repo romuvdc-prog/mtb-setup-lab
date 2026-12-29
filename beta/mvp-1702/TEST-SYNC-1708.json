@@ -1,0 +1,30 @@
+{
+  "build": 1708,
+  "tests": [
+    "No write before consent",
+    "Activation + status in two views + button state",
+    "Unchanged no-op",
+    "Offline status and resume",
+    "Conflict preserved during local edit",
+    "Stale restore confirmation refused",
+    "Restore with archive",
+    "Lost response idempotence",
+    "Guest no remote",
+    "Canonical fingerprint",
+    "Static consent and scoped theme states"
+  ],
+  "syntax": [
+    "app.js",
+    "sync.js",
+    "account.js",
+    "sw.js",
+    "boot.js"
+  ],
+  "method": "Module sync évalué avec doubles de stockage, réseau, DOM, timers et empreinte déterministe ; contrôles statiques du dialogue/CSS ; pas de moteur CSS ni Safari",
+  "database": "29/12/2026 : deux utilisateurs fictifs approuvés, isolation, refus d’écriture étrangère, suppression, révisions invalides, révocation avec même identité, refus anonyme ; rollback confirmé : 0 comptes de test, 1 carnet existant, 1 pilote approuvé.",
+  "limits": [
+    "Pas de recette iPhone du build 1708",
+    "Pas de test réel avec deux comptes Google",
+    "Pas de revue A4 indépendante"
+  ]
+}
