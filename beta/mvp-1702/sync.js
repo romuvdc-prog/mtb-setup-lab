@@ -1,6 +1,6 @@
-import {owner,remote,suffix} from './account.js?build=1709'
-import {saved,save as saveLook,issue,checkpointLook,rollbackLook} from './theme.js?build=1709'
-import {convert,save,fleet} from './store.js?build=1709'
+import {owner,remote,suffix} from './account.js?build=1710'
+import {saved,save as saveLook,issue,checkpointLook,rollbackLook} from './theme.js?build=1710'
+import {convert,save,fleet} from './store.js?build=1710'
 
 // jsonb réordonne les clés ; l’empreinte métier reste identique après lecture.
 function canonical(x){
@@ -139,7 +139,7 @@ export function journal(get,form){
   }
   finally{running=false;paint();if(changed&&!incoming)schedule()}
  }
- async function restore(expectedRevision,expectedMutation,stillConfirmed=()=>true){
+ async function restore(expectedRevision,expectedMutation,stillConfirmed=()=>true,onLocalStage=()=>{}){
   if(!owner||running)return
   if(state.restoring)throw Error(interrupted)
   const stale='La copie distante a changé. Vérifie la nouvelle version avant de confirmer.'
@@ -161,8 +161,8 @@ export function journal(get,form){
    }
    if(!validRow(fresh))throw Error('Réponse distante invalide')
    incoming=fresh
-   if(fresh.revision!==expectedRevision||fresh.mutation!==expectedMutation)throw Error(stale)
    if(!stillConfirmed())return show('Restauration annulée · carnet inchangé.')
+   if(fresh.revision!==expectedRevision||fresh.mutation!==expectedMutation)throw Error(stale)
    if(!navigator.onLine)throw Error('Hors ligne · restauration impossible, carnet inchangé.')
    const {book,look:targetLook,drafts:targetDrafts}=fresh.snapshot
    look=targetLook;drafts=targetDrafts
@@ -180,6 +180,9 @@ export function journal(get,form){
    const before=new Map([...targets.keys()].map(k=>[k,localStorage.getItem(k)]))
    archive=key+'.archive.'+crypto.randomUUID()
    const archiveRaw=JSON.stringify({...previous,activeDraft:before.get(form),localDraftStorage:Object.fromEntries(before)})
+   // Dernier contrôle et verrouillage UI synchrones, avant toute écriture locale.
+   if(!stillConfirmed())return show('Restauration annulée · carnet inchangé.')
+   onLocalStage()
    localStorage.setItem(archive,archiveRaw)
    if(localStorage.getItem(archive)!==archiveRaw)throw Error('Archive locale non vérifiée · restauration annulée.')
    // Le marqueur durable interdit l’envoi d’une restauration partielle, même après rechargement.
@@ -204,6 +207,7 @@ export function journal(get,form){
   }catch(e){
    if(!staged){
     if(['Accès pilote non confirmé','Session expirée'].includes(e.message))incoming=null
+    if(!stillConfirmed())return show('Restauration annulée · carnet inchangé.')
     show(e.message===stale?'Autre version détectée. Aucune copie écrasée.':e.message)
     throw e
    }
