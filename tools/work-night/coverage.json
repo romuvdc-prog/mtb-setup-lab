@@ -1,0 +1,67 @@
+{
+  "lots": {
+    "1": {
+      "facts": 41,
+      "variants": 8,
+      "states": {
+        "documented": 33,
+        "conditional": 5,
+        "conflict": 3
+      },
+      "sources": 12,
+      "no_document_hash": 12
+    },
+    "2": {
+      "facts": 73,
+      "variants": 12,
+      "states": {
+        "documented": 65,
+        "conditional": 6,
+        "conflict": 2
+      },
+      "sources": 20,
+      "no_document_hash": 20
+    },
+    "3": {
+      "facts": 46,
+      "variants": 8,
+      "states": {
+        "documented": 35,
+        "conditional": 4,
+        "unknown": 7
+      },
+      "sources": 12,
+      "no_document_hash": 12
+    }
+  },
+  "routes": {
+    "mapped": 114,
+    "property only": 15,
+    "unmapped": 31
+  },
+  "missing_rules": {
+    "air_to_coil_frame_approval_required": 1,
+    "compression_click_bounds": 4,
+    "compression_start": 6,
+    "damper_options": 1,
+    "hbo_positions": 1,
+    "lever_positions": 2,
+    "lsc_click_bounds": 2,
+    "lsc_present": 2,
+    "pressure_start": 1,
+    "pressure_start_ebike_delta": 4,
+    "pressure_start_range": 4,
+    "pressure_start_rule": 1,
+    "rebound_advertised_clicks": 1,
+    "rebound_start": 1
+  },
+  "unknown": {
+    "compression_click_bounds": 4,
+    "pressure_max": 1,
+    "lsc_click_bounds": 2
+  },
+  "sku_candidates": 20,
+  "staged_metadata": 160,
+  "replay_additions": 0,
+  "released": 0
+}
