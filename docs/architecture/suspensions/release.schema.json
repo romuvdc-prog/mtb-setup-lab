@@ -7,7 +7,9 @@
     "schemaVersion",
     "releaseId",
     "digest",
-    "variants"
+    "variants",
+    "registryBundleId",
+    "registryDigest"
   ],
   "properties": {
     "schemaVersion": {
@@ -27,6 +29,13 @@
       "items": {
         "$ref": "https://mtb-setup-lab.example/contracts/suspension/1.0.0"
       }
+    },
+    "registryBundleId": {
+      "$ref": "https://mtb-setup-lab.example/contracts/suspension/1.0.0#/$defs/id"
+    },
+    "registryDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
     }
   }
 }

@@ -19,7 +19,9 @@
     "evidence",
     "physicsBindings",
     "identity",
-    "measurementDefinitions"
+    "measurementDefinitions",
+    "registryBundleId",
+    "registryDigest"
   ],
   "properties": {
     "schemaVersion": {
@@ -95,7 +97,10 @@
         "label",
         "year",
         "manufacturerRef",
-        "configuration"
+        "configuration",
+        "generation",
+        "tune",
+        "firmware"
       ],
       "properties": {
         "brandId": {
@@ -130,6 +135,18 @@
             "string",
             "null"
           ]
+        },
+        "generation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tune": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
@@ -138,6 +155,13 @@
       "items": {
         "$ref": "#/$defs/measurementDefinition"
       }
+    },
+    "registryBundleId": {
+      "$ref": "#/$defs/id"
+    },
+    "registryDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
     }
   },
   "$defs": {
@@ -318,7 +342,8 @@
         "role",
         "parentId",
         "params",
-        "evidenceIds"
+        "evidenceIds",
+        "typeVersion"
       ],
       "properties": {
         "id": {
@@ -355,6 +380,10 @@
         },
         "evidenceIds": {
           "$ref": "#/$defs/proofs"
+        },
+        "typeVersion": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -381,7 +410,9 @@
         "dependsOn",
         "order",
         "editable",
-        "evidenceIds"
+        "evidenceIds",
+        "typeVersion",
+        "unitVersion"
       ],
       "properties": {
         "id": {
@@ -560,6 +591,64 @@
         },
         "evidenceIds": {
           "$ref": "#/$defs/proofs"
+        },
+        "safetyLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "condition",
+              "evidenceIds"
+            ],
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "evidenceIds": {
+                "$ref": "#/$defs/proofs"
+              }
+            }
+          }
+        },
+        "operatingProcedure": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "order",
+              "instruction",
+              "evidenceIds"
+            ],
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "instruction": {
+                "type": "string",
+                "minLength": 1
+              },
+              "condition": {
+                "$ref": "#/$defs/condition"
+              },
+              "evidenceIds": {
+                "$ref": "#/$defs/proofs"
+              }
+            }
+          }
+        },
+        "typeVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unitVersion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
         }
       },
       "allOf": [
@@ -680,6 +769,99 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "widget": {
+                "const": "clickStepper"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "valueType": {
+                "const": "integer"
+              },
+              "unit": {
+                "const": "click"
+              },
+              "range": {
+                "properties": {
+                  "step": {
+                    "const": 1
+                  }
+                }
+              },
+              "options": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widget": {
+                "const": "positionSelect"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "valueType": {
+                "const": "enum"
+              },
+              "unit": {
+                "type": "null"
+              },
+              "range": {
+                "properties": {
+                  "kind": {
+                    "const": "notApplicable"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widget": {
+                "const": "switch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "valueType": {
+                "const": "boolean"
+              },
+              "unit": {
+                "type": "null"
+              },
+              "options": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widget": {
+                "const": "info"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "editable": {
+                "const": false
+              }
+            }
+          }
         }
       ]
     },
@@ -724,8 +906,7 @@
         "nature": {
           "enum": [
             "manufacturer",
-            "measuredDocumented",
-            "hypothesis"
+            "measuredDocumented"
           ]
         },
         "evidenceIds": {
@@ -788,7 +969,35 @@
         "evidenceIds": {
           "$ref": "#/$defs/proofs"
         }
-      }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "string",
+                "boolean"
+              ]
+            }
+          },
+          "not": {
+            "required": [
+              "targetRange"
+            ]
+          }
+        },
+        {
+          "required": [
+            "targetRange"
+          ],
+          "properties": {
+            "value": {
+              "type": "null"
+            }
+          }
+        }
+      ]
     },
     "evidence": {
       "type": "object",
@@ -802,7 +1011,9 @@
         "locator",
         "checkedAt",
         "applicability",
-        "fieldPaths"
+        "fieldPaths",
+        "sourceKind",
+        "sourceRevision"
       ],
       "properties": {
         "id": {
@@ -845,6 +1056,17 @@
             "type": "string",
             "pattern": "^/"
           }
+        },
+        "sourceKind": {
+          "enum": [
+            "manufacturer",
+            "documentedMeasurement",
+            "fixture"
+          ]
+        },
+        "sourceRevision": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -884,7 +1106,29 @@
             "null"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "calibrated"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "calibrationId"
+            ],
+            "properties": {
+              "calibrationId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "measurementDefinition": {
       "type": "object",

@@ -33,3 +33,6 @@ C FAST Ride E : seulement commandes pilote documentées; pas d'héritage d'une a
 D FAST Fenix 2.0 : pilote et atelier séparés, pas de réglage interne rendu accessible.
 E EXT e-Storia : ressort coil/précharge, compressions/rebond/LOK/butée hydraulique réglable si A5 confirme; commande HBC liée à la seule instance correspondante.
 Test synthétique simple avec 2 commandes, complexe avec plusieurs, sans modification frontend. Données réelles de brouillon non diffusées.
+
+## Amendement r2 normatif
+Les règles de semantic-contract.md et legacy-migration.md remplacent les ambiguïtés du présent document. Registre versionné, identité exacte, AST à 3 états, sécurité et séquence opératoire distinctes, guide XOR, calibration obligatoire, aucun fait hypothèse. Contrat 1.0.0 candidat non déployé. Voir A4-RESPONSE.md S1–S9.

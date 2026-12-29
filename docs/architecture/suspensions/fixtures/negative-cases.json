@@ -1,0 +1,216 @@
+{
+  "base": "two-controls.json",
+  "format": "RFC6902",
+  "note": "Tests attendus, non exécutés; profil TEST autorise preuve synthétique, profil RELEASE la refuse. Compléter tests enveloppe, cycle multi-noeuds, AST, concurrence et positive selon plan.",
+  "cases": [
+    {
+      "id": "NEG-01",
+      "expected": "reject",
+      "stage": "semantic",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/range/min",
+          "value": 9
+        }
+      ]
+    },
+    {
+      "id": "NEG-02",
+      "expected": "reject",
+      "stage": "semantic",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/technologyId",
+          "value": "missing"
+        }
+      ]
+    },
+    {
+      "id": "NEG-03",
+      "expected": "reject",
+      "stage": "semantic",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/1/id",
+          "value": "rebound"
+        }
+      ]
+    },
+    {
+      "id": "NEG-04",
+      "expected": "reject",
+      "stage": "schema",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/range/step",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "NEG-05",
+      "expected": "reject",
+      "stage": "schema",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/widget",
+          "value": "switch"
+        }
+      ]
+    },
+    {
+      "id": "NEG-06",
+      "expected": "reject",
+      "stage": "semantic",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/evidenceIds",
+          "value": [
+            "missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NEG-07",
+      "expected": "reject",
+      "stage": "semantic",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/positionsCount",
+          "value": 99
+        }
+      ]
+    },
+    {
+      "id": "NEG-08",
+      "expected": "reject",
+      "stage": "semantic",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/dependsOn",
+          "value": [
+            "rebound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NEG-09",
+      "expected": "reject",
+      "stage": "schema",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/access",
+          "value": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "NEG-10",
+      "expected": "reject",
+      "stage": "schema",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/guides/0",
+          "value": {
+            "id": "bad",
+            "commandId": "rebound",
+            "nature": "factory",
+            "value": 2,
+            "targetRange": [
+              3,
+              1
+            ],
+            "unit": "click",
+            "condition": null,
+            "evidenceIds": [
+              "fixture-evidence"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "NEG-11",
+      "expected": "reject",
+      "stage": "schema",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/physicsBindings/0",
+          "value": {
+            "technologyId": "damper",
+            "modelId": "fake",
+            "modelVersion": "1",
+            "level": "calibrated",
+            "parameterRefs": [],
+            "calibrationId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "NEG-12",
+      "expected": "reject",
+      "stage": "schema",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/facts/0",
+          "value": {
+            "id": "fake",
+            "technologyId": "coil",
+            "type": "rate",
+            "value": 1,
+            "unit": "N/mm",
+            "nature": "hypothesis",
+            "evidenceIds": [
+              "fixture-evidence"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "NEG-13",
+      "expected": "reject",
+      "stage": "semantic",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/commands/0/availability",
+          "value": {
+            "op": "eq",
+            "ref": "command.rebound",
+            "value": 1
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/commands/0/dependsOn",
+          "value": [
+            "rebound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NEG-14",
+      "expected": "reject",
+      "stage": "publication",
+      "patch": [],
+      "profile": "RELEASE"
+    }
+  ]
+}

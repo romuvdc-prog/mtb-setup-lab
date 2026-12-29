@@ -1,5 +1,5 @@
 # ADR-SUSP-001 — Référentiel universel des suspensions
-Version 0.1.1 | 2026-12-29 | A2 | ACCEPTÉ PAR LE PO (D1–D7) — revue indépendante A4 en attente.
+Version 0.1.1 — révision 2 | 2026-12-29 | A2 | D1–D7 validées par le PO ; amendements A4 traités en conception, re-revue et approbation PO requises.
 Base : main 964d867ee134722da091249da5d48a406d07f0cc. Supabase PostgreSQL existant, PWA Gravity Signature.
 Aucun déploiement, changement SQL distant ni publication de catalogue dans ce lot.
 
@@ -13,7 +13,7 @@ Aucun déploiement, changement SQL distant ni publication de catalogue dans ce l
 - D7 : migrations déjà appliquées archivées sans réexécution; pas de fichier seed brouillon dans ce dépôt public sans arbitrage explicite; corrections proposées hors répertoire automatique. Réconciliation préalable d'un historique complet et baseline de restauration.
 
 ## Architecture logique et données
-Voir data-model.md, contract.schema.json, release.schema.json, implementation.md, audit-and-release.md, security-proposal.sql, test-plan.md et A4-REVIEW-BRIEF.md. Les livrables techniques v0.1.0 restent des spécifications proposées, inchangées par cette consolidation administrative. Types de ressort et sous-chambres comme instances liées parent/enfant; hydraulique par circuit; butée mécanique, élastomère, hydraulique fixe ou réglable; électronique et semi-actif par nouvelles capacités et conditions firmware. Une chambre autoéquilibrée peut exister sans commande. Une commande d'atelier n'est pas présentée comme action pilote. Aucun champ non applicable n'est généré. Donnée manquante = unknown, jamais zéro, milieu de course ou plage générique. Mode saisie historique distinct et non recommandant.
+Voir data-model.md, contract.schema.json, release.schema.json, implementation.md, audit-and-release.md, security-proposal.sql, test-plan.md et A4-REVIEW-BRIEF.md. Les livrables sont amendés par la révision 2 ; voir A4-RESPONSE.md (S1–S9), semantic-contract.md, publication-protocol.md, legacy-migration.md et ddl-candidate.sql. En cas d'ambiguïté, les règles normatives de la révision 2 priment. Types de ressort et sous-chambres comme instances liées parent/enfant; hydraulique par circuit; butée mécanique, élastomère, hydraulique fixe ou réglable; électronique et semi-actif par nouvelles capacités et conditions firmware. Une chambre autoéquilibrée peut exister sans commande. Une commande d'atelier n'est pas présentée comme action pilote. Aucun champ non applicable n'est généré. Donnée manquante = unknown, jamais zéro, milieu de course ou plage générique. Mode saisie historique distinct et non recommandant.
 
 ## Registre des arbitrages PO
 
@@ -34,8 +34,8 @@ Décision explicite reçue le 29 décembre 2026 sur la proposition ADR-SUSP-001 
 La validation des principes n'est pas une validation des données A5, du schéma SQL exécutable, du code, des tests ou de la recette. Elle n'autorise ni fusion de la PR #22, ni déploiement, ni changement Supabase, ni publication. Le PO demande explicitement de ne pas modifier la production.
 
 - G1 : D1–D7 validés PO — franchi.
-- G2 : revue documentaire indépendante A4 — en attente (voir A4-REVIEW-BRIEF.md).
-- G3 : traitement par A2 des réserves bloquantes, nouvelle décision PO si modification substantielle d'un principe, puis autorisation explicite du lot M0/M1 en environnement isolé.
+- G2 : revue A4 réalisée sur v0.1.0, favorable sous réserves ; 5 P0 et 4 P1. Re-revue indépendante de la révision 2 attendue, aucune clôture déclarée par A2.
+- G3 : A4 confirme la levée des P0 en conception et PO approuve explicitement les amendements, puis autorise M0/M1 en environnement isolé. NO GO A3 intégré jusque-là. P1 à lever avant lot concerné/publication.
 - G4 : spécifications détaillées, tests A3 et validation documentaire A5 ; revue QA et recette sur staging/bêta autorisée.
 - G5 : autorisation explicite PO de fusion/déploiement et promotion d'édition, avec rollback et contrôles prévus.
 
@@ -44,3 +44,5 @@ Les contraintes de budget (150 EUR supplémentaire au maximum, 5 EUR/mois cible,
 ## Historique
 - v0.1.0 : proposition A2, revue et arbitrages demandés.
 - v0.1.1 : enregistrement D1–D7 validés par le PO, sans changement des principes ni des contrats techniques ; mandat A4 préparé. Aucune action sur la production.
+
+- v0.1.1 révision 2 : réponse individuelle aux neuf observations A4 (commentaire 8181492776), contrats prépublication et tests amendés ; DDL noyau candidate non exécutée. Voir A4-RESPONSE.md. Aucun changement de production.

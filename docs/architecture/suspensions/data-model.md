@@ -1,4 +1,4 @@
-# Modèle relationnel cible — v0.1.0 (proposé)
+# Modèle relationnel cible — v0.1.1 r2 (proposé)
 Les noms suivants sont des noms logiques à figer avant migration. Les huit tables historiques et les deux tables A4 restent intactes pendant la transition.
 
 ```mermaid
@@ -59,11 +59,11 @@ erDiagram
 | connaissances/sources | sujet, explication, source/page/statut; source id, titre, url, version, collecte | sources versionnées ou métadonnées figées dans preuve |
 | suspension_technologies/reglages | legacy, PK variante / variante+code | lecture de transition seulement après bascule |
 | susp_revision | PK(variante_id,rev), domaine FK (variante,domaine), statut, completeness, created_at, reviewer, validated_at, supersedes_rev | rev > 0; domaine FORK/SHOCK; révision validée immuable; nouvelle révision pour correction |
-| tech_type | PK code, famille, schema_params_version, libellé, description | code stable; air, coil, hybrid, air.chamber, damping.circuit, bottomout, friction, electronic, etc. |
-| susp_instance | PK(variante_id,rev,instance_key), type_code FK, parent_key FK même révision, role, params jsonb, availability AST, ordre | instances multiples; parent sans cycle; chambre positive/négative/ramp, equalization independent/automatic/unknown; pas de champ pression implicite |
-| command_type | PK code, quantity_kind, type_value, widget_kind, description pédagogique, canonical_unit FK, semantic_version | ex spring.pressure, rebound.low, compression.mid, bottomout.hydraulic, lever; nouveau type connu ou module requis |
-| unit | PK code, dimension, symbol, conversion_to_si définie | psi/bar/Pa, mm/m, N/mm, lbf/in, click, position; conversions dimensionnelles testées; pas de conversion click -> coefficient |
-| susp_command | PK(variante_id,rev,command_key), instance_key FK même révision, type_code FK, libelle, description, access pilot/workshop/info, value_type, unit_code FK, range_kind, min,max,step numeric, advertised_clicks int, positions_count int, counting_origin, positive_direction, order_index, availability AST, validation_status, editable, safety_flags | range_kind bounded/unbounded/not_applicable/unknown; bornes inclusives; pas >0; unité compatible; positions != intervalles; origine et direction obligatoires pour clics; aucune plage inventée; absence de preuve = non éditable |
+| tech_type | PK(code,version), famille, schema_params_version, libellé, description | code stable; air, coil, hybrid, air.chamber, damping.circuit, bottomout, friction, electronic, etc. |
+| susp_instance | PK(variante_id,rev,instance_key), type_code+type_version FK, parent_key FK même révision, role, params jsonb, availability AST, ordre | instances multiples; parent sans cycle; chambre positive/négative/ramp, equalization independent/automatic/unknown; pas de champ pression implicite |
+| command_type | PK(code,version), quantity_kind, type_value, widget_kind, description pédagogique, canonical_unit FK, semantic_version | ex spring.pressure, rebound.low, compression.mid, bottomout.hydraulic, lever; nouveau type connu ou module requis |
+| unit | PK(code,version), dimension, symbol, conversion_to_si définie | psi/bar/Pa, mm/m, N/mm, lbf/in, click, position; conversions dimensionnelles testées; pas de conversion click -> coefficient |
+| susp_command | PK(variante_id,rev,command_key), instance_key FK même révision, type_code+type_version FK, libelle, description, access pilot/workshop/info, value_type, unit_code+unit_version FK, range_kind, min,max,step numeric, advertised_clicks int, positions_count int, counting_origin, positive_direction, order_index, availability AST, validation_status, editable, safety_flags | range_kind bounded/unbounded/not_applicable/unknown; bornes inclusives; pas >0; unité compatible; positions != intervalles; origine et direction obligatoires pour clics; aucune plage inventée; absence de preuve = non éditable |
 | susp_option | PK(variante_id,rev,command_key,option_key), label, ordre, meaning, availability AST | FK command; codes stables indépendants du texte |
 | susp_dependency | PK(variante_id,rev,command_key,depends_on_key), kind | deux FK command même révision; graphe acyclique; AST référence uniquement ces clés ou contexte déclaré |
 | susp_guide | PK(variante_id,rev,guide_key), command_key FK, nature factory/manufacturer, context AST, priority, status | version et conditions; guides ne remplacent pas valeurs relevées |
@@ -87,3 +87,6 @@ FK composite systématique sur variante/révision pour toute association. Index 
 
 ## Données locales (hors Supabase)
 GarageComponent(instanceId, variantId, revision, releaseId, customIdentity), SetupVersion(id, timestamp, equipmentSnapshot, commandValues, measures, engineVersion), Trial(id, beforeId, afterId, outcome, context), MeasuredValue(metricId, value, unit, time, method). Les commandes et mesures sont des dictionnaires par clé stable, pas des colonnes. Snapshot historique ou copie immuable; absence != null (inconnu) != 0. Restauration ancienne version exige confirmation compatibilité avec matériel courant, aucune conversion implicite. Migration old keys par table de correspondance versionnée, sinon conserver raw legacy.
+
+## Amendement S1
+Voir A4-RESPONSE.md S1 (autorité, alias, gel transitif), ddl-candidate.sql (noyau FK/trigger), semantic-contract.md et publication-protocol.md. Nouveau registre context_type versionné, bundle digest, calibration versionnée, snapshot de faits/provenances figé, preuves par propriété. release_channel interne décrit désormais l'événement de promotion, public.suspension_channels_v1 est l'unique pointeur autoritatif ; pas de duplication éditable. DDL candidate non exhaustive : A3 complète les relations du diagramme et invariants avant migration.
