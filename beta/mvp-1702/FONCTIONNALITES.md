@@ -31,3 +31,6 @@ Connexion Google réelle réussie en base le 29 décembre 2026 ; ouverture du ca
 
 ## Build 1706
 Retour OAuth isolé du démarrage : session confirmée et persistée avant navigation propre vers le carnet. Diagnostic distinct SDK, échange, persistance, redirection. Tests simulés du SDK réel ; recette iPhone restante.
+
+## Build 1707 — synchronisation privée facultative
+Activation dans Paramètres après connexion Google. Lecture et restauration du carnet existant sur un autre appareil après confirmation, archive avant restauration, révisions et conflits protégés. Données de test uniquement. Brouillon de sortie non enregistré local. Recette réelle avec deux appareils et deux identités à effectuer.

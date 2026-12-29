@@ -1,0 +1,26 @@
+{
+  "build": 1707,
+  "tests": [
+    "consent + first write + unchanged no-op",
+    "offline then resume",
+    "conflict no overwrite",
+    "restore archive",
+    "lost response idempotence",
+    "guest no remote",
+    "canonical order and rev"
+  ],
+  "syntax": [
+    "account.js",
+    "sync.js",
+    "app.js",
+    "boot.js",
+    "sw.js"
+  ],
+  "method": "journal réel évalué avec doubles de stockage, réseau, timers et empreinte déterministe ; pas de navigateur ni HTTP PostgREST réel",
+  "database": "Assertions transactionnelles hébergées, rollback vérifié : 0 comptes fictifs, 0 carnets.",
+  "limits": [
+    "Pas de validation A4 indépendante",
+    "Pas de test réel sur deux appareils",
+    "Pas de synchronisation des sorties non enregistrées"
+  ]
+}

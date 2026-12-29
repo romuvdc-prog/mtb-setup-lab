@@ -1,4 +1,4 @@
-import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1706'
+import {blank,copy,version,keys,valid,known,cases,terrains,changes,models,budget,six,parts,neutral,presets} from './engine.js?build=1707'
 const beta=globalThis.location?.pathname?.includes('/beta/')
 const name=beta?'mtb-gravity-beta-1702-demo':'mtb-gravity-08'
 const oldName='mtb-lab-v05'
