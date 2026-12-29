@@ -1,0 +1,45 @@
+name: Audit Gravity 1601 - lecture et non-regression
+on:
+  push:
+    branches: [qa/gravity-1601-apparence]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Tests métier historiques
+        id: metier
+        continue-on-error: true
+        run: node test.mjs
+      - name: Contrôle production en lecture seule
+        continue-on-error: true
+        run: |
+          curl -fsSL --max-time 20 https://romuvdc-prog.github.io/mtb-setup-lab/gravity/index.html?build=1601 -o /tmp/prod-index.html
+          cmp gravity/index.html /tmp/prod-index.html
+          curl -fsSL --max-time 20 https://romuvdc-prog.github.io/mtb-setup-lab/gravity/appearance.js?build=1601 -o /tmp/prod-appearance.js
+          cmp gravity/appearance.js /tmp/prod-appearance.js
+          echo "index et appearance.js identiques au commit audité"
+      - name: Installer Playwright (audit uniquement)
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Recette thème, carnet, responsive et A-B-C
+        run: node tests/audit-1601.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-gravity-1601
+          path: audit-1601/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Bilan suite métier
+        if: always()
+        run: test "${{ steps.metier.outcome }}" = success
