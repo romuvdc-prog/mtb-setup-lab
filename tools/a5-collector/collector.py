@@ -49,6 +49,8 @@ def validate(row):
         raise ValueError('publication forbidden')
     if row['evidence_state'] in ('unknown', 'conflict') and row['value'] is not None:
         raise ValueError('unknown/conflict must be null')
+    if not isinstance(row['scope'], dict):
+        raise ValueError('scope must be an object')
     if row['scope'].get('spring') == 'coil' and row['attribute'] in ('pressure_max', 'pressure_min', 'pressure_start', 'pressure_start_range'):
         raise ValueError('coil spring pressure')
     if row['attribute'] in ('pressure_max', 'pressure_min') and row['value'] is not None:
@@ -58,13 +60,25 @@ def validate(row):
     return row
 
 
+def legacy_scope(dataset, raw):
+    scope = raw.get('scope')
+    if dataset == 'A5-KB-FOX-003' and scope == 'manual_group_not_exact_sku':
+        fields = ('manufacturer', 'family', 'model_year', 'configuration')
+        if any(not raw.get(key) for key in fields):
+            raise ValueError('incomplete manual group')
+        return dict(level=scope, **{key: raw[key] for key in fields})
+    if scope is not None:
+        return scope  # validate rejects unsupported types and empty scopes
+    fields = ('variant', 'manufacturer', 'family', 'model_year', 'configuration',
+              'manufacturer_ref', 'sku', 'model_code', 'spring', 'damper')
+    return {key: raw[key] for key in fields if key in raw}
+
+
 def legacy(doc):
     for kind in ('facts', 'variants'):
         for raw in doc.get(kind, []):
             s = doc['sources'][raw['source']]
-            scope = raw.get('scope') or {k: raw[k] for k in ('variant', 'manufacturer', 'family', 'model_year', 'configuration', 'manufacturer_ref', 'sku', 'model_code', 'spring', 'damper') if k in raw}
-            if not scope:
-                raise ValueError('missing identity')
+            scope = legacy_scope(doc['dataset'], raw)
             yield validate(dict(dataset=doc['dataset'], record_id=raw['id'], revision=raw.get('revision', 1), attribute=raw.get('property', 'candidate_identity'), scope=scope, technology=raw.get('technology'), value=raw.get('value') if kind == 'facts' else raw, unit=raw.get('unit'), nature=raw.get('nature'), convention=raw.get('convention'), conditions=raw.get('conditions'), evidence_state=raw.get('evidence_state', 'documented'), source=dict(url=s['url'], title=s['title'], version=s.get('version'), date=s.get('collected_on') or s.get('checked_on'), sha256=s.get('document_sha256')), locator=raw['locator'], method='legacy_transcription_unverified', confidence='unverified: preserve original evidence; no new documentary validation', status=raw['status'], publishable=raw.get('publishable', False), mapping_status='pending_a2', raw=raw))
 
 
