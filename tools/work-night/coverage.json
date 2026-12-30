@@ -44,25 +44,7 @@
     }
   },
   "routes": {
-    "mapped": 114,
-    "property only": 18,
-    "unmapped": 36
-  },
-  "missing_rules": {
-    "air_to_coil_frame_approval_required": 1,
-    "compression_click_bounds": 4,
-    "compression_start": 8,
-    "damper_options": 1,
-    "hbo_positions": 1,
-    "lever_positions": 2,
-    "lsc_click_bounds": 2,
-    "lsc_present": 2,
-    "pressure_start": 1,
-    "pressure_start_ebike_delta": 4,
-    "pressure_start_range": 4,
-    "pressure_start_rule": 1,
-    "rebound_advertised_clicks": 1,
-    "rebound_start": 4
+    "mapped": 168
   },
   "unknown": {
     "compression_click_bounds": 4,

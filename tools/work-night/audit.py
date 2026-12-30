@@ -16,7 +16,7 @@ PINS = ['67375966a59083807db4e4197a69d3730711cf80',
         '93cfeafaebd74a13f386c7f38556e401aba3d9e6',
         '3644eca87cbba7ccb317f132988a5eb75d0f5166',
         'b7433c4e214c3f14f3208e8add90317b313e2b35',
-        'cb4df857455a2dbd61269bff917c5476abfc1586',
+        '6002c1675f23213c8ffee4626f7ca9a805bd3f78',
         'd26728dd86156262cb2177dfe2a1cdd862d5ce5e']
 
 def check(ok, reason):
@@ -75,51 +75,55 @@ def audit(data, mapping, prior):
     variants = unique(mapping['variants'], keyed)
     a3 = unique(prior['rows'], by_id)
     skus, index, summary = set(), {}, {}
-    missing, gaps = Counter(), Counter()
+    missing = Counter()
     for lot,d in enumerate(data, 1):
         check(d['status']=='brouillon','status')
         facts = unique(d['facts'], by_id)
         models = unique(d['variants'], by_id)
-        if lot < 3:
-            ds = mapping['datasets'][lot-1]
-            check((ds['blob'],ds['facts'],ds['variants'])==(PINS[lot-1],len(facts),len(models)), 'contract dataset')
+        ds = mapping['datasets'][lot-1]
+        check((ds['lot'],ds['path'],ds['blob'],ds['facts'],ds['variants'])==
+              (lot,FILES[lot-1][3:],PINS[lot-1],len(facts),len(models)), 'contract dataset')
         for x in [*facts.values(), *models.values()]:
             check(x['status']=='brouillon' and x.get('publishable',False) is False,'promotion')
             s = d['sources'].get(x['source'])
             check(s and urlparse(s['url']).scheme=='https' and urlparse(s['url']).hostname and x['locator'].strip(), 'source')
             datetime.date.fromisoformat(s.get('checked_on') or s['collected_on'])
         for v in models.values():
+            r = variants.pop((lot,v['id']))
+            check(r['status']=='brouillon' and r['publishable'] is False, 'identity status')
             if lot >= 3:
+                check((r['manufacturerRef'],r['modelYear'],r['modelCode'],r['manufacturer'],r['identityKind'],r['documentModelYear'])==
+                      (None,None,v['model_code'],v['manufacturer'],'model-code',v.get('document_model_year')), 'identity scope')
                 check(v['sku'] is None and v['model_year'] is None, 'inferred identity')
                 continue
-            r = variants.pop((lot,v['id']))
             sku = (v['manufacturer'],v['manufacturer_ref'])
             check(sku not in skus and all(sku),'duplicate SKU')
             skus.add(sku)
             check((*sku,v['model_year'],False)==(r['manufacturer'],r['manufacturerRef'],r['modelYear'],r['publishable']), 'SKU mismatch')
         codes = unique(models.values(),lambda v:v['model_code']) if lot>=3 else {}
-        for f in facts.values():
+        for pos,f in enumerate(facts.values()):
             p,state = f['property'],f['evidence_state']
             check(f['unit']==unit(f, lot),'unit '+f['id'])
             check(state in ('documented','unknown','conditional','conflict'), 'state')
             check((f['value'] is None)==(state in ('unknown','conflict')), 'null '+f['id'])
             key = (lot,f['id'])
             rule = mapping['rules'].get(p)
+            r = routes.pop(key)
+            check(r['publishable'] is False and r['status']=='brouillon','promotion')
+            check((p,state,f['source'],f.get('variant'))==
+                  (r['property'],r['evidenceState'],r['sourceKey'],r['variantRef']), 'mapping '+f['id'])
+            check(rule and all(rule[k]==r[k] for k in ['targetKind','attributeKey']), 'route '+f['id'])
+            route = 'mapped'
             if lot < 3:
-                r = routes.pop(key)
                 old = a3.pop(f['id'])
                 check((p,state,False)==(old['property'],old['evidenceState'],old['releaseEligible']), 'A3 drift')
-                check((p,state,f['source'],f.get('variant'),False,'brouillon')==
-                      (r['property'],r['evidenceState'],r['sourceKey'],r['variantRef'],r['publishable'],r['status']), 'mapping '+f['id'])
-                check(rule and all(rule[k]==r[k] for k in ['targetKind','attributeKey']), 'route '+f['id'])
-                route = 'mapped'
             else:
+                check(r['scopeRef']==f'/facts/{pos}/scope' and r['variantRef'] is None, 'scope pointer')
+                check(type(f['revision']) is int and f['revision']>0, 'revision')
+                check(f['scope']['sku'] is None, 'scope SKU')
                 code = f['scope'].get('model_code')
                 if code:
                     check(code in codes and codes[code]['manufacturer']==f['scope']['manufacturer'],'model code')
-                route = 'property only' if rule else 'unmapped'
-                if not rule:
-                    gaps[p]+=1
                 if state=='unknown':
                     missing[p]+=1
             index[key]=(p,state,route,f['source'],f['locator'])
@@ -136,7 +140,7 @@ def audit(data, mapping, prior):
     stage(target)
     check(target==first,'replay')
     return dict(lots=summary, routes=dict(Counter(x[2] for x in index.values())),
-                missing_rules=dict(sorted(gaps.items())), unknown=dict(missing),
+                unknown=dict(missing),
                 sku_candidates=len(skus), staged_metadata=len(target), replay_additions=0,
                 released=0, review=[dict(lot=k[0],id=k[1],state=r[1],route=r[2])
                 for k,r in index.items() if r[1]!='documented' or r[2]!='mapped'])
