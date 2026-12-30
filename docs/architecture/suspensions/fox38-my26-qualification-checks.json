@@ -1,0 +1,204 @@
+{
+  "version": "0.1.0",
+  "environment": "V8 tool isolated JS, no DB/network in test evaluator",
+  "fixtureNote": "Entire context is synthetic; actualAirPressure=1 is a test sentinel only, not a setting.",
+  "baseContext": {
+    "manufacturer": "FOX",
+    "family": "38",
+    "modelYear": 2026,
+    "manufacturerRef": "SYNTHETIC-ONLY",
+    "originalConfigurationVerified": true,
+    "scopeEvidenceVerified": true,
+    "springType": "air",
+    "springConfiguration": "FLOAT",
+    "damper": "GRIP X2",
+    "damperConfigurationVerified": true,
+    "sourceWeightLb": 175,
+    "sourceWeightLbUnit": "lb",
+    "actualAirPressure": 1,
+    "reboundPressureApplicabilityVerified": true
+  },
+  "structural": {
+    "eightUniqueRows": true,
+    "allRoutesAndPointers": true,
+    "noPromotion": true,
+    "overlapSameSource": true,
+    "overlapSameValueUnit": true,
+    "oldMappingUnmodified": true
+  },
+  "tests": [
+    {
+      "id": "float-exact-synthetic",
+      "row": "float:max",
+      "patch": {},
+      "expected": "T",
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "no-SKU",
+      "row": "float:max",
+      "patch": {
+        "manufacturerRef": null
+      },
+      "expected": "U",
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "wrong-year",
+      "row": "float:max",
+      "patch": {
+        "modelYear": 2027
+      },
+      "expected": "F",
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "no-year",
+      "row": "float:max",
+      "patch": {
+        "modelYear": null
+      },
+      "expected": "U",
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "wrong-spring",
+      "row": "float:max",
+      "patch": {
+        "springConfiguration": "Rhythm"
+      },
+      "expected": "F",
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "rhythm-ebike-not-inferred",
+      "row": "rhythm:max",
+      "patch": {
+        "springConfiguration": "Rhythm E-Bike+"
+      },
+      "expected": "F",
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "rhythm-exact-synthetic",
+      "row": "rhythm:max",
+      "patch": {
+        "springConfiguration": "Rhythm"
+      },
+      "expected": "T",
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "wrong-damper",
+      "row": "GRIP X:compression",
+      "patch": {},
+      "expected": "F",
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "right-damper-synthetic",
+      "row": "GRIP X2:compression",
+      "patch": {},
+      "expected": "T",
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "missing-damper-proof",
+      "row": "GRIP X2:compression",
+      "patch": {
+        "damperConfigurationVerified": null
+      },
+      "expected": "U",
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "rebound-missing-pressure",
+      "row": "GRIP X2:rebound-example",
+      "patch": {
+        "actualAirPressure": null
+      },
+      "expected": "U",
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "rebound-pressure-not-qualified",
+      "row": "GRIP X2:rebound-example",
+      "patch": {
+        "reboundPressureApplicabilityVerified": false
+      },
+      "expected": "F",
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "rebound-interior-synthetic",
+      "row": "GRIP X2:rebound-example",
+      "patch": {},
+      "expected": "T",
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "rebound-outside",
+      "row": "GRIP X2:rebound-example",
+      "patch": {
+        "sourceWeightLb": 181
+      },
+      "expected": "F",
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "rebound-boundary",
+      "row": "GRIP X2:rebound-example",
+      "patch": {
+        "sourceWeightLb": 170
+      },
+      "expected": "U",
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "rebound-unit-unknown",
+      "row": "GRIP X2:rebound-example",
+      "patch": {
+        "sourceWeightLbUnit": "kg"
+      },
+      "expected": "U",
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "no-spring-proof",
+      "row": "sag",
+      "patch": {
+        "originalConfigurationVerified": null
+      },
+      "expected": "U",
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "type-no-coercion",
+      "row": "float:max",
+      "patch": {
+        "modelYear": "2026"
+      },
+      "expected": "F",
+      "actual": "F",
+      "pass": true
+    }
+  ],
+  "limits": "Test oracle for this sidecar only. No full AST/engine/SQL/ETL, no manufacturer validation or authorization. The sidecar has no effect on existing mapping or published data."
+}
