@@ -42,3 +42,6 @@ test.mjs:247 reste rouge, undefined au lieu de 7. Le chemin setupReference appli
 
 ## COPIL-005 • lot 3 • concordance Work actualisée
 Nouvelles entrées inputs.sh #21 3daf240 et #22 a384010, #24 7ec17ac inchangée. Le contrôle existant couvre les 54 routes complémentaires, chemins scopeRef par index, révisions sources positives, qualification des huit codes sans inférer de SKU, année documentaire distincte. 168 routes structurelles, aucune promotion. Le préflight A3 historique reste limité à 114 lignes. 19 mutations rejetées et trois entrées JSON invalides, 25 fichiers JSON lisibles. Suites L1 32/32, M0 synthétique 5/5, bêta simulée 61+12 réussies. Sortie globale 1 maintenue pour le test historique. A4 a communiqué le protocole #34/8218511454 et la revue #36/8218498124 pendant ce lot. Reprise — éprouver le dispatch navigateur et aligner la fiche sur ce protocole unique.
+
+## COPIL-005 • lot 4 • 30 décembre 2026
+[Rapport](LIV-WORK-005.md) et [registre unique de séance](tools/work-005/RECETTE.md) aligné sur A4. Huit scénarios navigateur Chromium réussis, deux versions et quatre cas par version. Profil navigateur jetable à chaque fois. Reprise avec A3/A4 sur preuves réelles, aucun scénario complet TEST-MULTI déclaré réussi. M0 toujours suspendu. Aucun job de fond.

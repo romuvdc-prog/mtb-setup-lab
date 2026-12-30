@@ -2,7 +2,7 @@
 
 [Ouvrir la bêta](https://romuvdc-prog.github.io/mtb-setup-lab/beta/mvp-1702/ouvrir.html?build=1711) · [Critères A1](https://github.com/romuvdc-prog/mtb-setup-lab/issues/36) · [Périmètre A4](https://github.com/romuvdc-prog/mtb-setup-lab/pull/34#issuecomment-8200742465)
 
-**Avant de commencer** — Attendre l’accord de séance A4. Deux pilotes P et Q présents et deux appareils. Vérifier 1711 dans À propos, synchronisation terminée, aucun changement en attente. Chacun exporte son propre JSON via Paramètres → Sauvegarde et restauration. Garder les fichiers séparés, lisibles et privés. Utiliser uniquement des carnets fictifs. Si un carnet contient des données à préserver, s’arrêter avant toute modification. Ne rien modifier physiquement sur le vélo.
+**Avant de commencer** — Suivre le [protocole A4](https://github.com/romuvdc-prog/mtb-setup-lab/pull/34#issuecomment-8218511454). Deux pilotes P et Q présents et deux appareils. Vérifier 1711 dans À propos, synchronisation terminée, aucun changement en attente. Chacun exporte son propre JSON via Paramètres → Sauvegarde et restauration. Le JSON standard ne couvre pas entièrement les thèmes et brouillons. Conserver aussi les archives locales et ne pas effacer les données du navigateur. Garder les fichiers séparés, lisibles et privés. Utiliser uniquement des carnets fictifs. Si un carnet contient des données à préserver, s’arrêter avant toute modification. Ne rien modifier physiquement sur le vélo.
 
 | Étape | Action des pilotes | Observation attendue |
 |---|---|---|
@@ -21,3 +21,17 @@
 - 01 exige des sessions réelles et des traces expurgées de refus en lecture et écriture dans les deux sens, avec témoins positifs et invariance propriétaire/révision. Deux carnets distincts ne suffisent pas. Aucun essai d’écriture croisée sur les carnets existants.
 - 06 exige un protocole indépendant de refus et révocation. Aucune troisième autorisation, révocation ou mutation dans cette fiche.
 - Les étapes 03, 05 et 07 sont partielles. Résolution de conflit, restauration complète, archives, panne et quota sur clone, puis parcours local et connecté Safari/PWA complet selon #36 restent à qualifier. Aucune étape de cette fiche ne vaut visa.
+
+## Registre A3 / Work à remettre à A4
+
+Pour chaque ligne indiquer le build, le canal Safari ou PWA, l’heure, les versions anonymisées, une observation, PASS / FAIL / NON EXÉCUTÉ et le lien de preuve expurgée. Un contrôle partiel reste ouvert.
+
+| TEST-MULTI | Attendu | Observé au 30 décembre | Statut réel complet |
+|---|---|---|---|
+| 01 | Refus croisés et témoins positifs | [Deux propriétaires distincts](https://github.com/romuvdc-prog/mtb-setup-lab/pull/34#issuecomment-8200394607) seulement | NON EXÉCUTÉ |
+| 02 | Séparation P/Q/P | Aucun aller-retour attesté | NON EXÉCUTÉ |
+| 03 | Conflit signalé, deux copies préservées | Pas de conflit attesté sur deux appareils | NON EXÉCUTÉ |
+| 04 | Reprise unique | [Mode avion PO antérieur](https://github.com/romuvdc-prog/mtb-setup-lab/pull/34#issuecomment-8198210389), reprise complète à observer | NON EXÉCUTÉ |
+| 05 | Annulation et restauration sans perte | Annulation historique, restauration à qualifier | NON EXÉCUTÉ |
+| 06 | Refus puis révocation contrôlée | [Refus historiques](https://github.com/romuvdc-prog/mtb-setup-lab/pull/34#issuecomment-8218511454) seulement | NON EXÉCUTÉ |
+| 07 | Parcours #36 intégral | Tests ciblés sur fixtures et validations partielles antérieures | NON EXÉCUTÉ |
