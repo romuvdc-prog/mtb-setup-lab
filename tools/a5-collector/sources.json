@@ -1,0 +1,501 @@
+{
+  "schema_version": "0.1.0",
+  "updated": "2026-12-29",
+  "default_network": "deny",
+  "notes": "Inventory of known official URL candidates, not a license or grant. All remote accesses disabled. No private pilot data, no raw manufacturer documents in public repository.",
+  "sources": {
+    "A5-KB-SUSP-PROOFS-002:FOX_F": {
+      "url": "https://ridefox.com/products/my27-fox-38-factory?variant=47241885581558",
+      "title": "FOX 38 Factory GRIP X2 MY2027",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-SUSP-PROOFS-002:FOX_F"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-SUSP-PROOFS-002:FOX_E": {
+      "url": "https://ridefox.com/products/my27-fox-38-factory-emtb-0183ae6f",
+      "title": "FOX 38 Factory eMTB MY2027",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-SUSP-PROOFS-002:FOX_E"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-SUSP-PROOFS-002:FOX_P": {
+      "url": "https://ridefox.com/products/my27-fox-38-pse-d795211b",
+      "title": "FOX 38 Performance Elite MY2027",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-SUSP-PROOFS-002:FOX_P"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-SUSP-PROOFS-002:FOX_O": {
+      "url": "https://tech.ridefox.com/b-1163699-0196-T",
+      "title": "FOX product registration 2026_25 Performance E-Optimized",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-SUSP-PROOFS-002:FOX_O"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-SUSP-PROOFS-002:FOX_M": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3103/fork--2026-38mm",
+      "title": "FORK 2026 38mm",
+      "version": "MY2026",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-SUSP-PROOFS-002:FOX_M",
+        "A5-KB-FOX-003:m38-26",
+        "A5-MVP-FOX38-005:manual"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m38-24": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/2930/fork--2024-36mm-or-38mm",
+      "title": "FORK 2024 36mm/38mm",
+      "version": "MY2024",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m38-24"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m38-25": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm",
+      "title": "FORK 2025 36mm/38mm",
+      "version": "MY2025",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m38-25",
+        "A5-MVP-FOX-RS-004:fox25"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m38-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3166/fork--2027-38mm",
+      "title": "FORK 2027 38mm",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m38-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m32-34-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3162/fork--2027-32mm--or-34mm-(including-32-step-cast-and-32-taper-cast)",
+      "title": "FORK 2027 32mm/34mm",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m32-34-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m34sl-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3163/fork--2027-34sl",
+      "title": "FORK 2027 34SL",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m34sl-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m36-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3164/fork--2027-36mm",
+      "title": "FORK 2027 36mm",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m36-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m36sl-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3165/fork--2027-36sl",
+      "title": "FORK 2027 36SL",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m36sl-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:m40-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3167/fork--2027-40mm",
+      "title": "FORK 2027 40mm",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:m40-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:mpodium-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3169/fork--2027-podium-",
+      "title": "FORK 2027 Podium",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:mpodium-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:mfloat-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3172/shock--2027-float",
+      "title": "SHOCK 2027 FLOAT",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:mfloat-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:mfloat-sl-x-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3173/shock--2027-float-sl-and-float-x",
+      "title": "SHOCK 2027 FLOAT SL and FLOAT X",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:mfloat-sl-x-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:mx2-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3183/shock--2027-float-x2",
+      "title": "SHOCK 2027 FLOAT X2",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:mx2-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:mdhx-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3170/shock--2027-dhx-",
+      "title": "SHOCK 2027 DHX",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:mdhx-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:mdhx2-27": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3171/shock--2027-dhx2",
+      "title": "SHOCK 2027 DHX2",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:mdhx2-27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:p36": {
+      "url": "https://ridefox.com/products/my27-fox-36-factory-gripx2",
+      "title": "36 Factory GRIP X2",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:p36"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:p36slx2": {
+      "url": "https://ridefox.com/products/my27-fox-36-sl-factory-gripx2-d6e1dcf0",
+      "title": "36 SL Factory GRIP X2",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:p36slx2"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:p36slx": {
+      "url": "https://ridefox.com/products/my27-fox-36-sl-factory-gripx",
+      "title": "36 SL Factory GRIP X",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:p36slx"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:p34sl": {
+      "url": "https://ridefox.com/products/my27-fox-34-sl-factory-gripx-b372447c",
+      "title": "34 SL Factory GRIP X",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:p34sl"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-KB-FOX-003:p40": {
+      "url": "https://ridefox.com/products/my27-fox-40-factory",
+      "title": "40 Factory GRIP X2",
+      "version": "MY2027",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-KB-FOX-003:p40"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:rs25": {
+      "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2025-front-suspension-specifications.pdf",
+      "title": "2025 Front Suspension Specifications",
+      "version": "GEN.00000000007433 Rev B",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:rs25"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:rs27": {
+      "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2027-front-suspension-specifications.pdf",
+      "title": "2027 Front Suspension Specifications",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:rs27"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:rsmanual": {
+      "url": "https://docs.sram.com/en-US/publications/5ODr3E6BhL1uWDnWhq4ATB",
+      "title": "RockShox Suspension User Manual",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:rsmanual"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:zebA3": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-zeb-ult-a3",
+      "title": "ZEB Ultimate FS-ZEB-ULT-A3",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:zebA3"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:zebB1": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-zeb-ult-b1",
+      "title": "ZEB Ultimate FS-ZEB-ULT-B1",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:zebB1"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:lyrkD2": {
+      "url": "https://www.sram.com/en/service/models/fs-lyrk-ult-d2",
+      "title": "Lyrik Ultimate FS-LYRK-ULT-D2",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:lyrkD2"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:lyrkE1": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-lyrk-ult-e1",
+      "title": "Lyrik Ultimate FS-LYRK-ULT-E1",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:lyrkE1"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:sdlxC2": {
+      "url": "https://www.sram.com/en/service/models/rs-sdlx-ult-c2",
+      "title": "Super Deluxe Ultimate RS-SDLX-ULT-C2",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:sdlxC2"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:sdlcB1": {
+      "url": "https://www.sram.com/en/rockshox/models/rs-sdlc-ult-b1",
+      "title": "Super Deluxe Coil Ultimate RS-SDLC-ULT-B1",
+      "version": null,
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://www.sram.com/en/company/legal/website-terms-of-use",
+      "policy_note": "SRAM terms constrain use and reproduction; automated collection authorization not established.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:sdlcB1"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:foxX25": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/2983/shock--2025-float-sl-and-float-x",
+      "title": "SHOCK 2025 FLOAT SL and FLOAT X",
+      "version": "MY2025 (titre)",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:foxX25"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    },
+    "A5-MVP-FOX-RS-004:foxX26": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3098/shock--2026-float-sl-and-float-x",
+      "title": "SHOCK 2026 FLOAT SL and FLOAT X",
+      "version": "MY2026 (titre)",
+      "network": "blocked",
+      "authorization_reference": null,
+      "reviewed_on": "2026-12-29",
+      "policy_url": "https://ridefox.com/policies/terms-of-service",
+      "policy_note": "FOX terms §8 restrict automated extraction; authorization not established. Tech Center scope to confirm.",
+      "aliases": [
+        "A5-MVP-FOX-RS-004:foxX26"
+      ],
+      "local_processing": "requires documented lawful rights for each input; no raw document redistribution"
+    }
+  }
+}

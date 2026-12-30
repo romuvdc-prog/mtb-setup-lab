@@ -1,0 +1,48 @@
+name: A5 offline collector validation (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: a5-collector-offline-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline:
+    if: github.repository == 'romuvdc-prog/mtb-setup-lab' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Toolchain and offline tests
+        run: |
+          python3 --version
+          command -v pdftotext
+          python3 -m unittest discover -s tools/a5-collector -v
+      - name: Replay public candidate JSON in ephemeral local SQLite
+        shell: bash
+        run: |
+          set -euo pipefail
+          db="$RUNNER_TEMP/a5.sqlite"
+          files=(
+            data/kb-suspensions/lot1/evidence-candidates.json
+            data/kb-suspensions/lot2/fox-evidence-2024-2027.json
+            data/kb-suspensions/mvp/fox-rockshox-candidates.json
+            data/kb-suspensions/mvp/fox38-my26-confirmations.json
+          )
+          python3 tools/a5-collector/collector.py --db "$db" legacy "${files[@]}" --limit 2
+          python3 tools/a5-collector/collector.py --db "$db" legacy "${files[@]}" --limit 2
+          python3 tools/a5-collector/collector.py --db "$db" legacy "${files[@]}"
+          python3 tools/a5-collector/collector.py --db "$db" report > "$RUNNER_TEMP/report.json"
+          python3 - "$RUNNER_TEMP/report.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              r=json.load(f)
+          assert r["total"] == 196, r["total"]
+          assert r["identity_collisions"] == 0
+          assert r["eligible_publication"] == 0
+          print({k:r[k] for k in ("total","states","identity_collisions","comparable_duplicates","eligible_publication")})
+          print("Comparable value conflict groups:",len(r["comparable_value_conflicts"]))
+          PY
+      # No source downloads, secrets, uploads, artifact storage, cron or DB connections.
