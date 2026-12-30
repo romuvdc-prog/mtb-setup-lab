@@ -1,0 +1,37 @@
+{
+  "sourceHead": "3daf2402734a8ed4a7e5e65a9983b063f04bfb9d",
+  "previousMapping": "0623cd756e61b550f86a59659d56cdf39dda946a",
+  "checks": {
+    "oldFactsUnchanged": true,
+    "oldVariantsUnchanged": true,
+    "uniqueFactKeys": true,
+    "uniqueIdentityKeys": true,
+    "allDraft": true,
+    "allRouted": true,
+    "unknownBlocked": true,
+    "noNewAutoJoin": true,
+    "fourDatasets": true,
+    "allNewRulesUsed": true,
+    "bootstrapBlobMatches": true
+  },
+  "counts": {
+    "facts": 168,
+    "identities": 28,
+    "propertyRules": 49,
+    "additionalFacts": 54,
+    "additionalRules": 14,
+    "states": {
+      "documented": 141,
+      "conditional": 15,
+      "conflict": 5,
+      "unknown": 7
+    },
+    "additionalStates": {
+      "documented": 43,
+      "conditional": 4,
+      "unknown": 7
+    },
+    "eligiblePublication": 0
+  },
+  "limitations": "Static checks executed in V8 against fetched JSON and Git blob metadata; no runtime validation, importer, SQL, source certification, or restoration."
+}

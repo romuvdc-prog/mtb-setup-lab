@@ -1,0 +1,193 @@
+{
+  "schemaVersion": "1.0.0",
+  "releaseId": "fixture-only",
+  "variantId": "synthetic.two-controls",
+  "revision": 1,
+  "domain": "SHOCK",
+  "status": "validated",
+  "completeness": "complete",
+  "identity": {
+    "brandId": "synthetic",
+    "modelId": "two-controls",
+    "label": "FIXTURE SYNTHÉTIQUE — jamais publier",
+    "year": null,
+    "manufacturerRef": null,
+    "configuration": {},
+    "generation": null,
+    "tune": null,
+    "firmware": null
+  },
+  "technologies": [
+    {
+      "id": "coil",
+      "type": "spring.coil",
+      "role": "main",
+      "parentId": null,
+      "params": {},
+      "evidenceIds": [
+        "fixture-evidence"
+      ],
+      "typeVersion": 1
+    },
+    {
+      "id": "damper",
+      "type": "damping.circuit",
+      "role": "main",
+      "parentId": null,
+      "params": {},
+      "evidenceIds": [
+        "fixture-evidence"
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "commands": [
+    {
+      "id": "rebound",
+      "type": "rebound.simple",
+      "technologyId": "damper",
+      "label": "Rebond fictif",
+      "description": "Valeurs artificielles pour tester le widget uniquement.",
+      "access": "pilot",
+      "valueType": "integer",
+      "widget": "clickStepper",
+      "unit": "click",
+      "range": {
+        "kind": "bounded",
+        "min": 0,
+        "max": 4,
+        "step": 1
+      },
+      "countingOrigin": "closed",
+      "positiveDirection": "opens",
+      "advertisedClicks": null,
+      "positionsCount": 5,
+      "options": [],
+      "availability": null,
+      "dependsOn": [],
+      "order": 10,
+      "editable": true,
+      "evidenceIds": [
+        "fixture-evidence"
+      ],
+      "typeVersion": 1,
+      "unitVersion": 1
+    },
+    {
+      "id": "lever",
+      "type": "lever",
+      "technologyId": "damper",
+      "label": "Levier fictif",
+      "description": "Positions artificielles pour tester la liste.",
+      "access": "pilot",
+      "valueType": "enum",
+      "widget": "positionSelect",
+      "unit": null,
+      "range": {
+        "kind": "notApplicable",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      "countingOrigin": null,
+      "positiveDirection": null,
+      "advertisedClicks": null,
+      "positionsCount": 2,
+      "options": [
+        {
+          "id": "open",
+          "label": "Position A"
+        },
+        {
+          "id": "firm",
+          "label": "Position B"
+        }
+      ],
+      "availability": null,
+      "dependsOn": [],
+      "order": 20,
+      "editable": true,
+      "evidenceIds": [
+        "fixture-evidence"
+      ],
+      "typeVersion": 1,
+      "unitVersion": null
+    }
+  ],
+  "facts": [],
+  "guides": [],
+  "measurementDefinitions": [],
+  "evidence": [
+    {
+      "id": "fixture-evidence",
+      "sourceId": "synthetic-fixture",
+      "url": "https://example.invalid/synthetic-fixture",
+      "title": "FAUSSE PREUVE — test seulement",
+      "documentVersion": null,
+      "locator": "fixture",
+      "checkedAt": "2026-12-29",
+      "applicability": "Données inventées pour tests logiciels, non applicables à un équipement.",
+      "fieldPaths": [
+        "/technologies/0/id",
+        "/technologies/0/type",
+        "/technologies/0/role",
+        "/technologies/0/parentId",
+        "/technologies/0/params",
+        "/technologies/0/typeVersion",
+        "/technologies/1/id",
+        "/technologies/1/type",
+        "/technologies/1/role",
+        "/technologies/1/parentId",
+        "/technologies/1/params",
+        "/technologies/1/typeVersion",
+        "/commands/0/id",
+        "/commands/0/type",
+        "/commands/0/technologyId",
+        "/commands/0/label",
+        "/commands/0/description",
+        "/commands/0/access",
+        "/commands/0/valueType",
+        "/commands/0/widget",
+        "/commands/0/unit",
+        "/commands/0/range",
+        "/commands/0/countingOrigin",
+        "/commands/0/positiveDirection",
+        "/commands/0/advertisedClicks",
+        "/commands/0/positionsCount",
+        "/commands/0/options",
+        "/commands/0/availability",
+        "/commands/0/dependsOn",
+        "/commands/0/order",
+        "/commands/0/editable",
+        "/commands/0/typeVersion",
+        "/commands/0/unitVersion",
+        "/commands/1/id",
+        "/commands/1/type",
+        "/commands/1/technologyId",
+        "/commands/1/label",
+        "/commands/1/description",
+        "/commands/1/access",
+        "/commands/1/valueType",
+        "/commands/1/widget",
+        "/commands/1/unit",
+        "/commands/1/range",
+        "/commands/1/countingOrigin",
+        "/commands/1/positiveDirection",
+        "/commands/1/advertisedClicks",
+        "/commands/1/positionsCount",
+        "/commands/1/options",
+        "/commands/1/availability",
+        "/commands/1/dependsOn",
+        "/commands/1/order",
+        "/commands/1/editable",
+        "/commands/1/typeVersion",
+        "/commands/1/unitVersion"
+      ],
+      "sourceKind": "fixture",
+      "sourceRevision": 1
+    }
+  ],
+  "physicsBindings": [],
+  "registryBundleId": "fixture-registry",
+  "registryDigest": "0000000000000000000000000000000000000000000000000000000000000000"
+}

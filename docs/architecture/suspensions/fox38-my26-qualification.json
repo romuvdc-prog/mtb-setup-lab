@@ -1,0 +1,656 @@
+{
+  "version": "0.1.0",
+  "status": "candidate",
+  "mappingCommit": "a38401089ce48dbcdf06e1c8d39ea6e94c22a4e5",
+  "source": {
+    "commit": "3daf2402734a8ed4a7e5e65a9983b063f04bfb9d",
+    "path": "data/kb-suspensions/mvp/fox38-my26-confirmations.json",
+    "blob": "b7433c4e214c3f14f3208e8add90317b313e2b35"
+  },
+  "review": {
+    "role": "A4",
+    "url": "https://github.com/romuvdc-prog/mtb-setup-lab/pull/21#issuecomment-8218486095",
+    "scope": "document concordance only",
+    "count": 8
+  },
+  "semantics": {
+    "known": "present typed non-null, not unknown",
+    "eq": "strict typed equality",
+    "in": "strict exact membership",
+    "range": "native unit, finite numeric; endpoints unresolved yield U; do not round or interpolate",
+    "all": "Kleene T/F/U; F dominates, unknown blocks",
+    "note": "True predicates are never authorization. Proofs, approved identity, verified command bounds/convention and pipeline approvals separately required."
+  },
+  "rows": [
+    {
+      "id": "fox38-26:rhythm:max",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/0",
+        "scopePath": "/facts/0/scope"
+      },
+      "target": "spring.air.pressure.maximum",
+      "kind": "safetyMaximum",
+      "requiredProof": [
+        "exact SKU",
+        "Rhythm spring applicability",
+        "pressure convention"
+      ],
+      "measurementContext": {
+        "temperatureF": [
+          70,
+          75
+        ],
+        "meaning": "documented context, never authorization to exceed ceiling"
+      },
+      "notEquivalent": [
+        "Rhythm E-Bike+",
+        "FLOAT",
+        "FLOAT E-Bike+"
+      ],
+      "overlap": [],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "springType",
+            "op": "eq",
+            "value": "air"
+          },
+          {
+            "field": "springConfiguration",
+            "op": "eq",
+            "value": "Rhythm"
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    },
+    {
+      "id": "fox38-26:float:max",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/1",
+        "scopePath": "/facts/1/scope"
+      },
+      "target": "spring.air.pressure.maximum",
+      "kind": "safetyMaximum",
+      "requiredProof": [
+        "exact SKU",
+        "matching original FLOAT or FLOAT E-Bike+ spring",
+        "pressure convention"
+      ],
+      "measurementContext": {
+        "temperatureF": [
+          70,
+          75
+        ],
+        "meaning": "documented context, never authorization to exceed ceiling"
+      },
+      "notEquivalent": [
+        "Rhythm",
+        "Rhythm E-Bike+"
+      ],
+      "overlap": [
+        {
+          "lot": 2,
+          "id": "fox:38:2026:FLOAT_E-Bike+_or_FLOAT:pressure_max",
+          "relationship": "potential-confirmation-same-document",
+          "disposition": "one canonical fact only after exact scope, convention and source revision approved; retain both evidence records; do not count as independent source"
+        }
+      ],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "springType",
+            "op": "eq",
+            "value": "air"
+          },
+          {
+            "field": "springConfiguration",
+            "op": "in",
+            "values": [
+              "FLOAT",
+              "FLOAT E-Bike+"
+            ]
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    },
+    {
+      "id": "fox38-26:sag",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/2",
+        "scopePath": "/facts/2/scope"
+      },
+      "target": "measure.sag.target",
+      "kind": "measurementGuide",
+      "requiredProof": [
+        "exact SKU",
+        "applicable original air spring",
+        "fork travel measurement basis"
+      ],
+      "measurementContext": {
+        "riderEquipped": true,
+        "compressionOpen": true,
+        "basis": "fork total travel"
+      },
+      "overlap": [],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "springType",
+            "op": "eq",
+            "value": "air"
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    },
+    {
+      "id": "fox38-26:GRIP X:compression",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/3",
+        "scopePath": "/facts/3/scope"
+      },
+      "target": "compression.start",
+      "kind": "commandGuide",
+      "requiredProof": [
+        "exact SKU",
+        "actual damper",
+        "LSC/HSC command access and bounds",
+        "native click convention"
+      ],
+      "channels": [
+        "lsc",
+        "hsc"
+      ],
+      "overlap": [],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "damper",
+            "op": "eq",
+            "value": "GRIP X"
+          },
+          {
+            "field": "damperConfigurationVerified",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    },
+    {
+      "id": "fox38-26:GRIP X2:compression",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/4",
+        "scopePath": "/facts/4/scope"
+      },
+      "target": "compression.start",
+      "kind": "commandGuide",
+      "requiredProof": [
+        "exact SKU",
+        "actual damper",
+        "LSC/HSC command access and bounds",
+        "native click convention"
+      ],
+      "channels": [
+        "lsc",
+        "hsc"
+      ],
+      "overlap": [],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "damper",
+            "op": "eq",
+            "value": "GRIP X2"
+          },
+          {
+            "field": "damperConfigurationVerified",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    },
+    {
+      "id": "fox38-26:GRIP:rebound-example",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/5",
+        "scopePath": "/facts/5/scope"
+      },
+      "target": "rebound.manufacturerStart",
+      "kind": "commandGuide",
+      "requiredProof": [
+        "exact SKU",
+        "actual damper",
+        "actual air pressure applicability",
+        "printed weight band and weight basis",
+        "channel bounds and native convention"
+      ],
+      "channels": [
+        "rebound"
+      ],
+      "overlap": [],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "damper",
+            "op": "eq",
+            "value": "GRIP"
+          },
+          {
+            "field": "damperConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "sourceWeightLb",
+            "op": "range",
+            "min": 170,
+            "max": 180,
+            "unit": "lb",
+            "boundaries": "unresolved"
+          },
+          {
+            "field": "actualAirPressure",
+            "op": "known"
+          },
+          {
+            "field": "reboundPressureApplicabilityVerified",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    },
+    {
+      "id": "fox38-26:GRIP X:rebound-example",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/6",
+        "scopePath": "/facts/6/scope"
+      },
+      "target": "rebound.manufacturerStart",
+      "kind": "commandGuide",
+      "requiredProof": [
+        "exact SKU",
+        "actual damper",
+        "actual air pressure applicability",
+        "printed weight band and weight basis",
+        "channel bounds and native convention"
+      ],
+      "channels": [
+        "rebound"
+      ],
+      "overlap": [],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "damper",
+            "op": "eq",
+            "value": "GRIP X"
+          },
+          {
+            "field": "damperConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "sourceWeightLb",
+            "op": "range",
+            "min": 170,
+            "max": 180,
+            "unit": "lb",
+            "boundaries": "unresolved"
+          },
+          {
+            "field": "actualAirPressure",
+            "op": "known"
+          },
+          {
+            "field": "reboundPressureApplicabilityVerified",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    },
+    {
+      "id": "fox38-26:GRIP X2:rebound-example",
+      "sourcePointer": {
+        "lot": 4,
+        "path": "/facts/7",
+        "scopePath": "/facts/7/scope"
+      },
+      "target": "rebound.manufacturerStart",
+      "kind": "commandGuide",
+      "requiredProof": [
+        "exact SKU",
+        "actual damper",
+        "actual air pressure applicability",
+        "printed weight band and weight basis",
+        "channel bounds and native convention"
+      ],
+      "channels": [
+        "lsr",
+        "hsr"
+      ],
+      "overlap": [],
+      "applicability": {
+        "all": [
+          {
+            "field": "manufacturer",
+            "op": "eq",
+            "value": "FOX"
+          },
+          {
+            "field": "family",
+            "op": "eq",
+            "value": "38"
+          },
+          {
+            "field": "modelYear",
+            "op": "eq",
+            "value": 2026
+          },
+          {
+            "field": "manufacturerRef",
+            "op": "known"
+          },
+          {
+            "field": "originalConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "scopeEvidenceVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "damper",
+            "op": "eq",
+            "value": "GRIP X2"
+          },
+          {
+            "field": "damperConfigurationVerified",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "sourceWeightLb",
+            "op": "range",
+            "min": 170,
+            "max": 180,
+            "unit": "lb",
+            "boundaries": "unresolved"
+          },
+          {
+            "field": "actualAirPressure",
+            "op": "known"
+          },
+          {
+            "field": "reboundPressureApplicabilityVerified",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "evidenceState": "documented",
+      "reviewStatus": "group-concordance-confirmed-A4",
+      "variantRef": null,
+      "releaseEligible": false,
+      "executionEligible": false,
+      "notes": "Staging-only predicate proposal, not public AST or manufacturer approval."
+    }
+  ]
+}
