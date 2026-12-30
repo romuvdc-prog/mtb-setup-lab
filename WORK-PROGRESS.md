@@ -31,3 +31,6 @@ Reprise — transmettre les résultats à #23, #24 et A4. Ne pas exécuter M1/M2
 
 ## Lot 5 — livraison
 Contrôle des 12 fichiers des cinq premiers commits par relecture GitHub, identiques aux copies locales. replay.sh rejoué, contrôles PG positifs et qa.json identique octet pour octet, sortie 1 pour le stable. Commandes, limites et point de reprise dans [LIV-WORK-NUIT-001](LIV-WORK-NUIT-001.md). Aucun processus différé. Attendre les preuves M0 et le visa A4.
+
+## 30 décembre • COPIL-005 • lot 1
+[Mandat](https://github.com/romuvdc-prog/mtb-setup-lab/issues/23#issuecomment-8218208399). Reprise du même kit 17.12 sans téléchargement. Disponibilité confirmée avec cold.sh et smoke.sh, deux restaurations à froid, dump logique et contrôles synthétiques positifs. SHA-256 du candidat #2 inchangé. M0 réel suspendu selon M0-PROVENANCE-002 de #22, aucun visa A4 ni archive complète constatés. Aucun accès aux bases distantes. [Séance commune](tools/work-005/RECETTE.md) à relire par A4, non exécutée. Prochaine tâche indépendante — fixtures ciblées A1-R02 et Float X.
