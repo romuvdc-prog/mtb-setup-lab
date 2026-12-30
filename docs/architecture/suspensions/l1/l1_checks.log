@@ -1,0 +1,33 @@
+positive structural + targeted semantic: PASS
+NEG-01 semantic: PASS
+NEG-02 semantic: PASS
+NEG-03 semantic: PASS
+NEG-04 schema: PASS
+NEG-05 schema: PASS
+NEG-06 semantic: PASS
+NEG-07 semantic: PASS
+NEG-08 semantic: PASS
+NEG-09 schema: PASS
+NEG-10 schema: PASS
+NEG-11 schema: PASS
+NEG-12 schema: PASS
+NEG-13 semantic: PASS
+NEG-14 publication: PASS
+envelope structural + identity subset: PASS
+release mismatch: PASS
+duplicate variant: PASS
+registry mismatch: PASS
+3VL True/True: PASS
+3VL True/None: PASS
+3VL True/False: PASS
+3VL None/True: PASS
+3VL None/None: PASS
+3VL None/False: PASS
+3VL False/True: PASS
+3VL False/None: PASS
+3VL False/False: PASS
+3VL not True: PASS
+3VL not False: PASS
+3VL not None: PASS
+cycle 3 nodes: PASS
+JSON Schema 2020-12 / jsonschema 4.26.0 ; 32/32 PASS

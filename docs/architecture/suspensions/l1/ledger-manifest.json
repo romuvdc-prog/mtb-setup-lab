@@ -1,0 +1,44 @@
+[
+  {
+    "version": "20261228132257",
+    "name": "fox",
+    "statement_count": 1,
+    "md5": "091698e96a2f4181c7816535df5871e4",
+    "sha256": "88422e72dd9a2053d04eb5c1c7b9b52b27d482fa17a304260a5511dbc6f04ddd"
+  },
+  {
+    "version": "20261228132302",
+    "name": "editions",
+    "statement_count": 1,
+    "md5": "711df35056c58f74508e94f4055fbb72",
+    "sha256": "72b8dfceb8ae673d5138df2fc2945ef6fdf0bdcc49d88bf4ae741f168fa22f06"
+  },
+  {
+    "version": "20261228132306",
+    "name": "publication_fox",
+    "statement_count": 1,
+    "md5": "d3190d67e3e7c996422721ae2314f035",
+    "sha256": "5813362a9da1406a025610d5ace97a14fbb6498ad75a37bc141d5f32bd5980fa"
+  },
+  {
+    "version": "20261228194606",
+    "name": "gravity_catalog_beta",
+    "statement_count": 1,
+    "md5": "ca4d4929aa845b1ed0a4e7b0eaa92e53",
+    "sha256": "277703c2753ebafaa95c01f48fd9e7159ab17e809f042e0905c5de0d57ffad8f"
+  },
+  {
+    "version": "20261229091453",
+    "name": "suspension_capabilities_catalog",
+    "statement_count": 1,
+    "md5": "1d314d8b6c583885252bbb04b118df76",
+    "sha256": "76cfd58eb534fbd0e3340bfa84036743aa6cb682437726227453af71a74fa458"
+  },
+  {
+    "version": "20261229091734",
+    "name": "seed_suspension_catalog_initial",
+    "statement_count": 1,
+    "md5": "faefedc70438710078aa0c076cd88de4",
+    "sha256": "feb9dd3453326785de411383c96361c3e36e932e39c4850ec6bcdbb4060578d2"
+  }
+]
