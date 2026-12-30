@@ -1,0 +1,23 @@
+{
+  "passed": 18,
+  "results": [
+    "gravity sans-source",
+    "gravity pression-sans-preuve",
+    "gravity deux-sources",
+    "gravity conserver-saisie",
+    "gravity modele-incompatible",
+    "gravity limite",
+    "gravity float-x-165",
+    "gravity pression-frontiere",
+    "gravity reference-incompatible",
+    "beta/mvp-1702 sans-source",
+    "beta/mvp-1702 pression-sans-preuve",
+    "beta/mvp-1702 deux-sources",
+    "beta/mvp-1702 conserver-saisie",
+    "beta/mvp-1702 modele-incompatible",
+    "beta/mvp-1702 limite",
+    "beta/mvp-1702 float-x-165",
+    "beta/mvp-1702 pression-frontiere",
+    "beta/mvp-1702 reference-incompatible"
+  ]
+}

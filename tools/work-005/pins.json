@@ -1,0 +1,8 @@
+{
+  "gravity/app.js": "220f293670b4b5a8a3284bb6922f5bc8d2aa74d8864947864145fb8dbb83b81b",
+  "gravity/store.js": "2c2fb4f997c535f563ca1d67d31c0937f81af2c254ba8945d7fde3ec931a3b47",
+  "gravity/engine.js": "cfab967b22d289646d30a66edd8b81a29225c28df5ac10288a5a078ca1eba9f8",
+  "beta/mvp-1702/app.js": "aefd511261b222854ea7ab49b12a14b9a4583a0acfe009ff2ced7010b3727b50",
+  "beta/mvp-1702/store.js": "cee3326934b92986a804d9b25e906464e62fbd9fa27dcefc1ab48b2edafd1205",
+  "beta/mvp-1702/engine.js": "d2a47ad9ce37722b80d4f949b7342bf0a3cd13b264fdc5c13c8d9f20f7344697"
+}
