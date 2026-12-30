@@ -1,0 +1,216 @@
+{
+  "dataset": "A5-MVP-FOX38-005",
+  "version": "0.1.0",
+  "status": "brouillon",
+  "sources": {
+    "manual": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3103/fork--2026-38mm",
+      "title": "FORK- 2026 38mm",
+      "version": "MY2026 (titre)",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    }
+  },
+  "variants": [],
+  "facts": [
+    {
+      "id": "fox38-26:rhythm:max",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "configuration": "Rhythm",
+        "spring": "air"
+      },
+      "property": "pressure_max",
+      "value": 120,
+      "unit": "psi",
+      "source": "manual",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "38 Rhythm only; ambient 70–75°F per manual; original spring; exact SKU unresolved",
+      "nature": "constructeur",
+      "convention": "gauge ceiling",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox38-26:float:max",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "configuration": "FLOAT/E-Bike+",
+        "spring": "air"
+      },
+      "property": "pressure_max",
+      "value": 140,
+      "unit": "psi",
+      "source": "manual",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "38 FLOAT/E-Bike+ only; ambient 70–75°F per manual; original spring; exact SKU unresolved",
+      "nature": "constructeur",
+      "convention": "gauge ceiling",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox38-26:sag",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "spring": "air"
+      },
+      "property": "sag_target",
+      "value": [
+        15,
+        20
+      ],
+      "unit": "%",
+      "source": "manual",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "Rider equipped; compression open; total fork travel",
+      "nature": "conseil",
+      "convention": "target interval, not a command",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox38-26:GRIP X:compression",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "damper": "GRIP X"
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": 10,
+        "hsc": 10
+      },
+      "unit": "click",
+      "source": "manual",
+      "locator": "Adjusting GRIP X Compression Damping",
+      "conditions": "Applicable original damper identified; exact bounds not established",
+      "nature": "conseil",
+      "convention": "Clicks open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox38-26:GRIP X2:compression",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "damper": "GRIP X2"
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": 10,
+        "hsc": 5
+      },
+      "unit": "click",
+      "source": "manual",
+      "locator": "Adjusting GRIP X2 Compression Damping",
+      "conditions": "Applicable original damper identified; exact bounds not established",
+      "nature": "conseil",
+      "convention": "Clicks open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox38-26:GRIP:rebound-example",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "damper": "GRIP"
+      },
+      "property": "rebound_start",
+      "value": {
+        "rebound": 8
+      },
+      "unit": "click",
+      "source": "manual",
+      "locator": "Adjusting Rebound, weight band 170–180 lb / 77–82 kg",
+      "conditions": "One printed band only; rebound depends on actual air pressure; no extrapolation; no numeric endpoints derived",
+      "nature": "conseil",
+      "convention": "Clicks open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox38-26:GRIP X:rebound-example",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "damper": "GRIP X"
+      },
+      "property": "rebound_start",
+      "value": {
+        "rebound": 8
+      },
+      "unit": "click",
+      "source": "manual",
+      "locator": "Adjusting Rebound, weight band 170–180 lb / 77–82 kg",
+      "conditions": "One printed band only; rebound depends on actual air pressure; no extrapolation; no numeric endpoints derived",
+      "nature": "conseil",
+      "convention": "Clicks open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox38-26:GRIP X2:rebound-example",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "sku": null,
+        "damper": "GRIP X2"
+      },
+      "property": "rebound_start",
+      "value": {
+        "lsr": 7,
+        "hsr": 5
+      },
+      "unit": "click",
+      "source": "manual",
+      "locator": "Adjusting Rebound, weight band 170–180 lb / 77–82 kg",
+      "conditions": "One printed band only; rebound depends on actual air pressure; no extrapolation; no numeric endpoints derived",
+      "nature": "conseil",
+      "convention": "Clicks open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    }
+  ],
+  "limits": [
+    "Revalidation manual FOX 2026, no SKU join or pilot fit asserted.",
+    "Reference facts, not publication; some confirm previous lots.",
+    "No PDF/HTML copied or automatic crawling."
+  ]
+}

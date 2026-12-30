@@ -1,0 +1,954 @@
+{
+  "dataset": "A5-QUAL-006",
+  "version": "0.1.0",
+  "status": "brouillon",
+  "publishable": false,
+  "review_date": "2026-12-30",
+  "scope": "Supplementary documentary evidence only; not a replacement for existing 168 mapped records or independent A4 review.",
+  "source_baseline": {
+    "commit": "3daf2402734a8ed4a7e5e65a9983b063f04bfb9d",
+    "files": [
+      {
+        "path": "data/kb-suspensions/mvp/fox38-my26-confirmations.json",
+        "blob": "b7433c4e214c3f14f3208e8add90317b313e2b35"
+      },
+      {
+        "path": "data/kb-suspensions/mvp/fox-rockshox-candidates.json",
+        "blob": "3644eca87cbba7ccb317f132988a5eb75d0f5166"
+      },
+      {
+        "path": "data/kb-suspensions/lot2/fox-evidence-2024-2027.json",
+        "blob": "93cfeafaebd74a13f386c7f38556e401aba3d9e6"
+      }
+    ],
+    "a2_mapping_commit": "a38401089ce48dbcdf06e1c8d39ea6e94c22a4e5",
+    "a2_qualification_commit": "d028054908b15fa7081778b1b770821bcab4f30b"
+  },
+  "sources": {
+    "fox": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3103/fork--2026-38mm",
+      "title": "FORK 2026 38mm",
+      "version": "MY2026 (titre; révision éditoriale inconnue)",
+      "access": "manual HTML visual/text review",
+      "consulted_on": "2026-12-30",
+      "document_sha256": null
+    },
+    "parts": {
+      "url": "https://tech.ridefox.com/bike/parts-drawings/3047/38mm-or-38mm-e-bike-part-information",
+      "title": "38mm/38mm E-Bike Part Information",
+      "version": null,
+      "access": "manual HTML review",
+      "consulted_on": "2026-12-30",
+      "document_sha256": null
+    },
+    "rs25": {
+      "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2025-front-suspension-specifications.pdf",
+      "title": "2025 Front Suspension Specifications",
+      "version": "GEN.00000000007433 Rev B",
+      "access": "PDF page visual review",
+      "consulted_on": "2026-12-30",
+      "document_sha256": null
+    },
+    "rs27": {
+      "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2027-front-suspension-specifications.pdf",
+      "title": "2027 Front Suspension Specifications",
+      "version": "GEN.0000000008824 Rev B",
+      "access": "PDF page visual review",
+      "consulted_on": "2026-12-30",
+      "document_sha256": null
+    },
+    "zebB1": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-zeb-ult-b1",
+      "title": "ZEB Ultimate FS-ZEB-ULT-B1",
+      "version": null,
+      "access": "official product page indexed extract",
+      "consulted_on": "2026-12-30",
+      "document_sha256": null
+    },
+    "lyrkE1": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-lyrk-ult-e1",
+      "title": "Lyrik Ultimate FS-LYRK-ULT-E1",
+      "version": null,
+      "access": "official product page indexed extract",
+      "consulted_on": "2026-12-30",
+      "document_sha256": null
+    }
+  },
+  "rows": [
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:rhythm:max",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Setting Fork Air Pressure",
+      "observed_value": 120,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "spring_configuration": [
+          "Rhythm"
+        ],
+        "temperature_F": [
+          70,
+          75
+        ],
+        "unknown": [
+          "pressure_min",
+          "rhythm_e_bike_plus_max"
+        ]
+      },
+      "notes": "Explicit scope Rhythm only. Rhythm E-Bike+ has separate guide column; ceiling not separately established.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:float:max",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Setting Fork Air Pressure",
+      "observed_value": 140,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "spring_configuration": [
+          "FLOAT",
+          "FLOAT E-Bike+"
+        ],
+        "temperature_F": [
+          70,
+          75
+        ],
+        "unknown": [
+          "pressure_min"
+        ]
+      },
+      "notes": "Explicit FLOAT/E-Bike+ family ceiling; no transfer to Rhythm or MY2027.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:sag",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Setting Fork Air Pressure; Sag procedure",
+      "observed_value": [
+        15,
+        20
+      ],
+      "unit": "%",
+      "property": "sag_target",
+      "kind": "measurement_guide",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "rider_equipped": true,
+        "compression_open": true,
+        "settle_seconds_at_least": 10,
+        "basis": "total fork travel"
+      },
+      "notes": "Equipment worn, compression open, normal riding position, suspension settled; fork travel basis.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:GRIP X:compression",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Adjusting Grip X Compression Damping",
+      "observed_value": {
+        "lsc": 10,
+        "hsc": 10
+      },
+      "unit": "click",
+      "property": "compression_start",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "damper": "GRIP X",
+        "remote_compatibility": "unresolved",
+        "origin": "fully closed",
+        "direction": "counterclockwise opening",
+        "unknown": [
+          "minimum",
+          "maximum",
+          "advertised_clicks",
+          "positions_count"
+        ]
+      },
+      "notes": "Only verified accessible LSC/HSC on actual damper. Remote configuration requires separate evidence.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:GRIP X2:compression",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Adjusting Grip X2 Compression Damping",
+      "observed_value": {
+        "lsc": 10,
+        "hsc": 5
+      },
+      "unit": "click",
+      "property": "compression_start",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "damper": "GRIP X2",
+        "origin": "fully closed",
+        "direction": "counterclockwise opening",
+        "unknown": [
+          "minimum",
+          "maximum",
+          "advertised_clicks",
+          "positions_count"
+        ]
+      },
+      "notes": "Only actual four-way damper configuration; not endpoint evidence.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:GRIP:rebound-example",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Adjusting Rebound; printed 170–180 lb row",
+      "observed_value": {
+        "rebound": 8
+      },
+      "unit": "click",
+      "property": "rebound_start",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "damper": "GRIP",
+        "weight_lb_as_printed": [
+          170,
+          180
+        ],
+        "weight_kg_as_printed": [
+          77,
+          82
+        ],
+        "weight_basis": null,
+        "boundary_policy": "unresolved",
+        "actual_pressure_required": true,
+        "origin": "fully closed",
+        "direction": "counterclockwise opening",
+        "unknown": [
+          "minimum",
+          "maximum",
+          "advertised_clicks",
+          "positions_count"
+        ]
+      },
+      "notes": "Table labels rider weight; SAG procedure requires riding kit, but exact weight basis of table not explicitly defined. Rebound also depends on actual air pressure. No interpolation or automatic band assignment.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:GRIP X:rebound-example",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Adjusting Rebound; printed 170–180 lb row",
+      "observed_value": {
+        "rebound": 8
+      },
+      "unit": "click",
+      "property": "rebound_start",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "damper": "GRIP X",
+        "weight_lb_as_printed": [
+          170,
+          180
+        ],
+        "weight_kg_as_printed": [
+          77,
+          82
+        ],
+        "weight_basis": null,
+        "boundary_policy": "unresolved",
+        "actual_pressure_required": true,
+        "origin": "fully closed",
+        "direction": "counterclockwise opening",
+        "unknown": [
+          "minimum",
+          "maximum",
+          "advertised_clicks",
+          "positions_count"
+        ]
+      },
+      "notes": "Table labels rider weight; SAG procedure requires riding kit, but exact weight basis of table not explicitly defined. Rebound also depends on actual air pressure. No interpolation or automatic band assignment.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX38-005",
+      "record_id": "fox38-26:GRIP X2:rebound-example",
+      "revision": 1,
+      "source": "fox",
+      "locator": "Adjusting Rebound; printed 170–180 lb row",
+      "observed_value": {
+        "lsr": 7,
+        "hsr": 5
+      },
+      "unit": "click",
+      "property": "rebound_start",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2026,
+        "original_configuration_required": true,
+        "damper": "GRIP X2",
+        "weight_lb_as_printed": [
+          170,
+          180
+        ],
+        "weight_kg_as_printed": [
+          77,
+          82
+        ],
+        "weight_basis": null,
+        "boundary_policy": "unresolved",
+        "actual_pressure_required": true,
+        "origin": "fully closed",
+        "direction": "counterclockwise opening",
+        "unknown": [
+          "minimum",
+          "maximum",
+          "advertised_clicks",
+          "positions_count"
+        ]
+      },
+      "notes": "Table labels rider weight; SAG procedure requires riding kit, but exact weight basis of table not explicitly defined. Rebound also depends on actual air pressure. No interpolation or automatic band assignment.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-ZEB-ULT-A3:max",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.12 (printed), Air Spring Pressure, FS-ZEB-ULT-A3, MAX PSI column",
+      "observed_value": 148,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-A3",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "documented_travel_mm": [
+          150,
+          160,
+          170,
+          180,
+          190
+        ],
+        "pressure_min": null
+      },
+      "notes": "Group by model code and spring; document year alone not sufficient.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-ZEB-ULT-A3:guide:170:160-180lb",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.12 (printed), Air Spring Pressure, FS-ZEB-ULT-A3, 160–180 lb column",
+      "observed_value": [
+        54,
+        62
+      ],
+      "unit": "psi",
+      "property": "pressure_start_range",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-A3",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 170,
+        "source_travel_group_mm": [
+          170,
+          180
+        ],
+        "weight_lb_as_printed": [
+          160,
+          180
+        ],
+        "weight_kg_as_printed": [
+          72,
+          81
+        ],
+        "weight_basis": null,
+        "boundaries": "unresolved"
+      },
+      "notes": "Preserve native printed bands and exact sampled travel. No expansion, conversion or interpolation implied.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-ZEB-ULT-A3:ebike_modifier:170",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.12 (printed), Air Spring Pressure, FS-ZEB-ULT-A3, e-bike heading",
+      "observed_value": 10,
+      "unit": "psi",
+      "property": "pressure_start_ebike_delta",
+      "kind": "conditional_guide_modifier",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-A3",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 170,
+        "ebike": true,
+        "applies_to": "pressure_start_range",
+        "guide_record_id": "FS-ZEB-ULT-A3:guide:170:160-180lb"
+      },
+      "notes": "Only the starting guide is modified, never the limit. Actual e-bike configuration must be established.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-ZEB-ULT-B1:max",
+      "revision": 1,
+      "source": "rs27",
+      "locator": "p.11 (printed), Air Spring Pressure, FS-ZEB-ULT-B1, MAX PSI column",
+      "observed_value": 300,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-B1",
+        "spring_native": "Linear XL",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2027,
+        "individual_model_year": null,
+        "sku": null,
+        "documented_travel_mm": [
+          150,
+          160,
+          170,
+          180
+        ],
+        "pressure_min": null
+      },
+      "notes": "Group by model code and spring; document year alone not sufficient.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-ZEB-ULT-B1:guide:170:160-180lb",
+      "revision": 1,
+      "source": "rs27",
+      "locator": "p.11 (printed), Air Spring Pressure, FS-ZEB-ULT-B1, 160–180 lb column",
+      "observed_value": [
+        122,
+        137
+      ],
+      "unit": "psi",
+      "property": "pressure_start_range",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-B1",
+        "spring_native": "Linear XL",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2027,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 170,
+        "source_travel_group_mm": [
+          170
+        ],
+        "weight_lb_as_printed": [
+          160,
+          180
+        ],
+        "weight_kg_as_printed": [
+          72,
+          81
+        ],
+        "weight_basis": null,
+        "boundaries": "unresolved"
+      },
+      "notes": "Preserve native printed bands and exact sampled travel. No expansion, conversion or interpolation implied.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-ZEB-ULT-B1:ebike_modifier:170",
+      "revision": 1,
+      "source": "rs27",
+      "locator": "p.11 (printed), Air Spring Pressure, FS-ZEB-ULT-B1, e-bike heading",
+      "observed_value": 10,
+      "unit": "psi",
+      "property": "pressure_start_ebike_delta",
+      "kind": "conditional_guide_modifier",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-B1",
+        "spring_native": "Linear XL",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2027,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 170,
+        "ebike": true,
+        "applies_to": "pressure_start_range",
+        "guide_record_id": "FS-ZEB-ULT-B1:guide:170:160-180lb"
+      },
+      "notes": "Only the starting guide is modified, never the limit. Actual e-bike configuration must be established.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-LYRK-ULT-D2:max",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.9 (printed), Air Spring Pressure, FS-LYRK-ULT-D2, MAX PSI column",
+      "observed_value": 163,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-D2",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "documented_travel_mm": [
+          140,
+          150,
+          160
+        ],
+        "pressure_min": null
+      },
+      "notes": "Group by model code and spring; document year alone not sufficient.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-LYRK-ULT-D2:guide:160:160-180lb",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.9 (printed), Air Spring Pressure, FS-LYRK-ULT-D2, 160–180 lb column",
+      "observed_value": [
+        70,
+        80
+      ],
+      "unit": "psi",
+      "property": "pressure_start_range",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-D2",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 160,
+        "source_travel_group_mm": [
+          150,
+          160
+        ],
+        "weight_lb_as_printed": [
+          160,
+          180
+        ],
+        "weight_kg_as_printed": [
+          72,
+          81
+        ],
+        "weight_basis": null,
+        "boundaries": "unresolved"
+      },
+      "notes": "Preserve native printed bands and exact sampled travel. No expansion, conversion or interpolation implied.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-LYRK-ULT-D2:ebike_modifier:160",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.9 (printed), Air Spring Pressure, FS-LYRK-ULT-D2, e-bike heading",
+      "observed_value": 10,
+      "unit": "psi",
+      "property": "pressure_start_ebike_delta",
+      "kind": "conditional_guide_modifier",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-D2",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 160,
+        "ebike": true,
+        "applies_to": "pressure_start_range",
+        "guide_record_id": "FS-LYRK-ULT-D2:guide:160:160-180lb"
+      },
+      "notes": "Only the starting guide is modified, never the limit. Actual e-bike configuration must be established.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-LYRK-ULT-E1:max",
+      "revision": 1,
+      "source": "rs27",
+      "locator": "p.8 (printed), Air Spring Pressure, FS-LYRK-ULT-E1, MAX PSI column",
+      "observed_value": 300,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-E1",
+        "spring_native": "Linear XL",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2027,
+        "individual_model_year": null,
+        "sku": null,
+        "documented_travel_mm": [
+          140,
+          150,
+          160,
+          170
+        ],
+        "pressure_min": null
+      },
+      "notes": "Group by model code and spring; document year alone not sufficient.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-LYRK-ULT-E1:guide:160:160-180lb",
+      "revision": 1,
+      "source": "rs27",
+      "locator": "p.8 (printed), Air Spring Pressure, FS-LYRK-ULT-E1, 160–180 lb column",
+      "observed_value": [
+        130,
+        143
+      ],
+      "unit": "psi",
+      "property": "pressure_start_range",
+      "kind": "command_guide",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-E1",
+        "spring_native": "Linear XL",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2027,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 160,
+        "source_travel_group_mm": [
+          160
+        ],
+        "weight_lb_as_printed": [
+          160,
+          180
+        ],
+        "weight_kg_as_printed": [
+          72,
+          81
+        ],
+        "weight_basis": null,
+        "boundaries": "unresolved"
+      },
+      "notes": "Preserve native printed bands and exact sampled travel. No expansion, conversion or interpolation implied.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-LYRK-ULT-E1:ebike_modifier:160",
+      "revision": 1,
+      "source": "rs27",
+      "locator": "p.8 (printed), Air Spring Pressure, FS-LYRK-ULT-E1, e-bike heading",
+      "observed_value": 10,
+      "unit": "psi",
+      "property": "pressure_start_ebike_delta",
+      "kind": "conditional_guide_modifier",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-E1",
+        "spring_native": "Linear XL",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2027,
+        "individual_model_year": null,
+        "sku": null,
+        "travel_mm": 160,
+        "ebike": true,
+        "applies_to": "pressure_start_range",
+        "guide_record_id": "FS-LYRK-ULT-E1:guide:160:160-180lb"
+      },
+      "notes": "Only the starting guide is modified, never the limit. Actual e-bike configuration must be established.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-PIKE-ULT-C2:max",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.9 (printed), Air Spring Pressure, FS-PIKE-ULT-C2, MAX PSI column",
+      "observed_value": 163,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-PIKE-ULT-C2",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "documented_travel_mm": [
+          120,
+          130,
+          140
+        ],
+        "pressure_min": null
+      },
+      "notes": "Group by model code and spring; document year alone not sufficient.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    },
+    {
+      "dataset": "A5-MVP-FOX-RS-004",
+      "record_id": "FS-BXR-ULT-D1:max",
+      "revision": 1,
+      "source": "rs25",
+      "locator": "p.8 (printed), Air Spring Pressure, FS-BXR-ULT-D1, MAX PSI column",
+      "observed_value": 300,
+      "unit": "psi",
+      "property": "pressure_max",
+      "kind": "safety_limit",
+      "conditions": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-BXR-ULT-D1",
+        "spring_native": "DebonAir+",
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "boost": true,
+        "original_configuration_required": true,
+        "document_year": 2025,
+        "individual_model_year": null,
+        "sku": null,
+        "documented_travel_mm": [
+          180,
+          190,
+          200
+        ],
+        "pressure_min": null
+      },
+      "notes": "Group by model code and spring; document year alone not sufficient.",
+      "review": "A5 documentary recheck",
+      "variant_ref": null,
+      "publishable": false
+    }
+  ],
+  "observations": [
+    {
+      "id": "OBS-FOX-38-01",
+      "source": "fox",
+      "locator": "Suggested Starting Points For Setting Sag 38mm; Adjusting Fork Compression Ratio with Air Volume Spacers",
+      "finding": "Four guide configurations: FLOAT, FLOAT E-Bike+, RHYTHM and RHYTHM E-Bike+; spacer section labels last one RHYTHM E-Optimized. Do not equate labels without proof of exact part. Explicit max statement covers FLOAT/E-Bike+ and Rhythm only; additional ceiling for Rhythm E-Bike+ unknown.",
+      "action": "Preserve separate configuration identities and block unresolved ceiling."
+    },
+    {
+      "id": "OBS-FOX-38-02",
+      "source": "parts",
+      "locator": "FLOAT NA2 Air Shaft Assemblies; Cartridge Topcap Assemblies",
+      "finding": "Separate 170 mm Rhythm and Rhythm E-Opt service kits 820-02-630-KIT and 820-02-634-KIT; GRIP X and GRIP X Remote separate cartridge service kits 820-18-522-KIT and 820-18-528-KIT. These are service-part references, not complete fork SKU.",
+      "action": "Require exact installed spring/damper evidence; no assignment of service kit to pilot."
+    },
+    {
+      "id": "OBS-RS-27-01",
+      "source": "rs27",
+      "locator": "p.8 and p.11 (printed), Air Spring Pressure",
+      "finding": "2027 table also contains DebonAir+ Base FS-LYRK-BSE-D2 and FS-ZEB-BSE-A3 with 163 and 148 psi ceilings respectively. Different springs coexist in same document year.",
+      "action": "Negative applicability guard. Do not create new SKU candidates in this lot."
+    },
+    {
+      "id": "OBS-RS-27-02",
+      "source": "zebB1",
+      "additional_source": "lyrkE1",
+      "locator": "Features",
+      "finding": "Both new LinearXL Ultimate products advertise Adjustable Bottom Out (ABO). Presence at product code level; not equivalent to shock hydraulic HBO or a numeric command range.",
+      "action": "A2 review technology mapping and exact adjustment access/units/bounds; not a new mapped fact in this lot."
+    },
+    {
+      "id": "OBS-RS-MANUAL-01",
+      "source": null,
+      "locator": "SRAM Suspension user manual",
+      "finding": "Full manual inaccessible in current consultation; no verification of click endpoints or exact SAG target claimed.",
+      "action": "Keep unknowns and conditional center-based recommendations unchanged."
+    }
+  ],
+  "confirmation_links": [
+    {
+      "record_id": "fox38-26:float:max",
+      "other_record_id": "fox:38:2026:FLOAT_E-Bike+_or_FLOAT:pressure_max",
+      "relationship": "same URL and value, probable repeat confirmation; not independent evidence",
+      "canonical_fact_created": false
+    }
+  ],
+  "checks": {
+    "method": "JS comparison of visually/textually transcribed facts to pinned candidate rows, model spring/travel verification, guide ceiling consistency, duplicate URL/value check",
+    "source_rows": 22,
+    "model_scopes": 6,
+    "guide_ceiling_checks": 4,
+    "errors": [],
+    "publication_eligible": 0
+  }
+}

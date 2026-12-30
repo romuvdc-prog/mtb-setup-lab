@@ -1,0 +1,1459 @@
+{
+  "dataset": "A5-MVP-FOX-RS-004",
+  "version": "0.1.0",
+  "coordination": "COPIL-003",
+  "status": "brouillon",
+  "sources": {
+    "rs25": {
+      "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2025-front-suspension-specifications.pdf",
+      "title": "2025 Front Suspension Specifications",
+      "version": "GEN.00000000007433 Rev B",
+      "kind": "pdf",
+      "pages_checked": [
+        8,
+        9,
+        10,
+        12
+      ],
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "rs27": {
+      "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2027-front-suspension-specifications.pdf",
+      "title": "2027 Front Suspension Specifications",
+      "version": null,
+      "kind": "pdf",
+      "pages_checked": [
+        8,
+        11
+      ],
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "rsmanual": {
+      "url": "https://docs.sram.com/en-US/publications/5ODr3E6BhL1uWDnWhq4ATB",
+      "title": "RockShox Suspension User Manual",
+      "version": null,
+      "kind": "html",
+      "access": "indexed manufacturer extract; direct full view unavailable",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "zebA3": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-zeb-ult-a3",
+      "title": "ZEB Ultimate FS-ZEB-ULT-A3",
+      "version": null,
+      "kind": "html",
+      "access": "indexed manufacturer product extract",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "zebB1": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-zeb-ult-b1",
+      "title": "ZEB Ultimate FS-ZEB-ULT-B1",
+      "version": null,
+      "kind": "html",
+      "access": "indexed manufacturer product extract",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "lyrkD2": {
+      "url": "https://www.sram.com/en/service/models/fs-lyrk-ult-d2",
+      "title": "Lyrik Ultimate FS-LYRK-ULT-D2",
+      "version": null,
+      "kind": "html",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "lyrkE1": {
+      "url": "https://www.sram.com/en/rockshox/models/fs-lyrk-ult-e1",
+      "title": "Lyrik Ultimate FS-LYRK-ULT-E1",
+      "version": null,
+      "kind": "html",
+      "access": "indexed manufacturer product extract",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "sdlxC2": {
+      "url": "https://www.sram.com/en/service/models/rs-sdlx-ult-c2",
+      "title": "Super Deluxe Ultimate RS-SDLX-ULT-C2",
+      "version": null,
+      "kind": "html",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "sdlcB1": {
+      "url": "https://www.sram.com/en/rockshox/models/rs-sdlc-ult-b1",
+      "title": "Super Deluxe Coil Ultimate RS-SDLC-ULT-B1",
+      "version": null,
+      "kind": "html",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "fox25": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/2979/fork--2025-36mm-or-38mm",
+      "title": "FORK 2025 36mm/38mm",
+      "version": "MY2025 (titre)",
+      "kind": "html",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "foxX25": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/2983/shock--2025-float-sl-and-float-x",
+      "title": "SHOCK 2025 FLOAT SL and FLOAT X",
+      "version": "MY2025 (titre)",
+      "kind": "html",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    },
+    "foxX26": {
+      "url": "https://tech.ridefox.com/bike/owners-manuals/3098/shock--2026-float-sl-and-float-x",
+      "title": "SHOCK 2026 FLOAT SL and FLOAT X",
+      "version": "MY2026 (titre)",
+      "kind": "html",
+      "checked_on": "2026-12-29",
+      "document_sha256": null
+    }
+  },
+  "variants": [
+    {
+      "manufacturer": "RockShox",
+      "family": "ZEB",
+      "model_code": "FS-ZEB-ULT-A3",
+      "document_model_year": 2025,
+      "model_year": null,
+      "sku": null,
+      "spring": "DebonAir+",
+      "travel_mm": null,
+      "id": "mvp-rs-FS-ZEB-ULT-A3",
+      "damper": "Charger 3.1 RC2",
+      "documented_travel_mm": [
+        150,
+        160,
+        170,
+        180,
+        190
+      ],
+      "source": "zebA3",
+      "locator": "Model ID / product description",
+      "coverage_source": "rs25",
+      "coverage_locator": "Air Spring Pressure, p.12",
+      "status": "brouillon",
+      "publishable": false,
+      "identity_note": "Code modèle/génération, pas SKU ni millésime individuel. Année du tableau explicitement distincte."
+    },
+    {
+      "manufacturer": "RockShox",
+      "family": "ZEB",
+      "model_code": "FS-ZEB-ULT-B1",
+      "document_model_year": 2027,
+      "model_year": null,
+      "sku": null,
+      "spring": "LinearXL",
+      "travel_mm": null,
+      "id": "mvp-rs-FS-ZEB-ULT-B1",
+      "damper": "Charger 3.2 RC2",
+      "documented_travel_mm": [
+        150,
+        160,
+        170,
+        180
+      ],
+      "source": "zebB1",
+      "locator": "Model ID / product description",
+      "coverage_source": "rs27",
+      "coverage_locator": "Air Spring Pressure, p.11",
+      "status": "brouillon",
+      "publishable": false,
+      "identity_note": "Code modèle/génération, pas SKU ni millésime individuel. Année du tableau explicitement distincte."
+    },
+    {
+      "manufacturer": "RockShox",
+      "family": "Lyrik",
+      "model_code": "FS-LYRK-ULT-D2",
+      "document_model_year": 2025,
+      "model_year": null,
+      "sku": null,
+      "spring": "DebonAir+",
+      "travel_mm": null,
+      "id": "mvp-rs-FS-LYRK-ULT-D2",
+      "damper": "Charger 3.1 RC2",
+      "documented_travel_mm": [
+        140,
+        150,
+        160
+      ],
+      "source": "lyrkD2",
+      "locator": "Model ID / product description",
+      "coverage_source": "rs25",
+      "coverage_locator": "Air Spring Pressure, p.9",
+      "status": "brouillon",
+      "publishable": false,
+      "identity_note": "Code modèle/génération, pas SKU ni millésime individuel. Année du tableau explicitement distincte."
+    },
+    {
+      "manufacturer": "RockShox",
+      "family": "Lyrik",
+      "model_code": "FS-LYRK-ULT-E1",
+      "document_model_year": 2027,
+      "model_year": null,
+      "sku": null,
+      "spring": "LinearXL",
+      "travel_mm": null,
+      "id": "mvp-rs-FS-LYRK-ULT-E1",
+      "damper": "Charger 3.2 RC2",
+      "documented_travel_mm": [
+        140,
+        150,
+        160,
+        170
+      ],
+      "source": "lyrkE1",
+      "locator": "Model ID / product description",
+      "coverage_source": "rs27",
+      "coverage_locator": "Air Spring Pressure, p.8",
+      "status": "brouillon",
+      "publishable": false,
+      "identity_note": "Code modèle/génération, pas SKU ni millésime individuel. Année du tableau explicitement distincte."
+    },
+    {
+      "manufacturer": "RockShox",
+      "model_code": "FS-PIKE-ULT-C2",
+      "document_model_year": 2025,
+      "model_year": null,
+      "sku": null,
+      "spring": "DebonAir+",
+      "id": "mvp-rs-FS-PIKE-ULT-C2",
+      "documented_travel_mm": [
+        120,
+        130,
+        140
+      ],
+      "source": "rs25",
+      "locator": "p.9, Air Spring Pressure",
+      "status": "brouillon",
+      "publishable": false
+    },
+    {
+      "manufacturer": "RockShox",
+      "model_code": "FS-BXR-ULT-D1",
+      "document_model_year": 2025,
+      "model_year": null,
+      "sku": null,
+      "spring": "DebonAir+",
+      "id": "mvp-rs-FS-BXR-ULT-D1",
+      "documented_travel_mm": [
+        180,
+        190,
+        200
+      ],
+      "source": "rs25",
+      "locator": "p.8, Air Spring Pressure",
+      "status": "brouillon",
+      "publishable": false
+    },
+    {
+      "manufacturer": "RockShox",
+      "model_code": "RS-SDLX-ULT-C2",
+      "model_year": null,
+      "sku": null,
+      "spring": "air",
+      "id": "mvp-rs-RS-SDLX-ULT-C2",
+      "source": "sdlxC2",
+      "locator": "Specifications",
+      "status": "brouillon",
+      "publishable": false
+    },
+    {
+      "manufacturer": "RockShox",
+      "model_code": "RS-SDLC-ULT-B1",
+      "model_year": null,
+      "sku": null,
+      "spring": "coil",
+      "id": "mvp-rs-RS-SDLC-ULT-B1",
+      "source": "sdlcB1",
+      "locator": "Model ID / Features",
+      "status": "brouillon",
+      "publishable": false
+    }
+  ],
+  "facts": [
+    {
+      "id": "FS-ZEB-ULT-A3:max",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "ZEB",
+        "model_code": "FS-ZEB-ULT-A3",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+",
+        "travel_mm": null
+      },
+      "property": "pressure_max",
+      "value": 148,
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.12, Air Spring Pressure, FS-ZEB-ULT-A3",
+      "conditions": "Matching original spring; verify model code and actual travel before application",
+      "nature": "constructeur",
+      "convention": "Gauge pressure; ceiling not target",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-A3:compression_start",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "ZEB",
+        "model_code": "FS-ZEB-ULT-A3",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+",
+        "travel_mm": null
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": "middle",
+        "hsc": "middle"
+      },
+      "unit": null,
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2 – Charger 3/3.1/3.2",
+      "conditions": "Exact RC2 damper must be identified; midpoint not a numeric bound",
+      "nature": "conseil",
+      "convention": "Centre des deux réglages, aucun nombre de positions déduit",
+      "evidence_state": "conditional",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-A3:compression_click_bounds",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "ZEB",
+        "model_code": "FS-ZEB-ULT-A3",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+",
+        "travel_mm": null
+      },
+      "property": "compression_click_bounds",
+      "value": null,
+      "unit": "click",
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2",
+      "conditions": "No verified numeric endpoint in retrieved sections",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "unknown",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-B1:max",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "ZEB",
+        "model_code": "FS-ZEB-ULT-B1",
+        "document_model_year": 2027,
+        "model_year": null,
+        "sku": null,
+        "spring": "LinearXL",
+        "travel_mm": null
+      },
+      "property": "pressure_max",
+      "value": 300,
+      "unit": "psi",
+      "source": "rs27",
+      "locator": "p.11, Air Spring Pressure, FS-ZEB-ULT-B1",
+      "conditions": "Matching original spring; verify model code and actual travel before application",
+      "nature": "constructeur",
+      "convention": "Gauge pressure; ceiling not target",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-B1:compression_start",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "ZEB",
+        "model_code": "FS-ZEB-ULT-B1",
+        "document_model_year": 2027,
+        "model_year": null,
+        "sku": null,
+        "spring": "LinearXL",
+        "travel_mm": null
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": "middle",
+        "hsc": "middle"
+      },
+      "unit": null,
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2 – Charger 3/3.1/3.2",
+      "conditions": "Exact RC2 damper must be identified; midpoint not a numeric bound",
+      "nature": "conseil",
+      "convention": "Centre repéré 0, ne pas convertir en clics depuis fermé",
+      "evidence_state": "conditional",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-B1:compression_click_bounds",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "ZEB",
+        "model_code": "FS-ZEB-ULT-B1",
+        "document_model_year": 2027,
+        "model_year": null,
+        "sku": null,
+        "spring": "LinearXL",
+        "travel_mm": null
+      },
+      "property": "compression_click_bounds",
+      "value": null,
+      "unit": "click",
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2",
+      "conditions": "No verified numeric endpoint in retrieved sections",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "unknown",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-D2:max",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "Lyrik",
+        "model_code": "FS-LYRK-ULT-D2",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+",
+        "travel_mm": null
+      },
+      "property": "pressure_max",
+      "value": 163,
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.9, Air Spring Pressure, FS-LYRK-ULT-D2",
+      "conditions": "Matching original spring; verify model code and actual travel before application",
+      "nature": "constructeur",
+      "convention": "Gauge pressure; ceiling not target",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-D2:compression_start",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "Lyrik",
+        "model_code": "FS-LYRK-ULT-D2",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+",
+        "travel_mm": null
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": "middle",
+        "hsc": "middle"
+      },
+      "unit": null,
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2 – Charger 3/3.1/3.2",
+      "conditions": "Exact RC2 damper must be identified; midpoint not a numeric bound",
+      "nature": "conseil",
+      "convention": "Centre des deux réglages, aucun nombre de positions déduit",
+      "evidence_state": "conditional",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-D2:compression_click_bounds",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "Lyrik",
+        "model_code": "FS-LYRK-ULT-D2",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+",
+        "travel_mm": null
+      },
+      "property": "compression_click_bounds",
+      "value": null,
+      "unit": "click",
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2",
+      "conditions": "No verified numeric endpoint in retrieved sections",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "unknown",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-E1:max",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "Lyrik",
+        "model_code": "FS-LYRK-ULT-E1",
+        "document_model_year": 2027,
+        "model_year": null,
+        "sku": null,
+        "spring": "LinearXL",
+        "travel_mm": null
+      },
+      "property": "pressure_max",
+      "value": 300,
+      "unit": "psi",
+      "source": "rs27",
+      "locator": "p.8, Air Spring Pressure, FS-LYRK-ULT-E1",
+      "conditions": "Matching original spring; verify model code and actual travel before application",
+      "nature": "constructeur",
+      "convention": "Gauge pressure; ceiling not target",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-E1:compression_start",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "Lyrik",
+        "model_code": "FS-LYRK-ULT-E1",
+        "document_model_year": 2027,
+        "model_year": null,
+        "sku": null,
+        "spring": "LinearXL",
+        "travel_mm": null
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": "middle",
+        "hsc": "middle"
+      },
+      "unit": null,
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2 – Charger 3/3.1/3.2",
+      "conditions": "Exact RC2 damper must be identified; midpoint not a numeric bound",
+      "nature": "conseil",
+      "convention": "Centre repéré 0, ne pas convertir en clics depuis fermé",
+      "evidence_state": "conditional",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-E1:compression_click_bounds",
+      "scope": {
+        "manufacturer": "RockShox",
+        "family": "Lyrik",
+        "model_code": "FS-LYRK-ULT-E1",
+        "document_model_year": 2027,
+        "model_year": null,
+        "sku": null,
+        "spring": "LinearXL",
+        "travel_mm": null
+      },
+      "property": "compression_click_bounds",
+      "value": null,
+      "unit": "click",
+      "source": "rsmanual",
+      "locator": "Damper adjustments, RC2",
+      "conditions": "No verified numeric endpoint in retrieved sections",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "unknown",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-A3:guide:170:160-180lb",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-A3",
+        "spring": "DebonAir+",
+        "travel_mm": 170,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2025,
+        "sku": null
+      },
+      "property": "pressure_start_range",
+      "value": [
+        54,
+        62
+      ],
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.12, Air Spring Pressure",
+      "conditions": "Weight band as printed 160–180 lb (72–81 kg rounded); only this sampled band; no interpolation/extrapolation",
+      "nature": "conseil",
+      "convention": "Range before e-bike modifier; endpoints weight ambiguous at shared boundary",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-A3:ebike_modifier:170",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-A3",
+        "spring": "DebonAir+",
+        "travel_mm": 170,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2025,
+        "sku": null
+      },
+      "property": "pressure_start_ebike_delta",
+      "value": 10,
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.12, E-Bikes note",
+      "conditions": "Add to starting guide only when documented e-bike applicability and original spring verified; never exceed ceiling",
+      "nature": "conseil",
+      "convention": "Positive delta, not a pressure max",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-B1:guide:170:160-180lb",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-B1",
+        "spring": "LinearXL",
+        "travel_mm": 170,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2027,
+        "sku": null
+      },
+      "property": "pressure_start_range",
+      "value": [
+        122,
+        137
+      ],
+      "unit": "psi",
+      "source": "rs27",
+      "locator": "p.11, Air Spring Pressure",
+      "conditions": "Weight band as printed 160–180 lb (72–81 kg rounded); only this sampled band; no interpolation/extrapolation",
+      "nature": "conseil",
+      "convention": "Range before e-bike modifier; endpoints weight ambiguous at shared boundary",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-ZEB-ULT-B1:ebike_modifier:170",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-ZEB-ULT-B1",
+        "spring": "LinearXL",
+        "travel_mm": 170,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2027,
+        "sku": null
+      },
+      "property": "pressure_start_ebike_delta",
+      "value": 10,
+      "unit": "psi",
+      "source": "rs27",
+      "locator": "p.11, E-Bikes note",
+      "conditions": "Add to starting guide only when documented e-bike applicability and original spring verified; never exceed ceiling",
+      "nature": "conseil",
+      "convention": "Positive delta, not a pressure max",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-D2:guide:160:160-180lb",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-D2",
+        "spring": "DebonAir+",
+        "travel_mm": 160,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2025,
+        "sku": null
+      },
+      "property": "pressure_start_range",
+      "value": [
+        70,
+        80
+      ],
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.9, Air Spring Pressure",
+      "conditions": "Weight band as printed 160–180 lb (72–81 kg rounded); only this sampled band; no interpolation/extrapolation",
+      "nature": "conseil",
+      "convention": "Range before e-bike modifier; endpoints weight ambiguous at shared boundary",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-D2:ebike_modifier:160",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-D2",
+        "spring": "DebonAir+",
+        "travel_mm": 160,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2025,
+        "sku": null
+      },
+      "property": "pressure_start_ebike_delta",
+      "value": 10,
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.9, E-Bikes note",
+      "conditions": "Add to starting guide only when documented e-bike applicability and original spring verified; never exceed ceiling",
+      "nature": "conseil",
+      "convention": "Positive delta, not a pressure max",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-E1:guide:160:160-180lb",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-E1",
+        "spring": "LinearXL",
+        "travel_mm": 160,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2027,
+        "sku": null
+      },
+      "property": "pressure_start_range",
+      "value": [
+        130,
+        143
+      ],
+      "unit": "psi",
+      "source": "rs27",
+      "locator": "p.8, Air Spring Pressure",
+      "conditions": "Weight band as printed 160–180 lb (72–81 kg rounded); only this sampled band; no interpolation/extrapolation",
+      "nature": "conseil",
+      "convention": "Range before e-bike modifier; endpoints weight ambiguous at shared boundary",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-LYRK-ULT-E1:ebike_modifier:160",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-LYRK-ULT-E1",
+        "spring": "LinearXL",
+        "travel_mm": 160,
+        "wheel_in": [
+          27.5,
+          29
+        ],
+        "document_model_year": 2027,
+        "sku": null
+      },
+      "property": "pressure_start_ebike_delta",
+      "value": 10,
+      "unit": "psi",
+      "source": "rs27",
+      "locator": "p.8, E-Bikes note",
+      "conditions": "Add to starting guide only when documented e-bike applicability and original spring verified; never exceed ceiling",
+      "nature": "conseil",
+      "convention": "Positive delta, not a pressure max",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-PIKE-ULT-C2:max",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-PIKE-ULT-C2",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+"
+      },
+      "property": "pressure_max",
+      "value": 163,
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.9, Air Spring Pressure",
+      "conditions": "Original spring only",
+      "nature": "constructeur",
+      "convention": "Gauge pressure ceiling",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "FS-BXR-ULT-D1:max",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "FS-BXR-ULT-D1",
+        "document_model_year": 2025,
+        "model_year": null,
+        "sku": null,
+        "spring": "DebonAir+"
+      },
+      "property": "pressure_max",
+      "value": 300,
+      "unit": "psi",
+      "source": "rs25",
+      "locator": "p.8, Air Spring Pressure",
+      "conditions": "Original spring only",
+      "nature": "constructeur",
+      "convention": "Gauge pressure ceiling",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "C2:damper",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "RS-SDLX-ULT-C2",
+        "model_year": null,
+        "sku": null,
+        "spring": "air"
+      },
+      "property": "damper_options",
+      "value": [
+        "RC2T",
+        "RC2T Hydraulic Bottom Out"
+      ],
+      "unit": null,
+      "source": "sdlxC2",
+      "locator": "Specifications — Damper Type / Bottom Out",
+      "conditions": "SKU and tune required; HBO is optional and not established as externally adjustable",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "C2:pressure",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "RS-SDLX-ULT-C2",
+        "model_year": null,
+        "sku": null,
+        "spring": "air"
+      },
+      "property": "pressure_max",
+      "value": null,
+      "unit": "psi",
+      "source": "sdlxC2",
+      "locator": "Specifications",
+      "conditions": "Ceiling not established on consulted model page",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "unknown",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "B1coil:rebound",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "RS-SDLC-ULT-B1",
+        "model_year": null,
+        "sku": null,
+        "spring": "coil"
+      },
+      "property": "rebound_advertised_clicks",
+      "value": 20,
+      "unit": "click",
+      "source": "sdlcB1",
+      "locator": "Features",
+      "conditions": "Not number of selectable positions; endpoints/origin unverified",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "B1coil:hbo",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "RS-SDLC-ULT-B1",
+        "model_year": null,
+        "sku": null,
+        "spring": "coil"
+      },
+      "property": "hbo_positions",
+      "value": 5,
+      "unit": "position",
+      "source": "sdlcB1",
+      "locator": "Features",
+      "conditions": "Only when optional adjustable hydraulic bottom-out is actually installed",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "B1coil:hbo_endstroke",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "RS-SDLC-ULT-B1",
+        "model_year": null,
+        "sku": null,
+        "spring": "coil"
+      },
+      "property": "hbo_active_last_stroke",
+      "value": 20,
+      "unit": "%",
+      "source": "sdlcB1",
+      "locator": "Features",
+      "conditions": "Optional adjustable HBO; not a tuning coefficient",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "B1coil:compatibility",
+      "scope": {
+        "manufacturer": "RockShox",
+        "model_code": "RS-SDLC-ULT-B1",
+        "model_year": null,
+        "sku": null,
+        "spring": "coil"
+      },
+      "property": "air_to_coil_frame_approval_required",
+      "value": true,
+      "unit": null,
+      "source": "sdlcB1",
+      "locator": "Coil Shock Compatibility",
+      "conditions": "Replacement of OEM air shock requires frame manufacturer approval; no spring pressure",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:36:FLOAT/Rhythm/E-Bike+:max",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "36",
+        "model_year": 2025,
+        "configuration": "FLOAT/Rhythm/E-Bike+",
+        "sku": null
+      },
+      "property": "pressure_max",
+      "value": 120,
+      "unit": "psi",
+      "source": "fox25",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "Ambient 70–75°F; exact air spring and SKU must match",
+      "nature": "constructeur",
+      "convention": "Gauge pressure ceiling",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:38:FLOAT/E-Bike+:max",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2025,
+        "configuration": "FLOAT/E-Bike+",
+        "sku": null
+      },
+      "property": "pressure_max",
+      "value": 140,
+      "unit": "psi",
+      "source": "fox25",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "Ambient 70–75°F; exact air spring and SKU must match",
+      "nature": "constructeur",
+      "convention": "Gauge pressure ceiling",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:38:Rhythm:max",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2025,
+        "configuration": "Rhythm",
+        "sku": null
+      },
+      "property": "pressure_max",
+      "value": 120,
+      "unit": "psi",
+      "source": "fox25",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "Ambient 70–75°F; exact air spring and SKU must match",
+      "nature": "constructeur",
+      "convention": "Gauge pressure ceiling",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:36:sag",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "36",
+        "model_year": 2025,
+        "sku": null
+      },
+      "property": "sag_target",
+      "value": [
+        15,
+        20
+      ],
+      "unit": "%",
+      "source": "fox25",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "Rider equipped; percent of fork travel, compression open",
+      "nature": "conseil",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:38:sag",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2025,
+        "sku": null
+      },
+      "property": "sag_target",
+      "value": [
+        15,
+        20
+      ],
+      "unit": "%",
+      "source": "fox25",
+      "locator": "Setting Fork Air Pressure",
+      "conditions": "Rider equipped; percent of fork travel, compression open",
+      "nature": "conseil",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:GRIP X:start",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": [
+          "36",
+          "38"
+        ],
+        "model_year": 2025,
+        "damper": "GRIP X",
+        "sku": null
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": 10,
+        "hsc": 10
+      },
+      "unit": "click",
+      "source": "fox25",
+      "locator": "Adjusting GRIP X Compression Damping",
+      "conditions": "Non-remote actual damper must match; values not bounds",
+      "nature": "conseil",
+      "convention": "Clicks open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:GRIP X2:start",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": [
+          "36",
+          "38"
+        ],
+        "model_year": 2025,
+        "damper": "GRIP X2",
+        "sku": null
+      },
+      "property": "compression_start",
+      "value": {
+        "lsc": 10,
+        "hsc": 5
+      },
+      "unit": "click",
+      "source": "fox25",
+      "locator": "Adjusting GRIP X2 Compression Damping",
+      "conditions": "Non-remote actual damper must match; values not bounds",
+      "nature": "conseil",
+      "convention": "Clicks open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:38:guide:170-180lb",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "38",
+        "model_year": 2025,
+        "sku": null
+      },
+      "property": "pressure_start",
+      "value": {
+        "FLOAT": 93,
+        "FLOAT E-Bike+": 102
+      },
+      "unit": "psi",
+      "source": "fox25",
+      "locator": "Suggested Starting Points For Setting Sag 38mm",
+      "conditions": "Only printed 170–180 lb / 77–82 kg band; exact spring; no extrapolation",
+      "nature": "conseil",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "fox25:36-38:gripx2:rebound:170-180lb",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": [
+          "36",
+          "38"
+        ],
+        "model_year": 2025,
+        "damper": "GRIP X2",
+        "sku": null
+      },
+      "property": "rebound_start",
+      "value": {
+        "lsr": 7,
+        "hsr": 5
+      },
+      "unit": "click",
+      "source": "fox25",
+      "locator": "Adjusting Rebound",
+      "conditions": "Only printed 170–180 lb / 77–82 kg band; manual says rebound depends on pressure; no range deduction",
+      "nature": "conseil",
+      "convention": "Open counterclockwise from fully closed",
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2025:lsc",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2025,
+        "series": [
+          "Factory",
+          "Performance Elite"
+        ],
+        "remote": false,
+        "sku": null
+      },
+      "property": "lsc_present",
+      "value": true,
+      "unit": null,
+      "source": "foxX25",
+      "locator": "Adjusting Compression Damping — FLOAT X LSC",
+      "conditions": "Factory/Performance Elite non-remote; effective in OPEN only; no verified click limits",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2025:lever",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2025,
+        "series": [
+          "Factory",
+          "Performance Elite"
+        ],
+        "remote": false,
+        "sku": null
+      },
+      "property": "lever_positions",
+      "value": [
+        "open",
+        "firm"
+      ],
+      "unit": "position",
+      "source": "foxX25",
+      "locator": "Adjusting Compression Damping — FLOAT X 2-position Lever",
+      "conditions": "Non-remote scope; do not copy 3-position paragraph to this configuration",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2025:lsc_bounds",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2025,
+        "series": [
+          "Factory",
+          "Performance Elite"
+        ],
+        "remote": false,
+        "sku": null
+      },
+      "property": "lsc_click_bounds",
+      "value": null,
+      "unit": "click",
+      "source": "foxX25",
+      "locator": "Adjusting Compression Damping",
+      "conditions": "Numeric range not established in text",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "unknown",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2026:lsc",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2026,
+        "series": [
+          "Factory",
+          "Performance Elite"
+        ],
+        "remote": false,
+        "sku": null
+      },
+      "property": "lsc_present",
+      "value": true,
+      "unit": null,
+      "source": "foxX26",
+      "locator": "Adjusting Compression Damping — FLOAT X LSC",
+      "conditions": "Factory/Performance Elite non-remote; effective in OPEN only; no verified click limits",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2026:lever",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2026,
+        "series": [
+          "Factory",
+          "Performance Elite"
+        ],
+        "remote": false,
+        "sku": null
+      },
+      "property": "lever_positions",
+      "value": [
+        "open",
+        "firm"
+      ],
+      "unit": "position",
+      "source": "foxX26",
+      "locator": "Adjusting Compression Damping — FLOAT X 2-position Lever",
+      "conditions": "Non-remote scope; do not copy 3-position paragraph to this configuration",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2026:lsc_bounds",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2026,
+        "series": [
+          "Factory",
+          "Performance Elite"
+        ],
+        "remote": false,
+        "sku": null
+      },
+      "property": "lsc_click_bounds",
+      "value": null,
+      "unit": "click",
+      "source": "foxX26",
+      "locator": "Adjusting Compression Damping",
+      "conditions": "Numeric range not established in text",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "unknown",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2025:pressure_max",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2025,
+        "sku": null
+      },
+      "property": "pressure_max",
+      "value": 350,
+      "unit": "psi",
+      "source": "foxX25",
+      "locator": "Setting Shock Air Pressure",
+      "conditions": "Rider equipped for SAG; initial pressure not a target nor guarantee; never exceed maximum",
+      "nature": "constructeur",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2025:sag_target",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2025,
+        "sku": null
+      },
+      "property": "sag_target",
+      "value": [
+        25,
+        30
+      ],
+      "unit": "%",
+      "source": "foxX25",
+      "locator": "Setting Shock Air Pressure",
+      "conditions": "Rider equipped for SAG; initial pressure not a target nor guarantee; never exceed maximum",
+      "nature": "conseil",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    },
+    {
+      "id": "foxX2025:pressure_start_rule",
+      "scope": {
+        "manufacturer": "FOX",
+        "family": "FLOAT X",
+        "model_year": 2025,
+        "sku": null
+      },
+      "property": "pressure_start_rule",
+      "value": "numeric rider body weight in lb as initial psi",
+      "unit": null,
+      "source": "foxX25",
+      "locator": "Setting Shock Air Pressure",
+      "conditions": "Rider equipped for SAG; initial pressure not a target nor guarantee; never exceed maximum",
+      "nature": "conseil",
+      "convention": null,
+      "evidence_state": "documented",
+      "status": "brouillon",
+      "revision": 1,
+      "publishable": false
+    }
+  ],
+  "limitations": [
+    "No exact pilot equipment inventory in reviewed GitHub evidence; selected models representative, not asserted installed.",
+    "Model codes are not commercial SKU; model_year null unless evidence explicitly establishes individual year.",
+    "Selected weight bands only, no automatic lookup outside them, no interpolations. Missing click ranges and SAG remain unknown.",
+    "No database import, no publishable data, no production changes."
+  ]
+}
